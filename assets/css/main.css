@@ -885,21 +885,216 @@ a.pill--neutral {
 	text-align: center;
 }
 
-.stage.is-playing .stage__badges,
-.stage.is-playing .stage__bar {
-	display: none;
-}
-
 .stage__live {
 	display: none;
 }
 
-.stage.is-playing .stage__live {
+.stage.is-live.has-player .stage__live {
 	display: inline-flex;
 }
 
 .stage__live + .eyebrow {
 	margin-right: auto;
+}
+
+/* Player screen and BDTV control bar (below the picture, never over it) */
+
+.stage__screen {
+	display: flex;
+	flex-direction: column;
+	background: var(--surface-lowest);
+}
+
+.stage__screen:fullscreen {
+	background: #000;
+}
+
+.stage__screen:fullscreen .stage__media {
+	flex: 1;
+	aspect-ratio: auto;
+}
+
+.controls {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s-sm);
+	padding: var(--s-sm) var(--s-md) var(--s-md);
+	border-top: 1px solid var(--outline-variant);
+	background: var(--surface-lowest);
+}
+
+.controls__row {
+	display: flex;
+	align-items: center;
+	gap: var(--s-sm);
+}
+
+.controls__spacer {
+	flex: 1;
+}
+
+.controls__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--s-xs);
+	min-width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--surface-container);
+	color: var(--on-surface);
+	transition: background-color var(--state);
+}
+
+.controls__button:hover {
+	background: var(--surface-high);
+}
+
+/* Each button holds both icons; the stage's state classes pick one. */
+.controls__pause,
+.controls__resume,
+.controls__on,
+.controls__off,
+.controls__expand,
+.controls__collapse,
+.controls__hint {
+	display: none;
+}
+
+.stage:not(.is-paused) .controls__pause,
+.stage.is-paused .controls__resume,
+.stage:not(.is-muted) .controls__on,
+.stage.is-muted .controls__off,
+.stage:not(.is-fullscreen) .controls__expand,
+.stage.is-fullscreen .controls__collapse {
+	display: block;
+}
+
+.is-muted .controls__mute {
+	padding-inline: var(--s-sm) var(--s-md);
+	background: var(--primary-container);
+	color: var(--on-primary-container);
+}
+
+.is-muted .controls__hint {
+	display: inline;
+	font: 700 12px/16px var(--font-sans);
+	letter-spacing: 0.4px;
+}
+
+.controls__sound {
+	display: flex;
+	align-items: center;
+	gap: var(--s-sm);
+}
+
+.controls__time {
+	color: var(--on-surface-variant);
+	font: 500 12px/16px var(--font-mono);
+	letter-spacing: 0.2px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.controls__live {
+	display: none;
+	align-items: center;
+	gap: var(--s-xs);
+	padding: var(--s-xs) var(--s-sm);
+	border: 0;
+	border-radius: 9999px;
+	background: var(--crimson);
+	color: var(--on-crimson);
+	font: 700 12px/16px var(--font-sans);
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+}
+
+.is-behind .controls__live {
+	background: var(--surface-high);
+	color: var(--on-surface);
+}
+
+.is-behind .controls__live .dot {
+	background: var(--outline);
+}
+
+.is-live .controls__live {
+	display: inline-flex;
+}
+
+.is-live .controls__seek,
+.is-live .controls__time {
+	display: none;
+}
+
+/* Sliders: crimson fill up to --fill on an outline track */
+
+.controls input[type="range"] {
+	--fill: 0%;
+	height: 16px;
+	margin: 0;
+	background: transparent;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.controls input[type="range"]::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 9999px;
+	background: linear-gradient(to right, var(--crimson) var(--fill), var(--outline-variant) var(--fill));
+}
+
+.controls input[type="range"]::-moz-range-track {
+	height: 4px;
+	border-radius: 9999px;
+	background: linear-gradient(to right, var(--crimson) var(--fill), var(--outline-variant) var(--fill));
+}
+
+.controls input[type="range"]::-webkit-slider-thumb {
+	width: 14px;
+	height: 14px;
+	margin-top: -5px;
+	border: 2px solid var(--surface-lowest);
+	border-radius: 50%;
+	background: var(--on-surface);
+	-webkit-appearance: none;
+	appearance: none;
+	transition: transform var(--state);
+}
+
+.controls input[type="range"]::-moz-range-thumb {
+	width: 10px;
+	height: 10px;
+	border: 2px solid var(--surface-lowest);
+	border-radius: 50%;
+	background: var(--on-surface);
+}
+
+.controls input[type="range"]:hover::-webkit-slider-thumb,
+.controls input[type="range"]:focus-visible::-webkit-slider-thumb {
+	transform: scale(1.2);
+}
+
+.controls__seek {
+	width: 100%;
+}
+
+.controls__volume {
+	width: 88px;
+}
+
+.is-muted .controls__volume {
+	display: none;
+}
+
+@media (max-width: 639px) {
+	.controls__volume {
+		display: none;
+	}
 }
 
 /* Side panels */

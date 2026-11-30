@@ -59,6 +59,8 @@ add_action(
 			array(
 				'copied'     => __( 'Link copied', 'bdtv' ),
 				'nowPlaying' => __( 'Now Playing', 'bdtv' ),
+				'live'       => __( 'Live', 'bdtv' ),
+				'goLive'     => __( 'Go Live', 'bdtv' ),
 			)
 		);
 	}

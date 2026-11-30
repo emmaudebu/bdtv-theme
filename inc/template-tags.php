@@ -8,27 +8,6 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Privacy-enhanced embed URL.
- *
- * @param string $video_id YouTube video ID.
- * @param bool   $autoplay Start playing.
- * @param bool   $mute     Start muted; browsers only autoplay muted video
- *                         that the visitor has not clicked.
- * @return string
- */
-function bdtv_embed_url( $video_id, $autoplay = false, $mute = false ) {
-	$args = array(
-		'rel'      => 0,
-		'autoplay' => $autoplay ? 1 : 0,
-	);
-	if ( $mute ) {
-		$args['mute']        = 1;
-		$args['playsinline'] = 1;
-	}
-	return add_query_arg( $args, 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id ) );
-}
-
-/**
  * URL of a published page by path, or ''.
  *
  * @param string $path Page path, e.g. channel.
@@ -162,7 +141,7 @@ function bdtv_video_data_attrs( $video, $meta ) {
 		'data-meta'        => $meta,
 		'data-duration'    => bdtv_duration( $video['duration'] ),
 		'data-thumb'       => $video['thumb_large'],
-		'data-embed'       => bdtv_embed_url( $video['id'], true ),
+		'data-live'        => 'live' === $video['live'] ? '1' : '0',
 	);
 	$out = '';
 	foreach ( $attrs as $name => $value ) {
@@ -214,33 +193,58 @@ function bdtv_stage( $video, $args = array() ) {
 	}
 	$duration = bdtv_duration( $video['duration'] );
 	?>
-	<div class="stage" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>" data-embed="<?php echo esc_url( bdtv_embed_url( $video['id'], true ) ); ?>"<?php echo $args['autoplay'] ? ' data-autoplay="' . esc_url( bdtv_embed_url( $video['id'], true, true ) ) . '"' : ''; ?>>
-		<div class="stage__media" data-bdtv-media>
-			<img class="stage__poster" data-bdtv-poster src="<?php echo esc_url( $video['thumb_large'] ); ?>" alt="" width="1280" height="720">
-			<span class="stage__scrim" aria-hidden="true"></span>
-			<div class="stage__badges">
-				<?php if ( $args['live'] ) : ?>
-					<span class="pill pill--live" role="status"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
-				<?php else : ?>
-					<span class="pill pill--gold"><?php esc_html_e( 'Now Playing', 'bdtv' ); ?></span>
-					<?php if ( $duration ) : ?>
-						<span class="pill pill--mono" data-bdtv-duration><?php echo esc_html( $duration ); ?></span>
+	<div class="stage<?php echo $args['live'] ? ' is-live' : ''; ?>" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>"<?php echo $args['autoplay'] ? ' data-autoplay' : ''; ?>>
+		<div class="stage__screen" data-bdtv-screen>
+			<div class="stage__media" data-bdtv-media>
+				<img class="stage__poster" data-bdtv-poster src="<?php echo esc_url( $video['thumb_large'] ); ?>" alt="" width="1280" height="720">
+				<span class="stage__scrim" aria-hidden="true"></span>
+				<div class="stage__badges">
+					<?php if ( $args['live'] ) : ?>
+						<span class="pill pill--live" role="status"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
+					<?php else : ?>
+						<span class="pill pill--gold"><?php esc_html_e( 'Now Playing', 'bdtv' ); ?></span>
+						<?php if ( $duration ) : ?>
+							<span class="pill pill--mono" data-bdtv-duration><?php echo esc_html( $duration ); ?></span>
+						<?php endif; ?>
 					<?php endif; ?>
+				</div>
+				<button class="stage__play" type="button" data-bdtv-play aria-label="<?php echo esc_attr( sprintf( /* translators: %s: video title. */ __( 'Play %s', 'bdtv' ), $video['title'] ) ); ?>">
+					<?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</button>
+				<?php if ( $args['on_air'] ) : ?>
+					<div class="stage__bar"><span class="t-mono-sm"><?php echo esc_html( $args['on_air'] ); ?></span></div>
 				<?php endif; ?>
 			</div>
-			<button class="stage__play" type="button" data-bdtv-play aria-label="<?php echo esc_attr( sprintf( /* translators: %s: video title. */ __( 'Play %s', 'bdtv' ), $video['title'] ) ); ?>">
-				<?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</button>
-			<?php if ( $args['on_air'] ) : ?>
-				<div class="stage__bar"><span class="t-mono-sm"><?php echo esc_html( $args['on_air'] ); ?></span></div>
-			<?php endif; ?>
+
+			<?php // BDTV controls sit below the picture: YouTube's terms forbid overlays on the player. ?>
+			<div class="controls" data-bdtv-controls hidden>
+				<input class="controls__seek" type="range" min="0" max="1000" step="1" value="0" data-bdtv-seek aria-label="<?php esc_attr_e( 'Seek', 'bdtv' ); ?>">
+				<div class="controls__row">
+					<button class="controls__button" type="button" data-bdtv-toggle aria-label="<?php esc_attr_e( 'Pause', 'bdtv' ); ?>" data-label-play="<?php esc_attr_e( 'Play', 'bdtv' ); ?>" data-label-pause="<?php esc_attr_e( 'Pause', 'bdtv' ); ?>">
+						<?php echo bdtv_icon( 'pause', 'controls__pause' ) . bdtv_icon( 'play', 'controls__resume' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
+					<div class="controls__sound">
+						<button class="controls__button controls__mute" type="button" data-bdtv-mute aria-label="<?php esc_attr_e( 'Unmute', 'bdtv' ); ?>" data-label-mute="<?php esc_attr_e( 'Mute', 'bdtv' ); ?>" data-label-unmute="<?php esc_attr_e( 'Unmute', 'bdtv' ); ?>">
+							<?php echo bdtv_icon( 'volume', 'controls__on' ) . bdtv_icon( 'muted', 'controls__off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<span class="controls__hint"><?php esc_html_e( 'Tap to unmute', 'bdtv' ); ?></span>
+						</button>
+						<input class="controls__volume" type="range" min="0" max="100" step="1" value="100" data-bdtv-volume aria-label="<?php esc_attr_e( 'Volume', 'bdtv' ); ?>">
+					</div>
+					<span class="controls__time" data-bdtv-time>0:00 / <?php echo esc_html( $duration ?: '0:00' ); ?></span>
+					<button class="controls__live" type="button" data-bdtv-golive>
+						<span class="dot" aria-hidden="true"></span><span data-bdtv-live-label><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
+					</button>
+					<span class="controls__spacer"></span>
+					<button class="controls__button" type="button" data-bdtv-fullscreen aria-label="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-enter="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-exit="<?php esc_attr_e( 'Exit full screen', 'bdtv' ); ?>">
+						<?php echo bdtv_icon( 'expand', 'controls__expand' ) . bdtv_icon( 'collapse', 'controls__collapse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
+				</div>
+			</div>
 		</div>
 		<div class="stage__body">
 			<div class="stage__meta">
-				<?php if ( $args['live'] ) : ?>
-					<?php // The cover badge hides once the video plays, so repeat it here. ?>
-					<span class="pill pill--live stage__live"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
-				<?php endif; ?>
+				<?php // The cover badge hides once the video plays, so repeat it here. ?>
+				<span class="pill pill--live stage__live"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
 				<span class="eyebrow" data-bdtv-meta><?php echo esc_html( $args['meta'] ); ?></span>
 				<?php if ( $args['share'] ) : ?>
 					<button class="text-button" type="button" data-bdtv-share>

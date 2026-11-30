@@ -39,6 +39,14 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
 | A post | `single.php` | Article with byline and related coverage |
 
+## Player
+
+Videos play through the YouTube IFrame API with YouTube's controls turned off (`controls=0`), driven by a BDTV control bar below the picture: play/pause, mute and volume, a seek bar with times (or LIVE / Go Live for streams), full screen and keyboard shortcuts (Space or K, M, F, ←/→). When a video ends, the player returns to the BDTV poster instead of YouTube's end screen.
+
+The homepage starts the live stream, or the newest upload, muted on page load, because browsers block autoplay with sound. Visitors who prefer reduced motion get the poster instead.
+
+The control bar sits below the video, not on it, because YouTube's API policies forbid overlays on the embedded player. For the same reason YouTube's own title and logo, shown on hover, are left visible.
+
 ## Settings → BDTV
 
 - **YouTube.** API key (or `define( 'BDTV_YOUTUBE_API_KEY', '…' );` in `wp-config.php`) and channel ID. With no key set, a key saved by the old YouTube gallery plugins is used.
