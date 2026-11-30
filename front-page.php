@@ -39,7 +39,7 @@ if ( $featured ) {
 	$actions = sprintf(
 		'<button class="btn btn--primary" type="button" data-bdtv-play>%s%s</button><a class="btn btn--secondary" href="%s">%s</a>',
 		bdtv_icon( 'play' ),
-		esc_html__( 'Watch Now', 'bdtv' ),
+		esc_html__( 'Watch with Sound', 'bdtv' ),
 		esc_url( bdtv_channel_url() ),
 		esc_html__( 'Browse All Clips', 'bdtv' )
 	);
@@ -56,6 +56,7 @@ if ( $featured ) {
 			'meta_side' => $live ? __( 'Live Stream', 'bdtv' ) : __( 'Latest Broadcast', 'bdtv' ),
 			'on_air'    => $on_air ? strtoupper( __( 'On Air', 'bdtv' ) ) . ' · ' . bdtv_schedule_range( $on_air ) : '',
 			'actions'   => $actions,
+			'autoplay'  => true,
 		)
 	);
 	?>

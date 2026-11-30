@@ -38,6 +38,16 @@
 		player.classList.add( 'is-playing' );
 	}
 
+	// Start the homepage player muted on load (browsers block sound until a
+	// click), unless the visitor asked for reduced motion.
+	var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	document.querySelectorAll( '[data-bdtv-player][data-autoplay]' ).forEach( function ( stage ) {
+		if ( ! reduceMotion ) {
+			var heading = stage.querySelector( '[data-bdtv-title]' );
+			play( stage, stage.getAttribute( 'data-autoplay' ), heading ? heading.textContent : '' );
+		}
+	} );
+
 	document.addEventListener( 'click', function ( event ) {
 		var button = event.target.closest( '[data-bdtv-play]' );
 		if ( ! button ) {

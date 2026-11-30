@@ -12,16 +12,20 @@ defined( 'ABSPATH' ) || exit;
  *
  * @param string $video_id YouTube video ID.
  * @param bool   $autoplay Start playing.
+ * @param bool   $mute     Start muted; browsers only autoplay muted video
+ *                         that the visitor has not clicked.
  * @return string
  */
-function bdtv_embed_url( $video_id, $autoplay = false ) {
-	return add_query_arg(
-		array(
-			'rel'      => 0,
-			'autoplay' => $autoplay ? 1 : 0,
-		),
-		'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id )
+function bdtv_embed_url( $video_id, $autoplay = false, $mute = false ) {
+	$args = array(
+		'rel'      => 0,
+		'autoplay' => $autoplay ? 1 : 0,
 	);
+	if ( $mute ) {
+		$args['mute']        = 1;
+		$args['playsinline'] = 1;
+	}
+	return add_query_arg( $args, 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id ) );
 }
 
 /**
@@ -179,6 +183,7 @@ function bdtv_video_data_attrs( $video, $meta ) {
  *     @type string $on_air    "ON AIR · 08:00 – 11:00 WAT" bar.
  *     @type string $actions   Extra buttons markup.
  *     @type bool   $share     Show a share button.
+ *     @type bool   $autoplay  Start playing muted on page load.
  * }
  */
 function bdtv_stage( $video, $args = array() ) {
@@ -192,6 +197,7 @@ function bdtv_stage( $video, $args = array() ) {
 			'on_air'    => '',
 			'actions'   => '',
 			'share'     => false,
+			'autoplay'  => false,
 		)
 	);
 
@@ -208,7 +214,7 @@ function bdtv_stage( $video, $args = array() ) {
 	}
 	$duration = bdtv_duration( $video['duration'] );
 	?>
-	<div class="stage" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>" data-embed="<?php echo esc_url( bdtv_embed_url( $video['id'], true ) ); ?>">
+	<div class="stage" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>" data-embed="<?php echo esc_url( bdtv_embed_url( $video['id'], true ) ); ?>"<?php echo $args['autoplay'] ? ' data-autoplay="' . esc_url( bdtv_embed_url( $video['id'], true, true ) ) . '"' : ''; ?>>
 		<div class="stage__media" data-bdtv-media>
 			<img class="stage__poster" data-bdtv-poster src="<?php echo esc_url( $video['thumb_large'] ); ?>" alt="" width="1280" height="720">
 			<span class="stage__scrim" aria-hidden="true"></span>
@@ -231,6 +237,10 @@ function bdtv_stage( $video, $args = array() ) {
 		</div>
 		<div class="stage__body">
 			<div class="stage__meta">
+				<?php if ( $args['live'] ) : ?>
+					<?php // The cover badge hides once the video plays, so repeat it here. ?>
+					<span class="pill pill--live stage__live"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
+				<?php endif; ?>
 				<span class="eyebrow" data-bdtv-meta><?php echo esc_html( $args['meta'] ); ?></span>
 				<?php if ( $args['share'] ) : ?>
 					<button class="text-button" type="button" data-bdtv-share>

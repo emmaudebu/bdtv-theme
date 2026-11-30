@@ -890,6 +890,18 @@ a.pill--neutral {
 	display: none;
 }
 
+.stage__live {
+	display: none;
+}
+
+.stage.is-playing .stage__live {
+	display: inline-flex;
+}
+
+.stage__live + .eyebrow {
+	margin-right: auto;
+}
+
 /* Side panels */
 
 .panel {
