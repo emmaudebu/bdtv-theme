@@ -9,12 +9,14 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<section class="section">
-	<div class="container container--narrow">
-		<h1 class="page-title"><?php esc_html_e( 'Page not found', 'bdtv' ); ?></h1>
-		<p><?php esc_html_e( 'That page has moved or no longer exists.', 'bdtv' ); ?></p>
-		<p><a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Back to the homepage', 'bdtv' ); ?></a></p>
-	</div>
-</section>
+<header class="page-head">
+	<span class="eyebrow">404</span>
+	<h1 class="t-display"><?php esc_html_e( 'Page not found', 'bdtv' ); ?></h1>
+	<p class="page-head__lede"><?php esc_html_e( 'That page has moved or no longer exists.', 'bdtv' ); ?></p>
+	<p class="page-head__actions">
+		<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Back to the homepage', 'bdtv' ); ?></a>
+		<a class="btn btn--secondary" href="<?php echo esc_url( bdtv_channel_url() ); ?>"><?php esc_html_e( 'Browse the Channel', 'bdtv' ); ?></a>
+	</p>
+</header>
 <?php
 get_footer();

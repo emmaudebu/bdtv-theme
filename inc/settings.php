@@ -1,9 +1,6 @@
 <?php
 /**
- * Settings → BDTV: YouTube API key, channel and ticker symbols.
- *
- * The API key keeps the `bdtv_api` option name used by the old
- * BDTV YouTube Live plugin, so an existing key carries over.
+ * Settings → BDTV: YouTube, market strip, schedule, contact and social links.
  *
  * @package BDTV
  */
@@ -12,25 +9,89 @@ defined( 'ABSPATH' ) || exit;
 
 const BDTV_DEFAULT_CHANNEL = 'UCsVZWCV-LutMa89JgR8-KGw';
 
-const BDTV_DEFAULT_TICKER = 'NSENG:GTCO,NSENG:ARADEL,NSENG:ZENITHBANK,NSENG:UBA,NSENG:NGXGROUP,NSENG:FIRSTHOLDCO,NSENG:FIDELITYBK,NSENG:BUACEMENT,NSENG:NESTLE,NSENG:SEPLAT,NSENG:NB,NSENG:GUINNESS';
-
 /**
  * Read a theme setting.
  *
- * @param string $name api_key | channel_id | ticker.
+ * @param string $name api_key | channel_id | contact_email.
  * @return string
  */
 function bdtv_option( $name ) {
 	switch ( $name ) {
 		case 'api_key':
-			// Allows the key to live in wp-config.php instead of the database.
-			return defined( 'BDTV_YOUTUBE_API_KEY' ) ? BDTV_YOUTUBE_API_KEY : (string) get_option( 'bdtv_api', '' );
+			if ( defined( 'BDTV_YOUTUBE_API_KEY' ) ) {
+				return BDTV_YOUTUBE_API_KEY;
+			}
+			$key = (string) get_option( 'bdtv_api', '' );
+			// Fall back to a key saved by the YouTube plugins this theme replaces.
+			foreach ( array( 'ayg_general_settings', 'sby_settings' ) as $legacy ) {
+				$settings = get_option( $legacy );
+				if ( '' === $key && is_array( $settings ) && ! empty( $settings['api_key'] ) ) {
+					$key = (string) $settings['api_key'];
+				}
+			}
+			return $key;
 		case 'channel_id':
 			return (string) get_option( 'bdtv_channel_id', BDTV_DEFAULT_CHANNEL );
-		case 'ticker':
-			return (string) get_option( 'bdtv_ticker_symbols', BDTV_DEFAULT_TICKER );
+		case 'contact_email':
+			$email = (string) get_option( 'bdtv_contact_email', '' );
+			return is_email( $email ) ? $email : (string) get_option( 'admin_email' );
 	}
 	return '';
+}
+
+/**
+ * Market strip values typed in by editors.
+ *
+ * @return array{mpr_value:string,mpr_change:string,asi_value:string,asi_change:string,live:bool}
+ */
+function bdtv_market_settings() {
+	return wp_parse_args(
+		(array) get_option( 'bdtv_market', array() ),
+		array(
+			'mpr_value'  => '',
+			'mpr_change' => '',
+			'asi_value'  => '',
+			'asi_change' => '',
+			'live'       => true,
+		)
+	);
+}
+
+/**
+ * Social profile URLs, keyed by network.
+ *
+ * @return array<string,string>
+ */
+function bdtv_social_links() {
+	$links = wp_parse_args(
+		(array) get_option( 'bdtv_social', array() ),
+		array(
+			'facebook'  => '',
+			'x'         => '',
+			'instagram' => '',
+			'linkedin'  => '',
+			'youtube'   => '',
+		)
+	);
+	if ( '' === $links['youtube'] ) {
+		$links['youtube'] = 'https://www.youtube.com/channel/' . bdtv_option( 'channel_id' );
+	}
+	return array_filter( $links );
+}
+
+/**
+ * Network labels for the social links.
+ *
+ * @return array<string,string>
+ */
+function bdtv_social_labels() {
+	return array(
+		'facebook'  => 'Facebook',
+		'x'         => 'X (Twitter)',
+		'instagram' => 'Instagram',
+		'linkedin'  => 'LinkedIn',
+		'youtube'   => 'YouTube',
+	);
 }
 
 add_action(
@@ -38,13 +99,42 @@ add_action(
 	function () {
 		register_setting( 'bdtv', 'bdtv_api', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'bdtv', 'bdtv_channel_id', array( 'sanitize_callback' => 'sanitize_text_field' ) );
+		register_setting( 'bdtv', 'bdtv_contact_email', array( 'sanitize_callback' => 'sanitize_email' ) );
 		register_setting(
 			'bdtv',
-			'bdtv_ticker_symbols',
+			'bdtv_market',
 			array(
 				'sanitize_callback' => function ( $value ) {
-					$symbols = array_filter( array_map( 'trim', explode( ',', strtoupper( (string) $value ) ) ) );
-					return implode( ',', preg_grep( '/^[A-Z0-9_]+:[A-Z0-9_.]+$/', array_unique( $symbols ) ) );
+					$value = (array) $value;
+					$clean = array( 'live' => ! empty( $value['live'] ) );
+					foreach ( array( 'mpr_value', 'mpr_change', 'asi_value', 'asi_change' ) as $field ) {
+						$clean[ $field ] = sanitize_text_field( $value[ $field ] ?? '' );
+					}
+					return $clean;
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
+			'bdtv_social',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return array_map( 'esc_url_raw', array_intersect_key( (array) $value, bdtv_social_labels() ) );
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
+			'bdtv_schedule',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					$clean = array();
+					foreach ( array_keys( bdtv_schedule_days() ) as $day ) {
+						$lines = preg_split( '/\R/', (string) ( $value[ $day ] ?? '' ) );
+						// Keep only lines that parse, so typos are visible on save.
+						$clean[ $day ] = implode( "\n", array_filter( array_map( 'trim', $lines ), 'bdtv_schedule_parse_line' ) );
+					}
+					return $clean;
 				},
 			)
 		);
@@ -53,6 +143,12 @@ add_action(
 
 add_action( 'update_option_bdtv_api', 'bdtv_youtube_flush' );
 add_action( 'update_option_bdtv_channel_id', 'bdtv_youtube_flush' );
+add_action(
+	'update_option_bdtv_market',
+	function () {
+		bdtv_cache_flush( BDTV_MARKET_CACHE_PREFIX );
+	}
+);
 
 add_action(
 	'admin_menu',
@@ -65,11 +161,16 @@ add_action(
  * Render the settings page.
  */
 function bdtv_settings_page() {
+	$market   = bdtv_market_settings();
+	$social   = (array) get_option( 'bdtv_social', array() );
+	$schedule = (array) get_option( 'bdtv_schedule', array() );
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'BDTV settings', 'bdtv' ); ?></h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'bdtv' ); ?>
+
+			<h2><?php esc_html_e( 'YouTube', 'bdtv' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><label for="bdtv_api"><?php esc_html_e( 'YouTube Data API key', 'bdtv' ); ?></label></th>
@@ -78,6 +179,9 @@ function bdtv_settings_page() {
 							<p><?php esc_html_e( 'Set in wp-config.php (BDTV_YOUTUBE_API_KEY).', 'bdtv' ); ?></p>
 						<?php else : ?>
 							<input class="regular-text" type="password" autocomplete="off" id="bdtv_api" name="bdtv_api" value="<?php echo esc_attr( get_option( 'bdtv_api', '' ) ); ?>">
+							<?php if ( '' === get_option( 'bdtv_api', '' ) && '' !== bdtv_option( 'api_key' ) ) : ?>
+								<p class="description"><?php esc_html_e( 'Empty: using the key saved by the old YouTube gallery plugin.', 'bdtv' ); ?></p>
+							<?php endif; ?>
 						<?php endif; ?>
 					</td>
 				</tr>
@@ -85,33 +189,84 @@ function bdtv_settings_page() {
 					<th scope="row"><label for="bdtv_channel_id"><?php esc_html_e( 'YouTube channel ID', 'bdtv' ); ?></label></th>
 					<td><input class="regular-text" id="bdtv_channel_id" name="bdtv_channel_id" value="<?php echo esc_attr( bdtv_option( 'channel_id' ) ); ?>"></td>
 				</tr>
+			</table>
+
+			<h2><?php esc_html_e( 'Market strip', 'bdtv' ); ?></h2>
+			<p><?php esc_html_e( 'Each figure shows only when it has a value. Start a change with + or - to colour it green or red; any other text (e.g. HOLD) shows in gold.', 'bdtv' ); ?></p>
+			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="bdtv_ticker_symbols"><?php esc_html_e( 'Ticker symbols', 'bdtv' ); ?></label></th>
+					<th scope="row"><?php esc_html_e( 'CBN MPR', 'bdtv' ); ?></th>
 					<td>
-						<textarea class="large-text" rows="3" id="bdtv_ticker_symbols" name="bdtv_ticker_symbols"><?php echo esc_textarea( bdtv_option( 'ticker' ) ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'Comma-separated TradingView symbols, e.g. NSENG:GTCO. Leave empty to hide the ticker.', 'bdtv' ); ?></p>
+						<input name="bdtv_market[mpr_value]" value="<?php echo esc_attr( $market['mpr_value'] ); ?>" placeholder="27.50%" aria-label="<?php esc_attr_e( 'CBN MPR value', 'bdtv' ); ?>">
+						<input name="bdtv_market[mpr_change]" value="<?php echo esc_attr( $market['mpr_change'] ); ?>" placeholder="HOLD" aria-label="<?php esc_attr_e( 'CBN MPR change', 'bdtv' ); ?>">
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'NGX ASI', 'bdtv' ); ?></th>
+					<td>
+						<input name="bdtv_market[asi_value]" value="<?php echo esc_attr( $market['asi_value'] ); ?>" placeholder="140,250.10" aria-label="<?php esc_attr_e( 'NGX ASI value', 'bdtv' ); ?>">
+						<input name="bdtv_market[asi_change]" value="<?php echo esc_attr( $market['asi_change'] ); ?>" placeholder="-0.79%" aria-label="<?php esc_attr_e( 'NGX ASI change', 'bdtv' ); ?>">
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Live quotes', 'bdtv' ); ?></th>
+					<td><label><input type="checkbox" name="bdtv_market[live]" value="1" <?php checked( $market['live'] ); ?>> <?php esc_html_e( 'Show USD/NGN and Brent (updated every 10 minutes)', 'bdtv' ); ?></label></td>
+				</tr>
 			</table>
+
+			<h2><?php esc_html_e( 'Broadcast schedule', 'bdtv' ); ?></h2>
+			<p>
+				<?php esc_html_e( 'One programme per line, times in WAT:', 'bdtv' ); ?>
+				<code>08:00-11:00 | BDTV Breakfast Show | Newspaper Review · Big Story | /programmes/business-morning/</code>
+				<br><?php esc_html_e( 'The note and link are optional. Lines that cannot be read are dropped when you save.', 'bdtv' ); ?>
+			</p>
+			<table class="form-table" role="presentation">
+				<?php foreach ( bdtv_schedule_days() as $day => $label ) : ?>
+					<tr>
+						<th scope="row"><label for="bdtv_schedule_<?php echo esc_attr( $day ); ?>"><?php echo esc_html( $label ); ?></label></th>
+						<td><textarea class="large-text code" rows="5" id="bdtv_schedule_<?php echo esc_attr( $day ); ?>" name="bdtv_schedule[<?php echo esc_attr( $day ); ?>]"><?php echo esc_textarea( $schedule[ $day ] ?? '' ); ?></textarea></td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+
+			<h2><?php esc_html_e( 'Contact and social', 'bdtv' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="bdtv_contact_email"><?php esc_html_e( 'Contact form recipient', 'bdtv' ); ?></label></th>
+					<td>
+						<input class="regular-text" type="email" id="bdtv_contact_email" name="bdtv_contact_email" value="<?php echo esc_attr( get_option( 'bdtv_contact_email', '' ) ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
+						<p class="description"><?php esc_html_e( 'Messages are also kept under Messages in the admin menu.', 'bdtv' ); ?></p>
+					</td>
+				</tr>
+				<?php foreach ( bdtv_social_labels() as $network => $label ) : ?>
+					<tr>
+						<th scope="row"><label for="bdtv_social_<?php echo esc_attr( $network ); ?>"><?php echo esc_html( $label ); ?></label></th>
+						<td><input class="regular-text" type="url" id="bdtv_social_<?php echo esc_attr( $network ); ?>" name="bdtv_social[<?php echo esc_attr( $network ); ?>]" value="<?php echo esc_attr( $social[ $network ] ?? '' ); ?>"<?php echo 'youtube' === $network ? ' placeholder="' . esc_attr__( 'Defaults to the channel above', 'bdtv' ) . '"' : ''; ?>></td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+
 			<?php submit_button(); ?>
 		</form>
+
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="bdtv_flush_youtube">
-			<?php wp_nonce_field( 'bdtv_flush_youtube' ); ?>
-			<?php submit_button( __( 'Clear YouTube cache', 'bdtv' ), 'secondary', 'submit', false ); ?>
+			<input type="hidden" name="action" value="bdtv_flush_cache">
+			<?php wp_nonce_field( 'bdtv_flush_cache' ); ?>
+			<?php submit_button( __( 'Clear YouTube and market cache', 'bdtv' ), 'secondary', 'submit', false ); ?>
 		</form>
 	</div>
 	<?php
 }
 
 add_action(
-	'admin_post_bdtv_flush_youtube',
+	'admin_post_bdtv_flush_cache',
 	function () {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'bdtv' ), 403 );
 		}
-		check_admin_referer( 'bdtv_flush_youtube' );
+		check_admin_referer( 'bdtv_flush_cache' );
 		bdtv_youtube_flush();
+		bdtv_cache_flush( BDTV_MARKET_CACHE_PREFIX );
 		wp_safe_redirect( admin_url( 'options-general.php?page=bdtv-theme' ) );
 		exit;
 	}

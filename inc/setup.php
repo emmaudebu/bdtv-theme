@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme supports, menus and assets.
+ * Theme supports, menus, assets and navigation.
  *
  * @package BDTV
  */
@@ -20,12 +20,14 @@ add_action(
 		add_theme_support(
 			'custom-logo',
 			array(
-				'height'      => 80,
-				'width'       => 240,
+				'height'      => 206,
+				'width'       => 1026,
 				'flex-height' => true,
 				'flex-width'  => true,
 			)
 		);
+		add_theme_support( 'editor-styles' );
+		add_editor_style( array( bdtv_fonts_url(), 'assets/css/editor.css' ) );
 
 		register_nav_menus(
 			array(
@@ -36,42 +38,165 @@ add_action(
 	}
 );
 
+/**
+ * Google Fonts: Libre Baskerville, Lato and Spline Sans Mono.
+ *
+ * @return string
+ */
+function bdtv_fonts_url() {
+	return 'https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Libre+Baskerville:wght@400;700&family=Spline+Sans+Mono:wght@500;600&display=swap';
+}
+
 add_action(
 	'wp_enqueue_scripts',
 	function () {
+		wp_enqueue_style( 'bdtv-fonts', bdtv_fonts_url(), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		wp_enqueue_style( 'bdtv-main', BDTV_URI . '/assets/css/main.css', array(), BDTV_VERSION );
 		wp_enqueue_script( 'bdtv-main', BDTV_URI . '/assets/js/main.js', array(), BDTV_VERSION, array( 'strategy' => 'defer' ) );
-
-		if ( bdtv_option( 'ticker' ) ) {
-			wp_enqueue_script( 'bdtv-ticker', 'https://widgets.tradingview-widget.com/w/en/tv-ticker-tape.js', array(), null, array( 'strategy' => 'async' ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
-		}
+		wp_localize_script(
+			'bdtv-main',
+			'bdtvL10n',
+			array(
+				'copied'     => __( 'Link copied', 'bdtv' ),
+				'nowPlaying' => __( 'Now Playing', 'bdtv' ),
+			)
+		);
 	}
 );
 
-// The TradingView widget ships as an ES module.
 add_filter(
-	'script_loader_tag',
-	function ( $tag, $handle ) {
-		return 'bdtv-ticker' === $handle ? str_replace( '<script ', '<script type="module" ', $tag ) : $tag;
+	'wp_resource_hints',
+	function ( $urls, $type ) {
+		if ( 'preconnect' === $type ) {
+			$urls[] = 'https://fonts.googleapis.com';
+			$urls[] = array(
+				'href'        => 'https://fonts.gstatic.com',
+				'crossorigin' => 'anonymous',
+			);
+		}
+		return $urls;
 	},
 	10,
 	2
 );
 
 /**
- * Menu fallback until menus are assigned: Home, Programmes, About, Contact.
+ * Logo markup: the Customizer logo, else the bundled BusinessDay TV logo.
+ *
+ * @param string $class Image class.
  */
-function bdtv_menu_fallback() {
-	$links = array( home_url( '/' ) => __( 'Home', 'bdtv' ) );
-	foreach ( array( 'programmes', 'program-schedules', 'about-us', 'contact-us' ) as $slug ) {
-		$page = get_page_by_path( $slug );
+function bdtv_logo( $class = 'brand__logo' ) {
+	$logo_id = (int) get_theme_mod( 'custom_logo' );
+	$name    = get_bloginfo( 'name' );
+	if ( $logo_id ) {
+		echo wp_get_attachment_image( $logo_id, 'full', false, array( 'class' => $class, 'alt' => $name ) );
+		return;
+	}
+	printf( '<img class="%s" src="%s" alt="%s" width="1026" height="206">', esc_attr( $class ), esc_url( BDTV_URI . '/assets/img/bdtv-logo.png' ), esc_attr( $name ) );
+}
+
+/**
+ * Main navigation used until a menu is assigned.
+ *
+ * @return array[] Each { url, label, current }.
+ */
+function bdtv_nav_items() {
+	$programmes = get_page_by_path( 'programmes' );
+	$in_posts   = is_home() || is_singular( 'post' ) || is_category() || is_tag() || is_author() || is_date();
+	$in_shows   = $programmes && ( is_page( $programmes->ID ) || in_array( $programmes->ID, get_post_ancestors( get_queried_object_id() ), true ) || is_page_template( 'page-templates/programme.php' ) );
+
+	$items = array(
+		array( home_url( '/' ), __( 'Home', 'bdtv' ), is_front_page() ),
+		array( bdtv_page_url( 'channel' ), __( 'Channel', 'bdtv' ), is_page( 'channel' ) ),
+		array( $programmes ? get_permalink( $programmes ) : '', __( 'Programmes', 'bdtv' ), $in_shows ),
+		array( get_option( 'page_for_posts' ) ? bdtv_blog_url() : '', __( 'Insights', 'bdtv' ), $in_posts ),
+	);
+	return array_filter(
+		$items,
+		function ( $item ) {
+			return '' !== $item[0];
+		}
+	);
+}
+
+/**
+ * Print the main navigation links.
+ *
+ * @param string $class Link class.
+ */
+function bdtv_nav_links( $class ) {
+	if ( has_nav_menu( 'primary' ) ) {
+		wp_nav_menu(
+			array(
+				'theme_location' => 'primary',
+				'container'      => false,
+				'items_wrap'     => '%3$s',
+				'depth'          => 1,
+				'link_class'     => $class,
+			)
+		);
+		return;
+	}
+	foreach ( bdtv_nav_items() as list( $url, $label, $current ) ) {
+		printf( '<a class="%s" href="%s"%s>%s</a>', esc_attr( $class ), esc_url( $url ), $current ? ' aria-current="page"' : '', esc_html( $label ) );
+	}
+}
+
+// Menus print bare links (no list) and mark the current item for styling.
+add_filter(
+	'nav_menu_link_attributes',
+	function ( $atts, $item, $args ) {
+		if ( ! empty( $args->link_class ) ) {
+			$atts['class'] = $args->link_class;
+			// Custom links (e.g. /blog) get no current classes, so also match by path.
+			$path    = untrailingslashit( (string) wp_parse_url( $item->url, PHP_URL_PATH ) );
+			$section = false;
+			foreach ( bdtv_nav_items() as list( $url, , $current ) ) {
+				$section = $section || ( $current && untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) ) === $path );
+			}
+			if ( $section || array_intersect( array( 'current-menu-item', 'current-page-ancestor', 'current_page_parent' ), (array) $item->classes ) ) {
+				$atts['aria-current'] = 'page';
+			}
+		}
+		return $atts;
+	},
+	10,
+	3
+);
+add_filter(
+	'wp_nav_menu_items',
+	function ( $items, $args ) {
+		return empty( $args->link_class ) ? $items : wp_kses_post( preg_replace( '#</?li[^>]*>#', '', $items ) );
+	},
+	10,
+	2
+);
+
+/**
+ * Footer links until a footer menu is assigned.
+ *
+ * @return array[] Each { url, label }.
+ */
+function bdtv_footer_items() {
+	$items = array( array( home_url( '/' ), __( 'Home', 'bdtv' ) ) );
+	foreach ( array( 'channel', 'programmes', 'program-schedules', 'about-us', 'contact-us' ) as $path ) {
+		$page = get_page_by_path( $path );
 		if ( $page && 'publish' === $page->post_status ) {
-			$links[ get_permalink( $page ) ] = get_the_title( $page );
+			$items[] = array( get_permalink( $page ), get_the_title( $page ) );
 		}
 	}
-	echo '<ul class="menu">';
-	foreach ( $links as $url => $label ) {
-		printf( '<li><a href="%s">%s</a></li>', esc_url( $url ), esc_html( $label ) );
-	}
-	echo '</ul>';
+	return $items;
 }
+
+add_filter(
+	'excerpt_length',
+	function () {
+		return 28;
+	}
+);
+add_filter(
+	'excerpt_more',
+	function () {
+		return '…';
+	}
+);

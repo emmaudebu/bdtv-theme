@@ -1,11 +1,13 @@
 <?php
 /**
- * YouTube Data API client with transient caching.
+ * YouTube Data API client.
  *
- * Every call here costs 1 quota unit. The old plugin used search.list
- * (100 units) uncached on every page view; this reads the channel's
- * uploads playlist instead and checks those videos for a live broadcast.
- * If the API fails, the last good response is served.
+ * Every request costs 1 quota unit. A playlist is one playlistItems call
+ * plus one videos call for durations and descriptions, cached together.
+ * The old plugin used search.list (100 units) uncached on every view.
+ *
+ * Video shape: { id, title, published, thumb, thumb_large, description,
+ * duration (seconds), live (live|upcoming|none), channel }.
  *
  * @package BDTV
  */
@@ -43,143 +45,285 @@ function bdtv_youtube_request( $endpoint, $args ) {
 }
 
 /**
- * Cache a callback's result; fall back to the last good value on error.
+ * Cache wrapper for YouTube responses.
  *
  * @param string   $key      Cache key.
  * @param int      $ttl      Seconds.
  * @param callable $callback Returns a value or WP_Error.
  * @return mixed|WP_Error
  */
-function bdtv_youtube_cached( $key, $ttl, $callback ) {
-	$key    = BDTV_YT_CACHE_PREFIX . md5( $key );
-	$cached = get_transient( $key );
-	if ( false !== $cached ) {
-		return $cached;
-	}
-
-	$value = $callback();
-	if ( is_wp_error( $value ) && 'bdtv_no_key' === $value->get_error_code() ) {
-		return $value;
-	}
-	if ( is_wp_error( $value ) ) {
-		$stale = get_option( $key . '_stale' );
-		// Retry after a minute rather than hammering a failing API.
-		set_transient( $key, false === $stale ? $value : $stale, MINUTE_IN_SECONDS );
-		return false === $stale ? $value : $stale;
-	}
-
-	set_transient( $key, $value, $ttl );
-	update_option( $key . '_stale', $value, false );
-	return $value;
+function bdtv_youtube_cached( $key, $ttl, $callback, $refresh = false ) {
+	return bdtv_cached( BDTV_YT_CACHE_PREFIX, $key, $ttl, $callback, array( 'bdtv_no_key' ), $refresh );
 }
+
+// Refresh playlists every 15 minutes in the background, before their
+// 30-minute cache expires, so visitors never wait on the API.
+add_filter(
+	'cron_schedules',
+	function ( $schedules ) {
+		$schedules['bdtv_quarter_hour'] = array(
+			'interval' => 15 * MINUTE_IN_SECONDS,
+			'display'  => __( 'Every 15 minutes', 'bdtv' ),
+		);
+		return $schedules;
+	}
+);
+add_action(
+	'init',
+	function () {
+		if ( ! wp_next_scheduled( 'bdtv_warm_youtube' ) ) {
+			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'bdtv_quarter_hour', 'bdtv_warm_youtube' );
+		}
+	}
+);
+add_action(
+	'bdtv_warm_youtube',
+	function () {
+		if ( '' === bdtv_option( 'api_key' ) ) {
+			return;
+		}
+		bdtv_get_playlist( bdtv_uploads_playlist_id(), 30 * MINUTE_IN_SECONDS, true );
+		foreach ( bdtv_get_programmes() as $programme ) {
+			bdtv_get_playlist( (string) get_post_meta( $programme->ID, BDTV_PLAYLIST_META, true ), 30 * MINUTE_IN_SECONDS, true );
+		}
+	}
+);
+add_action(
+	'switch_theme',
+	function () {
+		wp_clear_scheduled_hook( 'bdtv_warm_youtube' );
+	}
+);
 
 /**
  * Remove every cached YouTube response.
  */
 function bdtv_youtube_flush() {
-	global $wpdb;
-	$like = $wpdb->esc_like( '_transient_' . BDTV_YT_CACHE_PREFIX ) . '%';
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $like, $wpdb->esc_like( '_transient_timeout_' . BDTV_YT_CACHE_PREFIX ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	bdtv_cache_flush( BDTV_YT_CACHE_PREFIX );
 }
 
 /**
- * Videos in a playlist, newest first as YouTube orders them.
+ * ISO 8601 duration (PT1H2M3S) to seconds.
+ *
+ * @param string $iso Duration.
+ * @return int
+ */
+function bdtv_parse_duration( $iso ) {
+	if ( ! preg_match( '/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/', (string) $iso, $m ) ) {
+		return 0;
+	}
+	return ( (int) ( $m[1] ?? 0 ) ) * 86400 + ( (int) ( $m[2] ?? 0 ) ) * 3600 + ( (int) ( $m[3] ?? 0 ) ) * 60 + (int) ( $m[4] ?? 0 );
+}
+
+/**
+ * Build a video array from a videos.list item.
+ *
+ * @param array $item API item with snippet and contentDetails.
+ * @return array
+ */
+function bdtv_youtube_video_from_item( $item ) {
+	$snippet = $item['snippet'] ?? array();
+	$thumbs  = $snippet['thumbnails'] ?? array();
+	$large   = $thumbs['maxres'] ?? $thumbs['standard'] ?? $thumbs['high'] ?? $thumbs['medium'] ?? $thumbs['default'] ?? array( 'url' => '' );
+	$small   = $thumbs['high'] ?? $thumbs['medium'] ?? $thumbs['default'] ?? $large;
+
+	return array(
+		'id'          => $item['id'],
+		'title'       => (string) ( $snippet['title'] ?? '' ),
+		'published'   => (string) ( $snippet['publishedAt'] ?? '' ),
+		'thumb'       => $small['url'],
+		'thumb_large' => $large['url'],
+		'description' => (string) ( $snippet['description'] ?? '' ),
+		'duration'    => bdtv_parse_duration( $item['contentDetails']['duration'] ?? '' ),
+		'live'        => (string) ( $snippet['liveBroadcastContent'] ?? 'none' ),
+		'channel'     => (string) ( $snippet['channelId'] ?? '' ),
+	);
+}
+
+/**
+ * Fetch full details for up to 50 video IDs, in the given order.
+ *
+ * @param string[] $ids Video IDs.
+ * @return array[]|WP_Error
+ */
+function bdtv_youtube_videos( $ids ) {
+	if ( ! $ids ) {
+		return array();
+	}
+	$body = bdtv_youtube_request(
+		'videos',
+		array(
+			'part' => 'snippet,contentDetails',
+			'id'   => implode( ',', array_slice( $ids, 0, 50 ) ),
+		)
+	);
+	if ( is_wp_error( $body ) ) {
+		return $body;
+	}
+
+	$by_id = array();
+	foreach ( (array) ( $body['items'] ?? array() ) as $item ) {
+		$by_id[ $item['id'] ] = bdtv_youtube_video_from_item( $item );
+	}
+	// Private and deleted videos are missing from the response.
+	return array_values( array_filter( array_map( function ( $id ) use ( $by_id ) {
+		return $by_id[ $id ] ?? null;
+	}, $ids ) ) );
+}
+
+/**
+ * A playlist's newest 24 videos and its total size.
  *
  * @param string $playlist_id Playlist ID.
- * @param int    $max         1–50.
- * @return array[]|WP_Error List of { id, title, published, thumb }.
+ * @param int    $ttl         Cache lifetime in seconds.
+ * @param bool   $refresh     Fetch even if cached.
+ * @return array{total:int,videos:array[]}|WP_Error
  */
-function bdtv_get_playlist_videos( $playlist_id, $max = 12 ) {
-	$max = max( 1, min( 50, (int) $max ) );
-
+function bdtv_get_playlist( $playlist_id, $ttl = 30 * MINUTE_IN_SECONDS, $refresh = false ) {
 	return bdtv_youtube_cached(
-		"playlist:$playlist_id:$max",
-		15 * MINUTE_IN_SECONDS,
-		function () use ( $playlist_id, $max ) {
+		"playlist:$playlist_id",
+		$ttl,
+		function () use ( $playlist_id ) {
 			$body = bdtv_youtube_request(
 				'playlistItems',
 				array(
-					'part'       => 'snippet,contentDetails',
+					'part'       => 'contentDetails',
 					'playlistId' => $playlist_id,
-					'maxResults' => $max,
+					'maxResults' => 24,
 				)
 			);
 			if ( is_wp_error( $body ) ) {
 				return $body;
 			}
 
-			$videos = array();
-			foreach ( (array) ( $body['items'] ?? array() ) as $item ) {
-				$snippet = $item['snippet'] ?? array();
-				// Private and deleted videos have no thumbnails.
-				if ( empty( $snippet['thumbnails'] ) ) {
-					continue;
-				}
-				$thumbs   = $snippet['thumbnails'];
-				$videos[] = array(
-					'id'        => $item['contentDetails']['videoId'],
-					'title'     => $snippet['title'],
-					'published' => $item['contentDetails']['videoPublishedAt'] ?? $snippet['publishedAt'],
-					'thumb'     => ( $thumbs['high'] ?? $thumbs['medium'] ?? $thumbs['default'] )['url'],
-				);
+			$ids    = wp_list_pluck( wp_list_pluck( (array) ( $body['items'] ?? array() ), 'contentDetails' ), 'videoId' );
+			$videos = bdtv_youtube_videos( $ids );
+			if ( is_wp_error( $videos ) ) {
+				return $videos;
 			}
-			return $videos;
+			return array(
+				'total'  => (int) ( $body['pageInfo']['totalResults'] ?? count( $videos ) ),
+				'videos' => $videos,
+			);
+		},
+		$refresh
+	);
+}
+
+/**
+ * Videos in a playlist, newest first, without scheduled streams.
+ *
+ * @param string $playlist_id Playlist ID.
+ * @param int    $max         1–24.
+ * @param int    $ttl         Cache lifetime in seconds.
+ * @return array[]|WP_Error
+ */
+function bdtv_get_playlist_videos( $playlist_id, $max = 12, $ttl = 30 * MINUTE_IN_SECONDS ) {
+	$playlist = bdtv_get_playlist( $playlist_id, $ttl );
+	if ( is_wp_error( $playlist ) ) {
+		return $playlist;
+	}
+	$videos = array_filter(
+		$playlist['videos'],
+		function ( $video ) {
+			return 'upcoming' !== $video['live'];
 		}
 	);
+	return array_slice( array_values( $videos ), 0, max( 1, (int) $max ) );
+}
+
+/**
+ * The channel's uploads playlist ID (UC… becomes UU…).
+ *
+ * @return string
+ */
+function bdtv_uploads_playlist_id() {
+	return 'UU' . substr( bdtv_option( 'channel_id' ), 2 );
 }
 
 /**
  * Latest uploads on the channel.
  *
- * @param int $max 1–50.
+ * @param int $max 1–24.
  * @return array[]|WP_Error
  */
 function bdtv_get_latest_videos( $max = 12 ) {
-	// A channel's uploads playlist is its ID with UC swapped for UU.
-	return bdtv_get_playlist_videos( 'UU' . substr( bdtv_option( 'channel_id' ), 2 ), $max );
+	return bdtv_get_playlist_videos( bdtv_uploads_playlist_id(), $max, 15 * MINUTE_IN_SECONDS );
+}
+
+/**
+ * Total number of uploads on the channel.
+ *
+ * @return int
+ */
+function bdtv_get_upload_count() {
+	$playlist = bdtv_get_playlist( bdtv_uploads_playlist_id(), 15 * MINUTE_IN_SECONDS );
+	return is_wp_error( $playlist ) ? 0 : $playlist['total'];
 }
 
 /**
  * The broadcast that is live right now, if any.
  *
- * @return array|null { id, title, published, thumb } or null.
+ * Checks the five newest uploads every two minutes.
+ *
+ * @return array|null Video or null.
  */
 function bdtv_get_live_video() {
-	$recent = bdtv_get_latest_videos( 10 );
-	if ( is_wp_error( $recent ) || ! $recent ) {
+	$playlist = bdtv_get_playlist( bdtv_uploads_playlist_id(), 15 * MINUTE_IN_SECONDS );
+	if ( is_wp_error( $playlist ) || ! $playlist['videos'] ) {
 		return null;
 	}
+	$ids = wp_list_pluck( array_slice( $playlist['videos'], 0, 5 ), 'id' );
 
-	$live_id = bdtv_youtube_cached(
-		'live:' . implode( ',', wp_list_pluck( $recent, 'id' ) ),
+	$live = bdtv_youtube_cached(
+		'live:' . implode( ',', $ids ),
 		2 * MINUTE_IN_SECONDS,
-		function () use ( $recent ) {
-			$body = bdtv_youtube_request(
-				'videos',
-				array(
-					'part' => 'snippet',
-					'id'   => implode( ',', wp_list_pluck( $recent, 'id' ) ),
-				)
-			);
-			if ( is_wp_error( $body ) ) {
-				return $body;
+		function () use ( $ids ) {
+			$videos = bdtv_youtube_videos( $ids );
+			if ( is_wp_error( $videos ) ) {
+				return $videos;
 			}
-			foreach ( (array) ( $body['items'] ?? array() ) as $item ) {
-				if ( 'live' === ( $item['snippet']['liveBroadcastContent'] ?? '' ) ) {
-					return $item['id'];
+			foreach ( $videos as $video ) {
+				if ( 'live' === $video['live'] ) {
+					return $video;
 				}
 			}
-			return '';
+			return array();
 		}
 	);
+	return ( is_array( $live ) && $live ) ? $live : null;
+}
 
-	if ( ! is_string( $live_id ) || '' === $live_id ) {
+/**
+ * One video by ID, from the uploads cache when possible.
+ *
+ * @param string $video_id Video ID.
+ * @return array|null
+ */
+function bdtv_get_video( $video_id ) {
+	if ( ! preg_match( '/^[\w-]{11}$/', (string) $video_id ) ) {
 		return null;
 	}
-	foreach ( $recent as $video ) {
-		if ( $video['id'] === $live_id ) {
-			return $video;
+	$latest = bdtv_get_latest_videos( 24 );
+	if ( ! is_wp_error( $latest ) ) {
+		foreach ( $latest as $video ) {
+			if ( $video['id'] === $video_id ) {
+				return $video;
+			}
 		}
 	}
-	return null;
+
+	$video = bdtv_youtube_cached(
+		"video:$video_id",
+		DAY_IN_SECONDS,
+		function () use ( $video_id ) {
+			$videos = bdtv_youtube_videos( array( $video_id ) );
+			return is_wp_error( $videos ) ? $videos : ( $videos[0] ?? array() );
+		}
+	);
+	// Only play this channel's videos, so links cannot feature someone else's.
+	if ( ! is_array( $video ) || ! $video || bdtv_option( 'channel_id' ) !== $video['channel'] ) {
+		return null;
+	}
+	return $video;
 }

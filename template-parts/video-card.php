@@ -1,24 +1,49 @@
 <?php
 /**
- * Video card. Plays in the page's player when there is one,
- * otherwise opens on YouTube.
+ * Video card. Links to the Channel page, or plays in this page's player.
  *
  * @package BDTV
  *
- * @var array $args { video: { id, title, published, thumb } }
+ * @var array $args {
+ *     @type array  $video   Video.
+ *     @type string $mode    link (default) or select.
+ *     @type string $eyebrow      Gold label; defaults to programme and date.
+ *     @type bool   $eyebrow_date Date only, e.g. on the programme's own page.
+ *     @type bool   $desc    Show the summary.
+ * }
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$video = $args['video'];
-$time  = strtotime( $video['published'] );
+$video     = $args['video'];
+$mode      = $args['mode'] ?? 'link';
+$programme = empty( $args['eyebrow_date'] ) ? bdtv_video_programme( $video['id'] ) : '';
+$date      = bdtv_date_short( $video['published'] );
+$eyebrow   = $args['eyebrow'] ?? implode( ' · ', array_filter( array( $programme, $date ) ) );
+$duration  = 'live' === $video['live'] ? __( 'LIVE', 'bdtv' ) : bdtv_duration( $video['duration'] );
+$summary   = empty( $args['desc'] ) ? '' : bdtv_video_summary( $video['description'], 140 );
+$tag       = 'select' === $mode ? 'button' : 'a';
 ?>
-<a class="video-card" href="<?php echo esc_url( 'https://www.youtube.com/watch?v=' . rawurlencode( $video['id'] ) ); ?>" data-bdtv-video="<?php echo esc_attr( $video['id'] ); ?>" data-bdtv-embed="<?php echo esc_url( bdtv_embed_url( $video['id'], true ) ); ?>">
-	<span class="video-card__thumb">
-		<img src="<?php echo esc_url( $video['thumb'] ); ?>" alt="" loading="lazy" width="480" height="360">
-	</span>
-	<span class="video-card__title"><?php echo esc_html( $video['title'] ); ?></span>
-	<?php if ( $time ) : ?>
-		<time class="video-card__date" datetime="<?php echo esc_attr( gmdate( 'c', $time ) ); ?>"><?php echo esc_html( wp_date( get_option( 'date_format' ), $time ) ); ?></time>
+<<?php echo tag_escape( $tag ); ?> class="card"
+	<?php if ( 'select' === $mode ) : ?>
+		type="button"<?php echo bdtv_video_data_attrs( $video, $eyebrow ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<?php else : ?>
+		href="<?php echo esc_url( bdtv_channel_url( $video['id'] ) ); ?>"
 	<?php endif; ?>
-</a>
+>
+	<span class="card__thumb">
+		<img src="<?php echo esc_url( $video['thumb'] ); ?>" alt="" loading="lazy" width="480" height="270">
+		<?php if ( $duration ) : ?>
+			<span class="chip<?php echo 'live' === $video['live'] ? ' chip--live' : ''; ?>"><?php echo esc_html( $duration ); ?></span>
+		<?php endif; ?>
+	</span>
+	<span class="card__body">
+		<?php if ( $eyebrow ) : ?>
+			<span class="eyebrow"><?php echo esc_html( $eyebrow ); ?></span>
+		<?php endif; ?>
+		<span class="card__title"><?php echo esc_html( $video['title'] ); ?></span>
+		<?php if ( $summary ) : ?>
+			<span class="card__desc"><?php echo esc_html( $summary ); ?></span>
+		<?php endif; ?>
+	</span>
+</<?php echo tag_escape( $tag ); ?>>

@@ -1,60 +1,67 @@
 <?php
 /**
- * Site header.
+ * Site header: market strip and sticky broadcast navigation.
  *
  * @package BDTV
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$ticker = bdtv_option( 'ticker' );
+$markets = bdtv_market_items();
+$watch   = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#1F0F0F">
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main"><?php esc_html_e( 'Skip to content', 'bdtv' ); ?></a>
 
+<div class="ticker">
+	<div class="shell ticker__inner">
+		<?php if ( $markets ) : ?>
+			<ul class="ticker__items" aria-label="<?php esc_attr_e( 'Markets', 'bdtv' ); ?>">
+				<?php foreach ( $markets as $item ) : ?>
+					<li class="ticker__item">
+						<span class="ticker__label"><?php echo esc_html( $item['label'] ); ?></span>
+						<span class="ticker__value"><?php echo esc_html( $item['value'] ); ?></span>
+						<?php if ( '' !== $item['change'] ) : ?>
+							<span class="ticker__change ticker__change--<?php echo esc_attr( $item['trend'] ); ?>"><?php echo esc_html( $item['change'] ); ?></span>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<span class="ticker__date"><?php echo esc_html( strtoupper( 'Lagos · ' . bdtv_lagos_now()->format( 'j M Y' ) ) ); ?></span>
+	</div>
+</div>
+
 <header class="site-header">
-	<div class="container site-header__inner">
-		<div class="site-brand">
-			<?php if ( has_custom_logo() ) : ?>
-				<?php the_custom_logo(); ?>
-			<?php else : ?>
-				<a class="site-brand__name" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
-			<?php endif; ?>
-		</div>
+	<div class="shell site-header__inner">
+		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bdtv_logo(); ?></a>
 
-		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-bdtv-nav-toggle>
-			<span class="screen-reader-text"><?php esc_html_e( 'Menu', 'bdtv' ); ?></span>
-			<span class="nav-toggle__bar" aria-hidden="true"></span>
-		</button>
-
-		<nav class="primary-nav" id="primary-nav" aria-label="<?php esc_attr_e( 'Main', 'bdtv' ); ?>">
-			<?php
-			wp_nav_menu(
-				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'fallback_cb'    => 'bdtv_menu_fallback',
-				)
-			);
-			?>
+		<nav class="primary-nav" aria-label="<?php esc_attr_e( 'Primary navigation', 'bdtv' ); ?>">
+			<?php bdtv_nav_links( 'primary-nav__link' ); ?>
 		</nav>
 
-		<a class="button button--live" href="<?php echo esc_url( home_url( '/#watch' ) ); ?>"><?php esc_html_e( 'Watch live', 'bdtv' ); ?></a>
+		<div class="site-header__actions">
+			<a class="btn btn--primary" href="<?php echo esc_url( $watch ); ?>"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
+			<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-bdtv-menu>
+				<span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation menu', 'bdtv' ); ?></span>
+				<?php echo bdtv_icon( 'menu', 'menu-toggle__open' ) . bdtv_icon( 'close', 'menu-toggle__close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</button>
+		</div>
 	</div>
 
-	<?php if ( $ticker ) : ?>
-		<div class="ticker">
-			<tv-ticker-tape symbols="<?php echo esc_attr( $ticker ); ?>" item-size="compact" show-hover></tv-ticker-tape>
-		</div>
-	<?php endif; ?>
+	<nav class="mobile-nav shell" id="mobile-nav" aria-label="<?php esc_attr_e( 'Mobile navigation', 'bdtv' ); ?>" hidden>
+		<?php bdtv_nav_links( 'mobile-nav__link' ); ?>
+	</nav>
 </header>
 
 <main id="main" class="site-main">
+	<div class="shell site-content">

@@ -1,76 +1,87 @@
 # BDTV — WordPress theme
 
-A custom, page-builder-free theme for **BusinessDay Television**. It replaces the Elementor build: the live stream, latest uploads and programme playlists come straight from the YouTube Data API, and an NGX market ticker runs under the header.
+A custom, page-builder-free theme for **BusinessDay Television**, built to the *BusinessDay TV Broadcast System* (Dark Studio Broadcast): deep oxblood studio surfaces, broadcast crimson for live and primary actions, Libre Baskerville headlines, Lato UI text and Spline Sans Mono figures.
 
-This is the starting point for the redesign. Layout and design tokens in `assets/css/main.css` are placeholders until the new visual system lands.
+Video comes straight from the YouTube Data API, so there is no gallery plugin and no Elementor.
 
 ## Requirements
 
 | | Version |
 |---|---|
 | WordPress | 6.5+ |
-| PHP | 7.4+ |
-| YouTube Data API v3 key | required for video feeds |
-
-No page builder or YouTube plugin is needed.
+| PHP | 7.4+ (tested on 8.2 and 8.5) |
+| YouTube Data API v3 key | for every video section |
 
 ## Installation
 
-1. Copy this folder to `wp-content/themes/bdtv-theme`, or clone it there:
+1. Clone into `wp-content/themes/bdtv-theme`:
    ```sh
    git clone https://github.com/emmaudebu/bdtv-theme.git wp-content/themes/bdtv-theme
    ```
 2. Activate the theme. On activation it migrates the Elementor build:
-   - every page that used `[automatic_youtube_gallery playlist="…"]` gets that playlist ID in its **Programme playlist** box and the **Programme** template;
-   - the page with the slug `programmes` gets the **Programmes** template.
+   - pages that used `[automatic_youtube_gallery playlist="…"]` get that playlist in their **Programme** box and the **Programme** template;
+   - the pages with the slugs `channel`, `programmes`, `program-schedules` and `contact-us` get the **Channel**, **Programmes**, **Broadcast Schedule** and **Contact** templates;
+   - other pages on an Elementor template go back to the default template.
 
-   Elementor data is left in place, and the old template is saved in `_bdtv_previous_template`. To run the migration again: `wp eval 'bdtv_install();'`
-3. Go to **Settings → BDTV** and add the YouTube API key. A key already saved by the old *BDTV YouTube Live* plugin is picked up automatically. To keep the key out of the database, define it in `wp-config.php` instead:
-   ```php
-   define( 'BDTV_YOUTUBE_API_KEY', '…' );
-   ```
-4. Assign menus in **Appearance → Menus** (*Main navigation*, *Footer*). Until then the header shows Home, Programmes, Program schedules, About Us and Contact Us.
-5. Upload the logo in **Appearance → Customize → Site Identity**.
+   Elementor data is left in place and each old template is saved in `_bdtv_previous_template`. To run it again: `wp eval 'bdtv_install();'`
+3. Open **Settings → BDTV** and fill in the sections below.
 
-## How it works
+## Pages
 
-| Where | What it shows |
-|---|---|
-| Homepage (`front-page.php`) | The live broadcast if the channel is live, otherwise the newest upload; the latest uploads; every programme |
-| Programme template | A page's playlist: player plus episode grid. Clicking an episode plays it in the player |
-| Programmes template | Every page with a playlist |
-| `page.php`, `single.php`, `index.php` | Ordinary pages, posts and archives |
+| Page | Template | Shows |
+|---|---|---|
+| Home | `front-page.php` | The live broadcast (or newest upload), the next programmes on the schedule, the latest six clips, the flagship programmes |
+| Channel | Channel | Player with an Up Next queue; archive tabs for all clips and each flagship. `?v=VIDEO_ID` opens a BDTV video |
+| Programmes | Programmes | Flagship shows, the weekly schedule, every programme |
+| A programme | Programme | Cover, airtime, description, optional show desk and hosts, recent episodes |
+| Program schedules | Broadcast Schedule | The weekly schedule with a tab per day |
+| Contact Us | Contact | Contact form beside the page content |
+| Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
+| A post | `single.php` | Article with byline and related coverage |
 
-### YouTube quota
+## Settings → BDTV
 
-All requests cost 1 quota unit (`playlistItems.list`, `videos.list`). Latest uploads come from the channel's uploads playlist; live status is checked on the 10 newest uploads.
+- **YouTube.** API key (or `define( 'BDTV_YOUTUBE_API_KEY', '…' );` in `wp-config.php`) and channel ID. With no key set, a key saved by the old YouTube gallery plugins is used.
+- **Market strip.** CBN MPR and NGX ASI are typed in; each shows only when it has a value. USD/NGN and Brent are live (Yahoo Finance, refreshed every 10 minutes) and can be switched off.
+- **Broadcast schedule.** One line per programme, times in WAT:
+  `08:00-11:00 | BDTV Breakfast Show | Newspaper Review · Big Story | /programmes/business-morning/`
+  The homepage uses it for "Today on BDTV" and the live bar, and programmes use it for their airtime.
+- **Contact and social.** Who receives contact form messages, and the footer's social links. Every message is also kept under **Messages** in the admin menu.
 
-| Data | Cached for |
-|---|---|
-| Playlists and uploads | 15 minutes |
-| Live status | 2 minutes |
+## Programmes
 
-If the API fails, the last good response is served. **Settings → BDTV → Clear YouTube cache** forces a refresh.
+A page is a programme when it has a playlist in the **Programme** box (page sidebar). The same box sets:
 
-## Settings (Settings → BDTV)
+- **Flagship programme**: leads the homepage, the Programmes page and the Channel tabs (keep it to three);
+- **Badge**: a label on the cover, e.g. *Flagship Live*;
+- **Airtime**: overrides the airtime worked out from the schedule;
+- **Show desk** and **Hosts** (`Name | Role` per line): the Show Desk section, hidden when empty.
 
-- **YouTube Data API key**: option `bdtv_api`, or the `BDTV_YOUTUBE_API_KEY` constant.
-- **YouTube channel ID**: defaults to the BusinessDay TV channel.
-- **Ticker symbols**: comma-separated TradingView symbols such as `NSENG:GTCO`. Leave empty to hide the ticker.
+The description is the page **excerpt**.
+
+## YouTube quota
+
+Every request costs 1 unit. A playlist is one `playlistItems` call plus one `videos` call (durations and descriptions), cached together for 30 minutes. A background job refreshes the uploads and every programme playlist every 15 minutes, so visitors never wait on the API. Live status is checked on the five newest uploads every 2 minutes. That totals about 4,500 units a day, under the free 10,000. If the API fails, the last good response is served.
 
 ## Structure
 
 ```
-functions.php          bootstrap
-inc/settings.php       Settings → BDTV
-inc/setup.php          supports, menus, assets
-inc/youtube.php        YouTube API client and cache
-inc/programmes.php     programme playlist meta and queries
-inc/template-tags.php  player and grid helpers
-inc/install.php        Elementor migration on activation
-page-templates/        Programme, Programmes
-template-parts/        video and programme cards
-assets/                css, js
+functions.php              bootstrap
+inc/cache.php              transient cache with stale fallback
+inc/settings.php           Settings → BDTV
+inc/setup.php              supports, assets, navigation, logo
+inc/youtube.php            YouTube client and background refresh
+inc/markets.php            market strip
+inc/schedule.php           weekly schedule, on-air and airtimes
+inc/programmes.php         programme fields and queries
+inc/contact.php            contact form and Messages
+inc/template-tags.php      player stage, cards, headings, formatting
+inc/install.php            Elementor migration on activation
+inc/icons.php              inline SVG icons
+page-templates/            Channel, Programmes, Programme, Broadcast Schedule, Contact
+template-parts/            video, programme and post cards, schedule, post index
+assets/css/main.css        design tokens and components
+assets/js/main.js          player, video switching, tabs, menu, share
 ```
 
 ## License

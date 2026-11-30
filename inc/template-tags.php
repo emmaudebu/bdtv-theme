@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * Privacy-enhanced embed URL.
  *
  * @param string $video_id YouTube video ID.
- * @param bool   $autoplay Autoplay (muted is not forced; browsers may block).
+ * @param bool   $autoplay Start playing.
  * @return string
  */
 function bdtv_embed_url( $video_id, $autoplay = false ) {
@@ -25,26 +25,229 @@ function bdtv_embed_url( $video_id, $autoplay = false ) {
 }
 
 /**
- * The page's player. Video cards on the same page play into it.
+ * URL of a published page by path, or ''.
  *
- * @param array|null $video First video to show.
- * @param bool       $live  Show the LIVE badge.
+ * @param string $path Page path, e.g. channel.
+ * @return string
  */
-function bdtv_player( $video, $live = false ) {
+function bdtv_page_url( $path ) {
+	$page = get_page_by_path( $path );
+	return ( $page && 'publish' === $page->post_status ) ? (string) get_permalink( $page ) : '';
+}
+
+/**
+ * The Channel page, optionally playing a video.
+ *
+ * @param string $video_id Video ID.
+ * @return string
+ */
+function bdtv_channel_url( $video_id = '' ) {
+	$url = bdtv_page_url( 'channel' );
+	if ( '' === $url ) {
+		return $video_id ? 'https://www.youtube.com/watch?v=' . rawurlencode( $video_id ) : 'https://www.youtube.com/channel/' . bdtv_option( 'channel_id' );
+	}
+	return $video_id ? add_query_arg( 'v', $video_id, $url ) : $url;
+}
+
+/**
+ * The posts page (Insights).
+ *
+ * @return string
+ */
+function bdtv_blog_url() {
+	$page_id = (int) get_option( 'page_for_posts' );
+	return $page_id ? (string) get_permalink( $page_id ) : home_url( '/' );
+}
+
+/**
+ * "14:22" or "1:02:03".
+ *
+ * @param int $seconds Duration.
+ * @return string
+ */
+function bdtv_duration( $seconds ) {
+	$seconds = (int) $seconds;
+	if ( $seconds <= 0 ) {
+		return '';
+	}
+	$h = intdiv( $seconds, 3600 );
+	$m = intdiv( $seconds % 3600, 60 );
+	$s = $seconds % 60;
+	return $h ? sprintf( '%d:%02d:%02d', $h, $m, $s ) : sprintf( '%d:%02d', $m, $s );
+}
+
+/**
+ * "30/11/26" in Lagos time.
+ *
+ * @param string|int $time ISO string or timestamp.
+ * @return string
+ */
+function bdtv_date_short( $time ) {
+	$ts = is_numeric( $time ) ? (int) $time : strtotime( (string) $time );
+	return $ts ? wp_date( 'd/m/y', $ts, new DateTimeZone( 'Africa/Lagos' ) ) : '';
+}
+
+/**
+ * First paragraph of a YouTube description, without links and hashtags.
+ *
+ * @param string $text  Description.
+ * @param int    $chars Maximum length.
+ * @return string
+ */
+function bdtv_video_summary( $text, $chars = 220 ) {
+	$para = trim( (string) preg_split( '/\R\s*\R/', trim( $text ) )[0] );
+	$para = trim( preg_replace( array( '#https?://\S+#', '/(^|\s)#\w+/u', '/\s+/' ), array( '', '', ' ' ), $para ) );
+	return mb_strlen( $para ) > $chars ? rtrim( mb_substr( $para, 0, $chars - 1 ) ) . '…' : $para;
+}
+
+/**
+ * Minutes to read a post.
+ *
+ * @param WP_Post|int|null $post Post.
+ * @return int
+ */
+function bdtv_read_minutes( $post = null ) {
+	$words = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', $post ) ) );
+	return max( 1, (int) ceil( $words / 200 ) );
+}
+
+/**
+ * Section heading: eyebrow, title and an optional link.
+ *
+ * @param array $args { eyebrow, title, id, link, link_text, tag }.
+ */
+function bdtv_section_head( $args ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'eyebrow'   => '',
+			'title'     => '',
+			'id'        => '',
+			'link'      => '',
+			'link_text' => '',
+			'tag'       => 'h2',
+		)
+	);
+	?>
+	<div class="section-head">
+		<div class="section-head__text">
+			<?php if ( $args['eyebrow'] ) : ?>
+				<span class="eyebrow"><?php echo esc_html( $args['eyebrow'] ); ?></span>
+			<?php endif; ?>
+			<<?php echo tag_escape( $args['tag'] ); ?> class="t-headline-md"<?php echo $args['id'] ? ' id="' . esc_attr( $args['id'] ) . '"' : ''; ?>><?php echo esc_html( $args['title'] ); ?></<?php echo tag_escape( $args['tag'] ); ?>>
+		</div>
+		<?php if ( $args['link'] ) : ?>
+			<a class="link-arrow" href="<?php echo esc_url( $args['link'] ); ?>"><?php echo esc_html( $args['link_text'] ); ?><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
+ * Data attributes that let a card or queue item play in the page's player.
+ *
+ * @param array  $video Video.
+ * @param string $meta  Meta line shown above the title.
+ * @return string
+ */
+function bdtv_video_data_attrs( $video, $meta ) {
+	$attrs = array(
+		'data-bdtv-select' => $video['id'],
+		'data-title'       => $video['title'],
+		'data-desc'        => bdtv_video_summary( $video['description'], 400 ),
+		'data-meta'        => $meta,
+		'data-duration'    => bdtv_duration( $video['duration'] ),
+		'data-thumb'       => $video['thumb_large'],
+		'data-embed'       => bdtv_embed_url( $video['id'], true ),
+	);
+	$out = '';
+	foreach ( $attrs as $name => $value ) {
+		$out .= sprintf( ' %s="%s"', $name, esc_attr( $value ) );
+	}
+	return $out;
+}
+
+/**
+ * The broadcast player: poster with a play button until clicked.
+ *
+ * @param array|null $video Video to show.
+ * @param array      $args  {
+ *     @type bool   $live      Show the LIVE badge.
+ *     @type string $heading   Title tag.
+ *     @type string $meta      Gold meta line.
+ *     @type string $meta_side Right-hand meta (Live Stream / duration).
+ *     @type string $on_air    "ON AIR · 08:00 – 11:00 WAT" bar.
+ *     @type string $actions   Extra buttons markup.
+ *     @type bool   $share     Show a share button.
+ * }
+ */
+function bdtv_stage( $video, $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'live'      => false,
+			'heading'   => 'h1',
+			'meta'      => '',
+			'meta_side' => '',
+			'on_air'    => '',
+			'actions'   => '',
+			'share'     => false,
+		)
+	);
+
 	if ( ! $video ) {
+		?>
+		<div class="stage stage--empty">
+			<div class="stage__media"><p class="stage__empty"><?php esc_html_e( 'Our video feed is unavailable right now.', 'bdtv' ); ?></p></div>
+			<div class="stage__body">
+				<a class="btn btn--secondary" href="<?php echo esc_url( 'https://www.youtube.com/channel/' . bdtv_option( 'channel_id' ) ); ?>"><?php esc_html_e( 'Watch on YouTube', 'bdtv' ); ?></a>
+			</div>
+		</div>
+		<?php
 		return;
 	}
+	$duration = bdtv_duration( $video['duration'] );
 	?>
-	<div class="player" data-bdtv-player>
-		<div class="player__frame">
-			<iframe src="<?php echo esc_url( bdtv_embed_url( $video['id'], $live ) ); ?>" title="<?php echo esc_attr( $video['title'] ); ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
-		</div>
-		<p class="player__title">
-			<?php if ( $live ) : ?>
-				<span class="badge badge--live"><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
+	<div class="stage" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>" data-embed="<?php echo esc_url( bdtv_embed_url( $video['id'], true ) ); ?>">
+		<div class="stage__media" data-bdtv-media>
+			<img class="stage__poster" data-bdtv-poster src="<?php echo esc_url( $video['thumb_large'] ); ?>" alt="" width="1280" height="720">
+			<span class="stage__scrim" aria-hidden="true"></span>
+			<div class="stage__badges">
+				<?php if ( $args['live'] ) : ?>
+					<span class="pill pill--live" role="status"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
+				<?php else : ?>
+					<span class="pill pill--gold"><?php esc_html_e( 'Now Playing', 'bdtv' ); ?></span>
+					<?php if ( $duration ) : ?>
+						<span class="pill pill--mono" data-bdtv-duration><?php echo esc_html( $duration ); ?></span>
+					<?php endif; ?>
+				<?php endif; ?>
+			</div>
+			<button class="stage__play" type="button" data-bdtv-play aria-label="<?php echo esc_attr( sprintf( /* translators: %s: video title. */ __( 'Play %s', 'bdtv' ), $video['title'] ) ); ?>">
+				<?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</button>
+			<?php if ( $args['on_air'] ) : ?>
+				<div class="stage__bar"><span class="t-mono-sm"><?php echo esc_html( $args['on_air'] ); ?></span></div>
 			<?php endif; ?>
-			<span data-bdtv-player-title><?php echo esc_html( $video['title'] ); ?></span>
-		</p>
+		</div>
+		<div class="stage__body">
+			<div class="stage__meta">
+				<span class="eyebrow" data-bdtv-meta><?php echo esc_html( $args['meta'] ); ?></span>
+				<?php if ( $args['share'] ) : ?>
+					<button class="text-button" type="button" data-bdtv-share>
+						<?php echo bdtv_icon( 'share' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span data-bdtv-share-label><?php esc_html_e( 'Share', 'bdtv' ); ?></span>
+					</button>
+				<?php elseif ( $args['meta_side'] ) : ?>
+					<span class="t-mono-sm muted"><?php echo esc_html( $args['meta_side'] ); ?></span>
+				<?php endif; ?>
+			</div>
+			<<?php echo tag_escape( $args['heading'] ); ?> class="stage__title t-headline-lg" data-bdtv-title><?php echo esc_html( $video['title'] ); ?></<?php echo tag_escape( $args['heading'] ); ?>>
+			<?php $summary = bdtv_video_summary( $video['description'], 400 ); ?>
+			<p class="stage__desc" data-bdtv-desc<?php echo '' === $summary ? ' hidden' : ''; ?>><?php echo esc_html( $summary ); ?></p>
+			<?php if ( $args['actions'] ) : ?>
+				<div class="stage__actions"><?php echo $args['actions']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. ?></div>
+			<?php endif; ?>
+		</div>
 	</div>
 	<?php
 }
@@ -52,9 +255,10 @@ function bdtv_player( $video, $live = false ) {
 /**
  * Grid of video cards, or a notice if the feed failed.
  *
- * @param array[]|WP_Error $videos From bdtv_get_playlist_videos().
+ * @param array[]|WP_Error $videos Videos.
+ * @param array            $args   Passed to template-parts/video-card.
  */
-function bdtv_video_grid( $videos ) {
+function bdtv_video_grid( $videos, $args = array() ) {
 	if ( is_wp_error( $videos ) ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			printf( '<p class="notice">%s</p>', esc_html( $videos->get_error_message() ) );
@@ -66,11 +270,29 @@ function bdtv_video_grid( $videos ) {
 		return;
 	}
 
-	echo '<ul class="video-grid">';
+	echo '<div class="grid-3">';
 	foreach ( $videos as $video ) {
-		echo '<li>';
-		get_template_part( 'template-parts/video-card', null, array( 'video' => $video ) );
-		echo '</li>';
+		get_template_part( 'template-parts/video-card', null, array( 'video' => $video ) + $args );
 	}
-	echo '</ul>';
+	echo '</div>';
+}
+
+/**
+ * Programme label for a video if it belongs to a flagship's recent episodes.
+ *
+ * @param string $video_id Video ID.
+ * @return string Programme title or ''.
+ */
+function bdtv_video_programme( $video_id ) {
+	static $map = null;
+	if ( null === $map ) {
+		$map = array();
+		foreach ( bdtv_get_programmes( true ) as $programme ) {
+			$videos = bdtv_programme_videos( $programme, 24 );
+			foreach ( is_wp_error( $videos ) ? array() : $videos as $video ) {
+				$map[ $video['id'] ] = get_the_title( $programme );
+			}
+		}
+	}
+	return $map[ $video_id ] ?? '';
 }
