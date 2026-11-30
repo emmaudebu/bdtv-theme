@@ -1,0 +1,19 @@
+<?php
+/**
+ * BDTV theme bootstrap.
+ *
+ * @package BDTV
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'BDTV_VERSION', '0.1.0' );
+define( 'BDTV_DIR', get_template_directory() );
+define( 'BDTV_URI', get_template_directory_uri() );
+
+require BDTV_DIR . '/inc/settings.php';
+require BDTV_DIR . '/inc/setup.php';
+require BDTV_DIR . '/inc/youtube.php';
+require BDTV_DIR . '/inc/programmes.php';
+require BDTV_DIR . '/inc/template-tags.php';
+require BDTV_DIR . '/inc/install.php';
