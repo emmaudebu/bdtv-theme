@@ -40,29 +40,31 @@ if ( 'compact' === $variant ) :
 	$playlist = bdtv_get_playlist( (string) get_post_meta( $programme->ID, BDTV_PLAYLIST_META, true ) );
 	$episodes = is_wp_error( $playlist ) ? 0 : $playlist['total'];
 	?>
-	<a class="vcard vcard--show" href="<?php echo esc_url( $url ); ?>">
-		<span class="vmedia">
+	<a class="vcard vcard--show" href="<?php echo esc_url( $url ); ?>"<?php echo $cover ? ' style="--vcard-img: url(\'' . esc_url( $cover ) . '\')"' : ''; ?>>
+		<span class="vcard__backdrop" aria-hidden="true"></span>
+		<span class="vcard__media">
 			<?php if ( $cover ) : ?>
 				<img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" width="480" height="270">
 			<?php endif; ?>
-			<span class="vmedia__shade" aria-hidden="true"></span>
-			<span class="vmedia__play" aria-hidden="true"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 			<?php if ( $badge ) : ?>
-				<span class="vmedia__new"><?php echo esc_html( $badge ); ?></span>
-			<?php endif; ?>
-			<?php if ( $episodes ) : ?>
-				<?php /* translators: %s: number of episodes. */ ?>
-				<span class="vmedia__badge"><?php echo esc_html( sprintf( _n( '%s episode', '%s episodes', $episodes, 'bdtv' ), number_format_i18n( $episodes ) ) ); ?></span>
+				<span class="vcard__flag"><?php echo esc_html( $badge ); ?></span>
 			<?php endif; ?>
 		</span>
 		<span class="vcard__body">
-			<?php if ( $airtime ) : ?>
-				<span class="vcard__meta"><span class="vcard__show"><?php echo esc_html( $airtime ); ?></span></span>
-			<?php endif; ?>
-			<span class="vcard__title vcard__title--show"><?php echo esc_html( $title ); ?></span>
+			<span class="vcard__head">
+				<span class="vcard__title"><?php echo esc_html( $title ); ?></span>
+				<?php if ( $episodes ) : ?>
+					<?php /* translators: %s: number of episodes. */ ?>
+					<span class="vcard__pill"><?php echo esc_html( sprintf( _n( '%s ep', '%s eps', $episodes, 'bdtv' ), number_format_i18n( $episodes ) ) ); ?></span>
+				<?php endif; ?>
+			</span>
 			<?php if ( $excerpt ) : ?>
 				<span class="vcard__desc"><?php echo esc_html( $excerpt ); ?></span>
 			<?php endif; ?>
+			<?php if ( $airtime ) : ?>
+				<span class="vcard__chips"><span class="vcard__chip"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $airtime ); ?></span></span>
+			<?php endif; ?>
+			<span class="vcard__cta"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch episodes', 'bdtv' ); ?></span>
 		</span>
 	</a>
 	<?php

@@ -73,7 +73,7 @@ npm run watch      # rebuild on save while working
 |---|---|
 | `src/css/main.css` | Tailwind and daisyUI setup, and the six colour themes |
 | `src/css/streaming.css`, `src/css/newsroom.css` | Each design's header, homepage, footer and page styling |
-| `src/css/cards.css` | Video cards and thumbnails (duration, LIVE and NEW badges, hover play) used site-wide |
+| `src/css/cards.css` | Video and programme cards: tall cards tinted by their own thumbnail, with duration pill, show and time chips and a Watch now button; Newsroom story thumbnails |
 | `src/css/pages.css` | About and Contact pages |
 | `src/css/theme.css` | Shared layout and components, in Tailwind's `base` and `components` layers. A small `utilities` block holds state rules that must override daisyUI |
 
