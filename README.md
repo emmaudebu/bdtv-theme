@@ -153,6 +153,15 @@ assets/css/main.css        design tokens and components
 assets/js/main.js          player, video switching, tabs, menu, share
 ```
 
+## Author
+
+Designed and built by **Ifeanyi (Darkweb)**.
+
+- Website: [amplecr8tive.com](https://amplecr8tive.com/)
+- LinkedIn: [linkedin.com/in/ifeanyiudebu](https://www.linkedin.com/in/ifeanyiudebu/)
+
+`screenshot.png` (shown under Appearance → Themes) pictures both designs on the live homepage.
+
 ## License
 
 GPL-2.0-or-later.
