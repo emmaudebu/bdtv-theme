@@ -327,3 +327,40 @@ function bdtv_get_video( $video_id ) {
 	}
 	return $video;
 }
+
+/**
+ * Channel statistics, refreshed twice a day.
+ *
+ * @return array{subscribers:int|null,views:int,videos:int,since:string}|null
+ */
+function bdtv_get_channel_stats() {
+	$stats = bdtv_youtube_cached(
+		'channel-stats:' . bdtv_option( 'channel_id' ),
+		12 * HOUR_IN_SECONDS,
+		function () {
+			$body = bdtv_youtube_request(
+				'channels',
+				array(
+					'part' => 'statistics,snippet',
+					'id'   => bdtv_option( 'channel_id' ),
+				)
+			);
+			if ( is_wp_error( $body ) ) {
+				return $body;
+			}
+			$item = $body['items'][0] ?? null;
+			if ( ! $item ) {
+				return new WP_Error( 'bdtv_no_channel', 'Channel not found' );
+			}
+			$s = $item['statistics'];
+			return array(
+				// Channels can hide their subscriber count.
+				'subscribers' => empty( $s['hiddenSubscriberCount'] ) ? (int) $s['subscriberCount'] : null,
+				'views'       => (int) $s['viewCount'],
+				'videos'      => (int) $s['videoCount'],
+				'since'       => substr( (string) ( $item['snippet']['publishedAt'] ?? '' ), 0, 4 ),
+			);
+		}
+	);
+	return is_array( $stats ) ? $stats : null;
+}

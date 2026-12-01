@@ -312,3 +312,18 @@ function bdtv_video_programme( $video_id ) {
 	}
 	return $map[ $video_id ] ?? '';
 }
+
+/**
+ * Short form of a large number: 31,500 → 31.5K, 1,618,076 → 1.6M.
+ *
+ * @param int $number Number.
+ * @return string
+ */
+function bdtv_compact_number( $number ) {
+	foreach ( array( 1000000000 => 'B', 1000000 => 'M', 1000 => 'K' ) as $size => $suffix ) {
+		if ( $number >= $size ) {
+			return rtrim( rtrim( number_format_i18n( $number / $size, 1 ), '0' ), '.' ) . $suffix;
+		}
+	}
+	return number_format_i18n( $number );
+}

@@ -29,6 +29,7 @@ function bdtv_slug_templates() {
 		'programmes'        => 'page-templates/programmes.php',
 		'program-schedules' => 'page-templates/schedule.php',
 		'contact-us'        => 'page-templates/contact.php',
+		'about-us'          => 'page-templates/about.php',
 	);
 }
 

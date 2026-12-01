@@ -3,7 +3,7 @@
  * Template Name: Channel
  *
  * Video on demand: player with an Up Next queue, then the archive with a
- * tab per flagship programme. ?v=ID opens a channel video in the player.
+ * tab for every programme playlist. ?v=ID opens a channel video.
  *
  * @package BDTV
  */
@@ -46,13 +46,16 @@ $tabs = array(
 		'videos' => array_slice( $latest, 0, 12 ),
 	),
 );
-foreach ( bdtv_get_programmes( true ) as $programme ) {
-	$videos = bdtv_programme_videos( $programme, 12 );
+// One tab per programme playlist, in the Programmes page order.
+foreach ( bdtv_get_programmes() as $programme ) {
+	$playlist = bdtv_get_playlist( (string) get_post_meta( $programme->ID, BDTV_PLAYLIST_META, true ) );
+	$videos   = bdtv_programme_videos( $programme, 12 );
 	if ( ! is_wp_error( $videos ) && $videos ) {
 		$tabs[ $programme->post_name ] = array(
-			'label'  => get_the_title( $programme ),
-			'videos' => $videos,
-			'url'    => get_permalink( $programme ),
+			'label'     => get_the_title( $programme ),
+			'videos'    => $videos,
+			'count'     => is_wp_error( $playlist ) ? count( $videos ) : $playlist['total'],
+			'programme' => $programme,
 		);
 	}
 }
@@ -103,9 +106,14 @@ foreach ( bdtv_get_programmes( true ) as $programme ) {
 			<?php endif; ?>
 		</div>
 		<?php if ( count( $tabs ) > 1 ) : ?>
-			<div class="tabs tabs-box" role="tablist" aria-label="<?php esc_attr_e( 'Channel categories', 'bdtv' ); ?>">
+			<div class="tabs tabs-box archive-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Programmes', 'bdtv' ); ?>">
 				<?php foreach ( array_keys( $tabs ) as $i => $key ) : ?>
-					<button class="tab" type="button" role="tab" id="vod-tab-<?php echo esc_attr( $key ); ?>" aria-controls="vod-panel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"<?php echo 0 === $i ? '' : ' tabindex="-1"'; ?>><?php echo esc_html( $tabs[ $key ]['label'] ); ?></button>
+					<button class="tab" type="button" role="tab" id="vod-tab-<?php echo esc_attr( $key ); ?>" aria-controls="vod-panel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"<?php echo 0 === $i ? '' : ' tabindex="-1"'; ?>>
+						<?php echo esc_html( $tabs[ $key ]['label'] ); ?>
+						<?php if ( isset( $tabs[ $key ]['count'] ) ) : ?>
+							<span class="archive-tabs__count"><?php echo esc_html( number_format_i18n( $tabs[ $key ]['count'] ) ); ?></span>
+						<?php endif; ?>
+					</button>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
@@ -115,8 +123,9 @@ foreach ( bdtv_get_programmes( true ) as $programme ) {
 		<div class="archive-panel" id="vod-panel-<?php echo esc_attr( $key ); ?>"<?php echo count( $tabs ) > 1 ? ' role="tabpanel" aria-labelledby="vod-tab-' . esc_attr( $key ) . '"' : ''; ?><?php echo 0 === $i ? '' : ' hidden'; ?>>
 			<?php bdtv_video_grid( $tabs[ $key ]['videos'], array( 'mode' => 'select' ) ); ?>
 			<p class="archive-panel__more">
-				<?php if ( isset( $tabs[ $key ]['url'] ) ) : ?>
-					<a class="link-arrow" href="<?php echo esc_url( $tabs[ $key ]['url'] ); ?>"><?php /* translators: %s: programme. */ echo esc_html( sprintf( __( 'All %s episodes', 'bdtv' ), $tabs[ $key ]['label'] ) ); ?><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<?php if ( isset( $tabs[ $key ]['programme'] ) ) : ?>
+					<a class="btn btn-primary btn-sm" href="<?php echo esc_url( bdtv_programme_watch_url( $tabs[ $key ]['programme'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php /* translators: %s: number of episodes. */ echo esc_html( sprintf( _n( 'Play all %s episode', 'Play all %s episodes', $tabs[ $key ]['count'], 'bdtv' ), number_format_i18n( $tabs[ $key ]['count'] ) ) ); ?></a>
+					<a class="link-arrow" href="<?php echo esc_url( get_permalink( $tabs[ $key ]['programme'] ) ); ?>"><?php /* translators: %s: programme. */ echo esc_html( sprintf( __( 'About %s', 'bdtv' ), $tabs[ $key ]['label'] ) ); ?><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php else : ?>
 					<a class="link-arrow" href="<?php echo esc_url( 'https://www.youtube.com/channel/' . bdtv_option( 'channel_id' ) . '/videos' ); ?>" rel="noopener" target="_blank"><?php esc_html_e( 'Full archive on YouTube', 'bdtv' ); ?><?php echo bdtv_icon( 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>

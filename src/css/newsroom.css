@@ -556,6 +556,7 @@
 	}
 
 	.nx-footer__logo {
+		align-self: flex-start;
 		width: auto;
 		height: 34px;
 	}
@@ -647,5 +648,13 @@
 		border-radius: 2px;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
+	}
+}
+
+/* Selected tabs: solid ink, since daisyUI's raised white tab vanishes on white. */
+@layer utilities {
+	.design-newsroom .tabs .tab:is([aria-selected="true"], [aria-current]) {
+		background: var(--color-base-content);
+		color: var(--color-base-100);
 	}
 }

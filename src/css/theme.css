@@ -1993,3 +1993,44 @@
 		color: var(--primary);
 	}
 }
+
+/* Channel archive: a tab per programme. Wraps on wide screens, scrolls on small ones. */
+@layer utilities {
+	.archive-tabs {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.archive-tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.archive-tabs .tab {
+		flex: none;
+		gap: 6px;
+		white-space: nowrap;
+	}
+
+	@media (min-width: 1024px) {
+		.archive-tabs {
+			flex-wrap: wrap;
+		}
+	}
+}
+
+@layer components {
+	.archive-tabs__count {
+		padding: 0 6px;
+		border-radius: 9999px;
+		background: color-mix(in oklab, currentColor 14%, transparent);
+		font: 600 11px/18px var(--font-mono);
+	}
+
+	.archive-panel__more {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 20px;
+	}
+}

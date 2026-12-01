@@ -40,6 +40,22 @@ function bdtv_option( $name ) {
 }
 
 /**
+ * Public contact details shown on the Contact page.
+ *
+ * @return array{email:string,phone:string,address:string}
+ */
+function bdtv_contact_details() {
+	return wp_parse_args(
+		array_filter( (array) get_option( 'bdtv_contact_details', array() ) ),
+		array(
+			'email'   => '',
+			'phone'   => '',
+			'address' => '',
+		)
+	);
+}
+
+/**
  * Market strip values typed in by editors.
  *
  * @return array{mpr_value:string,mpr_change:string,asi_value:string,asi_change:string,live:bool}
@@ -100,6 +116,20 @@ add_action(
 		register_setting( 'bdtv', 'bdtv_api', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'bdtv', 'bdtv_channel_id', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'bdtv', 'bdtv_contact_email', array( 'sanitize_callback' => 'sanitize_email' ) );
+		register_setting(
+			'bdtv',
+			'bdtv_contact_details',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					$value = (array) $value;
+					return array(
+						'email'   => sanitize_email( $value['email'] ?? '' ),
+						'phone'   => sanitize_text_field( $value['phone'] ?? '' ),
+						'address' => sanitize_textarea_field( $value['address'] ?? '' ),
+					);
+				},
+			)
+		);
 		register_setting(
 			'bdtv',
 			'bdtv_design',
@@ -260,7 +290,23 @@ function bdtv_settings_page() {
 			</table>
 
 			<h2><?php esc_html_e( 'Contact and social', 'bdtv' ); ?></h2>
+			<?php $details = bdtv_contact_details(); ?>
 			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="bdtv_details_email"><?php esc_html_e( 'Public email', 'bdtv' ); ?></label></th>
+					<td><input class="regular-text" type="email" id="bdtv_details_email" name="bdtv_contact_details[email]" value="<?php echo esc_attr( $details['email'] ); ?>"></td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="bdtv_details_phone"><?php esc_html_e( 'Phone number', 'bdtv' ); ?></label></th>
+					<td><input class="regular-text" id="bdtv_details_phone" name="bdtv_contact_details[phone]" value="<?php echo esc_attr( $details['phone'] ); ?>"></td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="bdtv_details_address"><?php esc_html_e( 'Office address', 'bdtv' ); ?></label></th>
+					<td>
+						<textarea class="large-text" rows="2" id="bdtv_details_address" name="bdtv_contact_details[address]"><?php echo esc_textarea( $details['address'] ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Shown on the Contact page with a map. Leave a field empty to hide it.', 'bdtv' ); ?></p>
+					</td>
+				</tr>
 				<tr>
 					<th scope="row"><label for="bdtv_contact_email"><?php esc_html_e( 'Contact form recipient', 'bdtv' ); ?></label></th>
 					<td>

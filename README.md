@@ -31,11 +31,12 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | Page | Template | Shows |
 |---|---|---|
 | Home | `front-page.php` | The live broadcast (or newest upload), the next programmes on the schedule, the latest six clips, the flagship programmes |
-| Channel | Channel | Player with an Up Next queue; archive tabs for all clips and each flagship. `?v=VIDEO_ID` opens a BDTV video |
+| Channel | Channel | Player with an Up Next queue; archive with a tab for all clips and every programme playlist, each with Play all. `?v=VIDEO_ID` opens a BDTV video |
 | Programmes | Programmes | Flagship shows, the weekly schedule, every programme |
 | A programme | Programme | Cover, airtime, description, optional show desk and hosts, recent episodes |
 | Program schedules | Broadcast Schedule | The weekly schedule with a tab per day |
-| Contact Us | Contact | Contact form beside the page content |
+| About Us | About | Hero with recent broadcasts, live YouTube figures (subscribers, views, videos, year joined), the page content as designed sections, flagship shows and a partnership banner |
+| Contact Us | Contact | Email, phone and office cards (Settings → BDTV), the contact form beside a map, and social links |
 | Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
 | A post | `single.php` | Article with byline and related coverage |
 
@@ -91,7 +92,7 @@ The control bar sits below the video, not on it, because YouTube's API policies 
 - **Broadcast schedule.** One line per programme, times in WAT:
   `08:00-11:00 | BDTV Breakfast Show | Newspaper Review · Big Story | /programmes/business-morning/`
   The homepage uses it for "Today on BDTV" and the live bar, and programmes use it for their airtime.
-- **Contact and social.** Who receives contact form messages, and the footer's social links. Every message is also kept under **Messages** in the admin menu.
+- **Contact and social.** The public email, phone and office address on the Contact page, who receives contact form messages, and social links. Every message is also kept under **Messages** in the admin menu.
 
 ## Programmes
 
