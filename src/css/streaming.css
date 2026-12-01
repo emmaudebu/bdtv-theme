@@ -132,11 +132,11 @@
 
 	@keyframes bdtv-pulse {
 		0% {
-			box-shadow: 0 0 0 0 rgb(255 255 255 / 0.55);
+		box-shadow: 0 0 0 0 rgb(255 255 255 / 0.55);
 		}
 		70%,
 		100% {
-			box-shadow: 0 0 0 7px rgb(255 255 255 / 0);
+		box-shadow: 0 0 0 7px rgb(255 255 255 / 0);
 		}
 	}
 
@@ -168,8 +168,8 @@
 		inset: 0;
 		z-index: -1;
 		background:
-			radial-gradient(ellipse at 70% 40%, transparent 0%, color-mix(in oklab, var(--color-base-200) 55%, transparent) 70%),
-			linear-gradient(to bottom, transparent 55%, var(--color-base-200));
+		radial-gradient(ellipse at 70% 40%, transparent 0%, color-mix(in oklab, var(--color-base-200) 55%, transparent) 70%),
+		linear-gradient(to bottom, transparent 55%, var(--color-base-200));
 	}
 
 	.stage--hero {
@@ -242,52 +242,6 @@
 	.sx-lineup__title {
 		font: 800 22px/28px var(--font-sans);
 		letter-spacing: -0.02em;
-	}
-
-	.sx-lineup__list {
-		display: grid;
-		grid-auto-columns: minmax(190px, 1fr);
-		grid-auto-flow: column;
-		gap: 12px;
-		margin: 0;
-		padding: 2px 2px 8px;
-		overflow-x: auto;
-		list-style: none;
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
-	}
-
-	.sx-slot {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding: 14px 16px;
-		border: 1px solid var(--outline-variant);
-		border-radius: var(--radius-box);
-		background: var(--card);
-		box-shadow: var(--shadow-card);
-		scroll-snap-align: start;
-	}
-
-	.sx-slot--on-air {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-card);
-	}
-
-	.sx-slot__time {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		color: var(--on-surface-variant);
-		font: 600 13px/18px var(--font-mono);
-	}
-
-	.sx-slot__title {
-		font: 650 15px/20px var(--font-sans);
-	}
-
-	.sx-slot__title a:hover {
-		color: var(--primary);
 	}
 
 	/* Rows */
@@ -670,6 +624,7 @@
 }
 
 /* Homepage player layout: stacked & centred (Settings → BDTV). */
+
 @layer components {
 	.hero-stacked .stage--hero {
 		grid-template-columns: minmax(0, 1fr);
@@ -702,5 +657,249 @@
 		max-width: 60ch;
 		margin-inline: auto;
 		-webkit-line-clamp: 3;
+	}
+}
+
+/* Today on BDTV: a TV-guide timeline. */
+@layer components {
+	.sx-lineup__head {
+		align-items: flex-end;
+	}
+
+	.sx-lineup__aside {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 8px 20px;
+	}
+
+	.sx-lineup__clock {
+		color: var(--on-surface-variant);
+		font: 500 12px/16px var(--font-mono);
+	}
+
+	.sx-guide {
+		display: grid;
+		grid-auto-columns: minmax(210px, 1fr);
+		grid-auto-flow: column;
+		gap: 14px;
+		margin: 0;
+		padding: 4px 2px 10px;
+		overflow-x: auto;
+		list-style: none;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+
+	.sx-guide::-webkit-scrollbar {
+		display: none;
+	}
+
+	.sx-guide__slot {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		min-width: 0;
+		scroll-snap-align: start;
+	}
+
+	.sx-guide__time {
+		color: var(--on-surface-variant);
+		font: 600 13px/18px var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.is-on-air .sx-guide__time {
+		color: var(--primary);
+	}
+
+	/* The rail: a line through every slot with a node at its start. */
+	.sx-guide__node {
+		position: relative;
+		height: 14px;
+	}
+
+	.sx-guide__node::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		right: -14px;
+		left: 0;
+		height: 2px;
+		background: var(--outline-variant);
+		transform: translateY(-50%);
+	}
+
+	.sx-guide__slot:last-child .sx-guide__node::before {
+		right: 0;
+		background: linear-gradient(to right, var(--outline-variant), transparent);
+	}
+
+	.sx-guide__node::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 12px;
+		height: 12px;
+		border: 2px solid var(--outline);
+		border-radius: 50%;
+		background: var(--color-base-200);
+		transform: translateY(-50%);
+	}
+
+	.is-on-air .sx-guide__node::before {
+		background: linear-gradient(to right, var(--color-primary), var(--outline-variant));
+	}
+
+	.is-on-air .sx-guide__node::after {
+		border-color: var(--color-primary);
+		background: var(--color-primary);
+		box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 60%, transparent);
+		animation: bdtv-node 2s ease-out infinite;
+	}
+
+	.is-next .sx-guide__node::after {
+		border-color: var(--color-primary);
+	}
+
+	@keyframes bdtv-node {
+		0% {
+			box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 55%, transparent);
+		}
+		70%,
+		100% {
+			box-shadow: 0 0 0 9px transparent;
+		}
+	}
+
+	.sx-guide__card {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 6px;
+		padding: 16px 18px;
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--radius-box);
+		background: var(--card);
+		box-shadow: var(--shadow-card);
+		transition: transform var(--enter), box-shadow var(--enter), border-color var(--state);
+	}
+
+	a.sx-guide__card:hover {
+		border-color: var(--outline);
+		box-shadow: var(--shadow-hover);
+		transform: translateY(-2px);
+	}
+
+	.sx-guide__status {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--on-surface-variant);
+		font: 700 11px/16px var(--font-sans);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.is-next .sx-guide__status {
+		color: var(--primary);
+	}
+
+	.sx-guide__title {
+		font: 700 16px/1.3 var(--font-sans);
+		letter-spacing: -0.01em;
+	}
+
+	a.sx-guide__card:hover .sx-guide__title {
+		color: var(--primary);
+	}
+
+	.sx-guide__range {
+		color: var(--on-surface-variant);
+		font: 500 12px/16px var(--font-mono);
+	}
+
+	.sx-guide__note {
+		display: -webkit-box;
+		overflow: hidden;
+		color: var(--on-surface-variant);
+		font-size: 13px;
+		line-height: 18px;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+	}
+
+	/* The programme on air: a crimson card with live progress. */
+	.is-on-air .sx-guide__card {
+		border-color: transparent;
+		background: linear-gradient(135deg, var(--color-primary), color-mix(in oklab, var(--color-primary) 62%, #000));
+		color: #fff;
+		box-shadow: 0 18px 40px -20px color-mix(in oklab, var(--color-primary) 80%, transparent);
+	}
+
+	.is-on-air :is(.sx-guide__status, .sx-guide__range, .sx-guide__note) {
+		color: rgb(255 255 255 / 0.85);
+	}
+
+	.is-on-air .sx-guide__title,
+	.is-on-air a.sx-guide__card:hover .sx-guide__title {
+		color: #fff;
+		font-size: 18px;
+	}
+
+	.sx-guide__progress {
+		display: block;
+		height: 4px;
+		margin-top: 6px;
+		overflow: hidden;
+		border-radius: 9999px;
+		background: rgb(255 255 255 / 0.25);
+	}
+
+	.sx-guide__progress span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: #fff;
+		transition: width 1s linear;
+	}
+
+	.sx-guide__left {
+		font: 600 12px/16px var(--font-sans);
+		opacity: 0.9;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.is-on-air .sx-guide__node::after {
+		animation: none;
+	}
+}
+
+/* Homepage player layout: player with Up Next (inside the dark hero band). */
+@layer components {
+	.sx-hero__inner.stage-grid {
+		gap: 24px;
+	}
+
+	.stage--queue {
+		border-color: rgb(255 255 255 / 0.08);
+		border-radius: 18px;
+		box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.8);
+	}
+
+	.stage--queue .stage__title {
+		font: 800 clamp(24px, 2.4vw, 34px) / 1.15 var(--font-sans);
+		letter-spacing: -0.025em;
+	}
+
+	.sx-hero .up-next {
+		border-color: rgb(255 255 255 / 0.08);
+		border-radius: 18px;
+		background: color-mix(in oklab, var(--color-base-100) 82%, transparent);
+		-webkit-backdrop-filter: blur(18px);
+		backdrop-filter: blur(18px);
 	}
 }

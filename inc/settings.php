@@ -243,6 +243,10 @@ function bdtv_settings_page() {
 				.bdtv-layout-preview--grid { grid-template-columns: 1fr 1.6fr; align-items: center; }
 				.bdtv-layout-preview--grid .v { grid-column: 2; grid-row: 1 / span 3; }
 				.bdtv-layout-preview--stacked i:not(.v) { width: 70%; margin: 0 auto; }
+				.bdtv-layout-preview--queue { grid-template-columns: 1.6fr 1fr; }
+				.bdtv-layout-preview--queue .v { grid-row: 1 / span 3; }
+				.bdtv-layout-preview--queue .q { grid-column: 2; height: 10px; background: #dcdcde; }
+				.bdtv-layout-preview--queue i:last-child { grid-column: 1; width: 70%; }
 			</style>
 
 			<h2><?php esc_html_e( 'Homepage player layout', 'bdtv' ); ?></h2>
@@ -256,11 +260,22 @@ function bdtv_settings_page() {
 						<span class="bdtv-layout-preview bdtv-layout-preview--<?php echo esc_attr( $key ); ?>" aria-hidden="true">
 							<?php if ( 'grid' === $key ) : ?>
 								<i></i><i></i><i></i><i class="v"></i>
+							<?php elseif ( 'queue' === $key ) : ?>
+								<i class="v"></i><i class="q"></i><i class="q"></i><i class="q"></i><i></i>
 							<?php else : ?>
 								<i class="v"></i><i></i><i></i>
 							<?php endif; ?>
 						</span>
-						<span><?php echo esc_html( 'grid' === $key ? __( 'Title and buttons beside the player.', 'bdtv' ) : __( 'A wide player with the title, description and buttons centred beneath it.', 'bdtv' ) ); ?></span>
+						<span>
+							<?php
+							$hints = array(
+								'grid'    => __( 'Title and buttons beside the player.', 'bdtv' ),
+								'stacked' => __( 'A wide player with the title, description and buttons centred beneath it.', 'bdtv' ),
+								'queue'   => __( 'The player with its title below and an Up Next list of the latest uploads beside it, like the Channel page.', 'bdtv' ),
+							);
+							echo esc_html( $hints[ $key ] );
+							?>
+						</span>
 					</label>
 				<?php endforeach; ?>
 			</fieldset>

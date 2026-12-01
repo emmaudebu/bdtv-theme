@@ -49,7 +49,9 @@ Two complete designs share the same content, player, schedule and settings. Choo
 | **Premium Streaming** | Cinematic dark hero with an ambient glow behind the live player, today's line-up as cards, scrolling rows of episodes per flagship show, show posters. Inter type. | Dark |
 | **Financial Newsroom** | Black top bar with date and markets, white masthead with ruled navigation, lead broadcast with an On Air / schedule / Most Recent rail, ruled story grid, a section per flagship and a Programmes A–Z. Source Serif 4 headlines and Inter text. Stories are the channel's YouTube uploads. | Light |
 
-**Homepage player layout.** Settings → BDTV → Homepage player layout: **Side by side** (title and buttons beside the player) or **Stacked & centred** (a wide player with the text centred beneath; in Newsroom the On Air / schedule / Most Recent column becomes a row of three).
+**Homepage player layout.** Settings → BDTV → Homepage player layout: **Side by side** (title and buttons beside the player), **Stacked & centred** (a wide player with the text centred beneath) or **Player with Up Next** (the player with an Up Next list of the latest uploads beside it, like the Channel page; it plays through in order). In Newsroom, the last two move the On Air / schedule / Most Recent column into a row of three below.
+
+**Today on BDTV** (Streaming homepage) is a TV-guide timeline: the programme on air shows a live progress bar and minutes left, the next one a countdown, later ones their running time.
 
 **Preview before switching.** As an administrator, add `?design=newsroom` or `?design=streaming` to any page URL. The preview follows you around the site, and a bar at the bottom offers **Make this the live design** or **Exit preview**. Visitors never see previews.
 

@@ -2105,3 +2105,15 @@
 		}
 	}
 }
+
+/* Up Next beside a player matches the player's height; its list scrolls. */
+@layer components {
+	@media (min-width: 1024px) {
+		.stage-grid > .up-next,
+		.nx-lead--queue > .up-next {
+			contain: size;
+			min-height: 380px;
+			max-height: none;
+		}
+	}
+}

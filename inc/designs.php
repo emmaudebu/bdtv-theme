@@ -118,8 +118,8 @@ function bdtv_design_part( $name, $args = array() ) {
 }
 
 /**
- * Homepage player layout: grid (text beside the player) or stacked
- * (player, then centred text).
+ * Homepage player layout: grid (text beside the player), stacked
+ * (player, then centred text) or queue (player with an Up Next list).
  *
  * @return array<string,string> Layout => label.
  */
@@ -127,13 +127,14 @@ function bdtv_hero_layouts() {
 	return array(
 		'grid'    => __( 'Side by side', 'bdtv' ),
 		'stacked' => __( 'Stacked & centred', 'bdtv' ),
+		'queue'   => __( 'Player with Up Next', 'bdtv' ),
 	);
 }
 
 /**
  * The chosen homepage player layout.
  *
- * @return string grid|stacked
+ * @return string grid|stacked|queue
  */
 function bdtv_hero_layout() {
 	$layout = (string) get_option( 'bdtv_hero_layout', 'grid' );

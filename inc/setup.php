@@ -53,6 +53,8 @@ add_action(
 				'nowPlaying' => __( 'Now Playing', 'bdtv' ),
 				'live'       => __( 'Live', 'bdtv' ),
 				'goLive'     => __( 'Go Live', 'bdtv' ),
+				/* translators: %d: minutes. */
+				'minLeft'    => __( '%d min left', 'bdtv' ),
 			)
 		);
 	}

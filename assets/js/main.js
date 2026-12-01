@@ -107,6 +107,27 @@
 		update();
 	} );
 
+	/* Live progress on the programme on air (Today on BDTV) */
+
+	var progress = document.querySelectorAll( '[data-bdtv-progress]' );
+	function tick() {
+		var now = Date.now() / 1000;
+		progress.forEach( function ( bar ) {
+			var start = Number( bar.getAttribute( 'data-start' ) );
+			var end = Number( bar.getAttribute( 'data-end' ) );
+			var pct = Math.min( 100, Math.max( 0, ( ( now - start ) / ( end - start ) ) * 100 ) );
+			bar.firstElementChild.style.width = pct.toFixed( 1 ) + '%';
+			bar.setAttribute( 'aria-valuenow', String( Math.round( pct ) ) );
+			var left = bar.parentNode.querySelector( '[data-bdtv-progress-left]' );
+			if ( left ) {
+				left.textContent = ( l10n.minLeft || '%d min left' ).replace( '%d', Math.max( 0, Math.ceil( ( end - now ) / 60 ) ) );
+			}
+		} );
+	}
+	if ( progress.length ) {
+		setInterval( tick, 30000 );
+	}
+
 	/* YouTube IFrame API, loaded the first time a video plays */
 
 	var apiReady = null;

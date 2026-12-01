@@ -691,7 +691,8 @@
 	}
 
 	@media (min-width: 1024px) {
-		.hero-stacked .nx-rail {
+		.hero-stacked .nx-rail,
+		.nx-rail--row {
 			display: grid;
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			align-items: start;
@@ -701,5 +702,12 @@
 			border-top: 3px solid var(--ink);
 			border-left: 0;
 		}
+	}
+}
+
+/* Homepage player layout: player with Up Next. */
+@layer components {
+	.nx-rail--row {
+		margin-top: -20px;
 	}
 }
