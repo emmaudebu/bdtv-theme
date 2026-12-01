@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BDTV_VERSION', '3.10.0' );
+define( 'BDTV_VERSION', '3.10.1' );
 define( 'BDTV_DIR', get_template_directory() );
 define( 'BDTV_URI', get_template_directory_uri() );
 

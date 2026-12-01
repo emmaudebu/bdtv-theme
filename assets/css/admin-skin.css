@@ -100,6 +100,18 @@ body.wp-admin #wpwrap :is(h1, h2, h3, h4, p, td, th, label, li, a, input, select
 	border-radius: 10px;
 }
 
+/* Each link holds its floated icon, so a row can never be shorter than its
+   icon and push the next item sideways (the "staircase"). */
+#adminmenu li.menu-top,
+#adminmenu li.wp-menu-separator {
+	clear: both;
+}
+
+#adminmenu a.menu-top {
+	display: flow-root;
+	min-height: 36px;
+}
+
 #adminmenu a.menu-top,
 #adminmenu .wp-menu-arrow,
 #adminmenu .wp-menu-arrow div {
