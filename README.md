@@ -1,6 +1,6 @@
 # BDTV — WordPress theme
 
-A custom, page-builder-free theme for **BusinessDay Television**, built to the *BusinessDay TV Broadcast System* (Dark Studio Broadcast): deep oxblood studio surfaces, broadcast crimson for live and primary actions, Libre Baskerville headlines, Lato UI text and Spline Sans Mono figures.
+A custom, page-builder-free theme for **BusinessDay Television**, built to the *BusinessDay TV Broadcast System*: light editorial pages with the market strip, player and footer in the dark studio palette, broadcast crimson for live and primary actions, Libre Baskerville headlines, Lato UI text and Spline Sans Mono figures.
 
 Video comes straight from the YouTube Data API, so there is no gallery plugin and no Elementor.
 

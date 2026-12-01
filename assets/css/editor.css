@@ -1,8 +1,8 @@
-/* Block editor: match the site's type and dark surfaces. */
+/* Block editor: match the site's type and light page surfaces. */
 
 body {
-	background: #1f0f0f;
-	color: #e5bdbb;
+	background: #fff8f7;
+	color: #5c403f;
 	font: 400 16px/26px "Lato", system-ui, sans-serif;
 }
 
@@ -10,14 +10,14 @@ h1,
 h2,
 h3,
 .editor-post-title__input {
-	color: #fbdbda;
+	color: #281717;
 	font-family: "Libre Baskerville", Georgia, serif;
 }
 
 a {
-	color: #ffb3b1;
+	color: #9e001f;
 }
 
 li::marker {
-	color: #e5a93c;
+	color: #8a5a0b;
 }

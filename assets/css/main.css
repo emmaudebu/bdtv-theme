@@ -1,18 +1,47 @@
 /*
- * BusinessDay TV Broadcast System: Dark Studio Broadcast.
- * Tokens follow businessday_tv_design_system.md (dark roles).
+ * BusinessDay TV Broadcast System.
+ * Tokens follow businessday_tv_design_system.md: light roles for the
+ * pages, dark studio roles for the market strip, player and footer.
  */
 
 :root {
 	--crimson: #c8102e;
-	--gold: #e5a93c;
-	--up: #34d399;
-	--down: #f87171;
-
-	--primary: #ffb3b1;
 	--primary-container: #c8102e;
 	--on-primary-container: #ffdad8;
 	--on-crimson: #ffffff;
+
+	/* Light roles. Gold is darkened from #E5A93C to pass 4.5:1 on light. */
+	--gold: #8a5a0b;
+	--up: #0f7b4f;
+	--down: #ba1a1a;
+	--primary: #9e001f;
+
+	--surface: #fff8f7;
+	--surface-lowest: #ffffff;
+	--surface-low: #fff0ef;
+	--surface-container: #ffe9e8;
+	--surface-high: #ffe1e0;
+	--surface-highest: #fbdbda;
+	--surface-bright: #f2d3d1;
+	--on-surface: #281717;
+	--on-surface-variant: #5c403f;
+	--outline: #906f6e;
+	--outline-variant: #e5bdbb;
+
+	--card: #ffffff;
+	--inset: #fff0ef;
+
+	color-scheme: light;
+}
+
+/* Dark studio roles: the market strip, the player and the footer. */
+.ticker,
+.stage,
+.site-footer {
+	--gold: #e5a93c;
+	--up: #34d399;
+	--down: #f87171;
+	--primary: #ffb3b1;
 
 	--surface: #1f0f0f;
 	--surface-lowest: #190a0a;
@@ -26,6 +55,14 @@
 	--outline: #ac8887;
 	--outline-variant: #5c403f;
 
+	--card: var(--surface-low);
+	--inset: var(--surface-lowest);
+
+	color-scheme: dark;
+	color: var(--on-surface);
+}
+
+:root {
 	--font-serif: "Libre Baskerville", Georgia, serif;
 	--font-sans: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
 	--font-mono: "Spline Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -44,8 +81,6 @@
 
 	--state: 120ms ease-out;
 	--enter: 220ms cubic-bezier(0.2, 0, 0, 1);
-
-	color-scheme: dark;
 }
 
 /* Base */
@@ -317,7 +352,7 @@ button {
 /* Market strip */
 
 .ticker {
-	background: var(--surface-lowest);
+	background: var(--inset);
 	border-bottom: 1px solid var(--outline-variant);
 	padding-block: var(--s-xs);
 }
@@ -666,7 +701,7 @@ a.pill--neutral {
 }
 
 .pill--mono {
-	background: var(--surface-lowest);
+	background: var(--inset);
 	color: var(--on-surface);
 	font: 500 12px/16px var(--font-mono);
 	letter-spacing: 0.2px;
@@ -686,7 +721,7 @@ a.pill--neutral {
 	padding: var(--s-md);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r);
-	background: var(--surface-low);
+	background: var(--card);
 	color: var(--on-surface-variant);
 }
 
@@ -769,14 +804,14 @@ a.pill--neutral {
 	overflow: hidden;
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .stage__media {
 	position: relative;
 	aspect-ratio: 16 / 9;
 	overflow: hidden;
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .stage__poster {
@@ -902,7 +937,7 @@ a.pill--neutral {
 .stage__screen {
 	display: flex;
 	flex-direction: column;
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .stage__screen:fullscreen {
@@ -920,7 +955,7 @@ a.pill--neutral {
 	gap: var(--s-sm);
 	padding: var(--s-sm) var(--s-md) var(--s-md);
 	border-top: 1px solid var(--outline-variant);
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .controls__row {
@@ -1106,7 +1141,7 @@ a.pill--neutral {
 	padding: var(--s-lg);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 }
 
 .panel--schedule {
@@ -1164,7 +1199,7 @@ a.pill--neutral {
 	padding: var(--s-md);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r);
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .slot--on-air {
@@ -1223,7 +1258,7 @@ a.pill--neutral {
 	padding: var(--s-sm);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r);
-	background: var(--surface-lowest);
+	background: var(--inset);
 	text-align: left;
 	transition: background-color var(--state);
 }
@@ -1283,7 +1318,7 @@ a.pill--neutral {
 	padding: 0;
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 	text-align: left;
 	transition: background-color var(--state), border-color var(--state);
 }
@@ -1298,7 +1333,7 @@ a.pill--neutral {
 	display: block;
 	aspect-ratio: 16 / 9;
 	overflow: hidden;
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .card__thumb img {
@@ -1318,7 +1353,7 @@ a.pill--neutral {
 	bottom: var(--s-sm);
 	padding: var(--s-xs) var(--s-sm);
 	border-radius: var(--r-sm);
-	background: var(--surface-lowest);
+	background: var(--inset);
 	font: 500 12px/16px var(--font-mono);
 	letter-spacing: 0.2px;
 	font-variant-numeric: tabular-nums;
@@ -1393,7 +1428,7 @@ a.pill--neutral {
 	padding: var(--s-lg);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 	transition: background-color var(--state), border-color var(--state);
 }
 
@@ -1415,14 +1450,14 @@ a.pill--neutral {
 	overflow: hidden;
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 }
 
 .show__cover {
 	position: relative;
 	display: block;
 	aspect-ratio: 16 / 9;
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 .show__cover img {
@@ -1470,7 +1505,7 @@ a.pill--neutral {
 	overflow: hidden;
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 }
 
 @media (min-width: 1024px) {
@@ -1486,7 +1521,7 @@ a.pill--neutral {
 .feature__media {
 	position: relative;
 	aspect-ratio: 16 / 9;
-	background: var(--surface-lowest);
+	background: var(--inset);
 }
 
 @media (min-width: 1024px) {
@@ -1670,7 +1705,7 @@ a.pill--neutral {
 	overflow: hidden;
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 }
 
 .schedule__row {
@@ -1821,7 +1856,7 @@ a.pill--neutral {
 	padding: var(--s-sm);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r);
-	background: var(--surface-lowest);
+	background: var(--inset);
 	transition: border-color var(--state);
 }
 
@@ -1912,7 +1947,7 @@ a.pill--neutral {
 	border: 1px solid var(--outline-variant);
 	border-left: 3px solid var(--crimson);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 	color: var(--on-surface);
 	font-family: var(--font-serif);
 }
@@ -1963,7 +1998,7 @@ a.pill--neutral {
 	padding: var(--s-lg);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 	color: var(--on-surface);
 }
 
@@ -1981,7 +2016,7 @@ a.pill--neutral {
 	padding: var(--s-lg);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r-md);
-	background: var(--surface-low);
+	background: var(--card);
 }
 
 .prose .stats strong {
@@ -2000,7 +2035,7 @@ a.pill--neutral {
 	padding: var(--s-md);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r);
-	background: var(--surface-low);
+	background: var(--card);
 	color: var(--on-surface);
 }
 
@@ -2060,7 +2095,7 @@ a.pill--neutral {
 	padding: 10px var(--s-md);
 	border: 1px solid var(--outline-variant);
 	border-radius: var(--r);
-	background: var(--surface-lowest);
+	background: var(--inset);
 	color: var(--on-surface);
 	font: 400 16px/24px var(--font-sans);
 	transition: border-color var(--state);
@@ -2136,7 +2171,7 @@ a.pill--neutral {
 .site-footer {
 	margin-top: var(--s-section);
 	padding-block: var(--s-xl) var(--s-lg);
-	background: var(--surface-lowest);
+	background: var(--inset);
 	border-top: 1px solid var(--outline-variant);
 }
 

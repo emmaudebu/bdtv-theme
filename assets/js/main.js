@@ -149,6 +149,9 @@
 		var YTState = window.YT.PlayerState;
 		var playing = state === YTState.PLAYING || state === YTState.BUFFERING;
 		this.el.classList.toggle( 'is-paused', ! playing );
+		if ( state === YTState.PAUSED && this.el.classList.contains( 'is-live' ) ) {
+			this.behind = true;
+		}
 		var button = this.$( '[data-bdtv-toggle]' );
 		button.setAttribute( 'aria-label', button.getAttribute( playing ? 'data-label-pause' : 'data-label-play' ) );
 		// Back to the BDTV poster instead of YouTube's end screen.
@@ -188,9 +191,10 @@
 		var live = this.el.classList.contains( 'is-live' );
 
 		if ( live ) {
-			var behind = duration - current > 15;
-			this.$( '[data-bdtv-live-label]' ).textContent = behind ? ( l10n.goLive || 'Go Live' ) : ( l10n.live || 'Live' );
-			this.el.classList.toggle( 'is-behind', behind );
+			// getDuration() is stale for live streams, so "behind" means the
+			// viewer paused or skipped back since joining the live edge.
+			this.$( '[data-bdtv-live-label]' ).textContent = this.behind ? ( l10n.goLive || 'Go Live' ) : ( l10n.live || 'Live' );
+			this.el.classList.toggle( 'is-behind', !! this.behind );
 		} else if ( duration && ! this.seeking ) {
 			this.seek.value = Math.round( ( current / duration ) * 1000 );
 			fill( this.seek );
@@ -246,6 +250,9 @@
 	Stage.prototype.skip = function ( seconds ) {
 		if ( this.player ) {
 			this.player.seekTo( Math.max( 0, this.player.getCurrentTime() + seconds ), true );
+			if ( seconds < 0 && this.el.classList.contains( 'is-live' ) ) {
+				this.behind = true;
+			}
 		}
 	};
 
@@ -253,6 +260,7 @@
 	Stage.prototype.load = function ( item ) {
 		var id = item.getAttribute( 'data-bdtv-select' );
 		var self = this;
+		this.behind = false;
 		this.el.setAttribute( 'data-video-id', id );
 		this.el.classList.toggle( 'is-live', item.getAttribute( 'data-live' ) === '1' );
 		[ [ '[data-bdtv-title]', 'data-title' ], [ '[data-bdtv-desc]', 'data-desc' ], [ '[data-bdtv-meta]', 'data-meta' ] ].forEach( function ( pair ) {
@@ -288,10 +296,12 @@
 		this.$( '[data-bdtv-mute]' ).addEventListener( 'click', function () {
 			self.toggleMute();
 		} );
+		// Reloading a live stream joins it at the live edge.
 		this.$( '[data-bdtv-golive]' ).addEventListener( 'click', function () {
-			if ( self.player ) {
-				self.player.seekTo( self.player.getDuration(), true );
-				self.player.playVideo();
+			if ( self.player && self.behind ) {
+				self.behind = false;
+				self.player.loadVideoById( self.el.getAttribute( 'data-video-id' ) );
+				self.sync();
 			}
 		} );
 
