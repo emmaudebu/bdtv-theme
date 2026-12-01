@@ -29,7 +29,10 @@
 			button.classList.toggle( 'btn-neutral', on );
 		} );
 	}
-	showMode( document.documentElement.getAttribute( 'data-theme' ) || 'light' );
+	// Themes are named {design prefix}-{mode}, e.g. stream-dark.
+	var root = document.documentElement;
+	var prefix = root.getAttribute( 'data-design' ) || 'stream';
+	showMode( ( root.getAttribute( 'data-theme' ) || '' ).replace( prefix + '-', '' ) );
 
 	document.addEventListener( 'click', function ( event ) {
 		var button = event.target.closest( '[data-bdtv-mode]' );
@@ -37,11 +40,37 @@
 			return;
 		}
 		var mode = button.getAttribute( 'data-bdtv-mode' );
-		document.documentElement.setAttribute( 'data-theme', mode );
+		root.setAttribute( 'data-theme', prefix + '-' + mode );
 		showMode( mode );
 		try {
 			localStorage.setItem( 'bdtv-colour-mode', mode );
 		} catch ( e ) {}
+	} );
+
+	/* Streaming rows: arrow buttons scroll by most of a screen */
+
+	document.querySelectorAll( '[data-bdtv-row]' ).forEach( function ( row ) {
+		var track = row.querySelector( '[data-bdtv-row-track]' );
+		var prev = row.querySelector( '[data-bdtv-row-prev]' );
+		var next = row.querySelector( '[data-bdtv-row-next]' );
+		if ( ! track || ! prev || ! next ) {
+			return;
+		}
+		function update() {
+			prev.disabled = track.scrollLeft < 8;
+			next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+		}
+		function go( direction ) {
+			track.scrollBy( { left: direction * track.clientWidth * 0.85, behavior: reduceMotion ? 'auto' : 'smooth' } );
+		}
+		prev.addEventListener( 'click', function () {
+			go( -1 );
+		} );
+		next.addEventListener( 'click', function () {
+			go( 1 );
+		} );
+		track.addEventListener( 'scroll', update, { passive: true } );
+		update();
 	} );
 
 	/* YouTube IFrame API, loaded the first time a video plays */

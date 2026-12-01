@@ -29,7 +29,8 @@ $title    = get_the_title( $page );
 	<a class="back-link" href="<?php echo esc_url( get_permalink( $parent ) ); ?>"><?php echo bdtv_icon( 'back' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'All Programmes', 'bdtv' ); ?></a>
 <?php endif; ?>
 
-<section class="feature" aria-label="<?php echo esc_attr( $title ); ?>">
+<section class="feature feature--show" aria-label="<?php echo esc_attr( $title ); ?>"<?php echo $cover ? ' style="--sx-backdrop: url(\'' . esc_url( $cover ) . '\')"' : ''; ?>>
+	<div class="feature__ambient" aria-hidden="true"></div>
 	<div class="feature__media">
 		<?php if ( $cover ) : ?>
 			<img src="<?php echo esc_url( $cover ); ?>" alt="" width="1280" height="720">

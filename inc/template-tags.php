@@ -163,6 +163,7 @@ function bdtv_video_data_attrs( $video, $meta ) {
  *     @type string $actions   Extra buttons markup.
  *     @type bool   $share     Show a share button.
  *     @type bool   $autoplay  Start playing muted on page load.
+ *     @type string $class     Extra classes, e.g. a design's layout variant.
  * }
  */
 function bdtv_stage( $video, $args = array() ) {
@@ -177,12 +178,13 @@ function bdtv_stage( $video, $args = array() ) {
 			'actions'   => '',
 			'share'     => false,
 			'autoplay'  => false,
+			'class'     => '',
 		)
 	);
 
 	if ( ! $video ) {
 		?>
-		<div class="stage stage--empty" data-theme="dark">
+		<div class="stage stage--empty" data-theme="<?php echo esc_attr( bdtv_dark_theme() ); ?>">
 			<div class="stage__media"><p class="stage__empty"><?php esc_html_e( 'Our video feed is unavailable right now.', 'bdtv' ); ?></p></div>
 			<div class="stage__body">
 				<a class="btn btn-outline" href="<?php echo esc_url( 'https://www.youtube.com/channel/' . bdtv_option( 'channel_id' ) ); ?>"><?php esc_html_e( 'Watch on YouTube', 'bdtv' ); ?></a>
@@ -193,7 +195,7 @@ function bdtv_stage( $video, $args = array() ) {
 	}
 	$duration = bdtv_duration( $video['duration'] );
 	?>
-	<div class="stage<?php echo $args['live'] ? ' is-live' : ''; ?>" data-theme="dark" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>"<?php echo $args['autoplay'] ? ' data-autoplay' : ''; ?>>
+	<div class="stage<?php echo $args['live'] ? ' is-live' : ''; ?><?php echo $args['class'] ? ' ' . esc_attr( $args['class'] ) : ''; ?>" data-theme="<?php echo esc_attr( bdtv_dark_theme() ); ?>" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>"<?php echo $args['autoplay'] ? ' data-autoplay' : ''; ?>>
 		<div class="stage__screen" data-bdtv-screen>
 			<div class="stage__media" data-bdtv-media>
 				<img class="stage__poster" data-bdtv-poster src="<?php echo esc_url( $video['thumb_large'] ); ?>" alt="" width="1280" height="720">

@@ -27,7 +27,8 @@ add_action(
 			)
 		);
 		add_theme_support( 'editor-styles' );
-		add_editor_style( array( bdtv_fonts_url(), 'assets/css/editor.css' ) );
+		// Both designs' fonts: the design is not known this early.
+		add_editor_style( array( 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap', 'assets/css/editor.css' ) );
 
 		register_nav_menus(
 			array(
@@ -37,15 +38,6 @@ add_action(
 		);
 	}
 );
-
-/**
- * Google Fonts: Libre Baskerville, Lato and Spline Sans Mono.
- *
- * @return string
- */
-function bdtv_fonts_url() {
-	return 'https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Libre+Baskerville:wght@400;700&family=Spline+Sans+Mono:wght@500;600&display=swap';
-}
 
 add_action(
 	'wp_enqueue_scripts',
@@ -96,11 +88,19 @@ function bdtv_colour_modes() {
 }
 
 // Apply the visitor's saved mode before first paint, so there is no flash.
+// Themes are named {design prefix}-{mode}, e.g. stream-dark.
 add_action(
 	'wp_head',
 	function () {
-		$modes = wp_json_encode( array_keys( bdtv_colour_modes() ) );
-		echo "<script>(function(){var m='light';try{var s=localStorage.getItem('bdtv-colour-mode');if({$modes}.indexOf(s)>-1)m=s;}catch(e){}document.documentElement.setAttribute('data-theme',m);})();</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$design = bdtv_designs()[ bdtv_design() ];
+		$config = wp_json_encode(
+			array(
+				'prefix' => $design['prefix'],
+				'mode'   => $design['mode'],
+				'modes'  => array_keys( bdtv_colour_modes() ),
+			)
+		);
+		echo "<script>(function(c){var m=c.mode;try{var s=localStorage.getItem('bdtv-colour-mode');if(c.modes.indexOf(s)>-1)m=s;}catch(e){}var d=document.documentElement;d.setAttribute('data-design',c.prefix);d.setAttribute('data-theme',c.prefix+'-'+m);})({$config});</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	},
 	1
 );
@@ -117,10 +117,11 @@ function bdtv_colour_switch( $class = '' ) {
 		'dark'  => 'moon',
 	);
 	$compact = 'mode-switch--header' === $class;
+	$default = bdtv_designs()[ bdtv_design() ]['mode'];
 	?>
 	<div class="mode-switch join <?php echo esc_attr( $class ); ?><?php echo $compact ? '' : ' w-full'; ?>" role="group" aria-label="<?php esc_attr_e( 'Colour mode', 'bdtv' ); ?>">
 		<?php foreach ( bdtv_colour_modes() as $mode => $label ) : ?>
-			<button class="btn join-item <?php echo $compact ? 'btn-sm btn-square' : 'flex-1'; ?><?php echo 'light' === $mode ? ' btn-neutral' : ''; ?>" type="button" data-bdtv-mode="<?php echo esc_attr( $mode ); ?>" aria-pressed="<?php echo 'light' === $mode ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $label ); ?>">
+			<button class="btn join-item <?php echo $compact ? 'btn-sm btn-square' : 'flex-1'; ?><?php echo $default === $mode ? ' btn-neutral' : ''; ?>" type="button" data-bdtv-mode="<?php echo esc_attr( $mode ); ?>" aria-pressed="<?php echo $default === $mode ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $label ); ?>">
 				<?php echo bdtv_icon( $icons[ $mode ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<span class="<?php echo $compact ? 'sr-only' : ''; ?>"><?php echo esc_html( $label ); ?></span>
 			</button>

@@ -7,12 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BDTV_VERSION', '2.0.0' );
+define( 'BDTV_VERSION', '3.0.0' );
 define( 'BDTV_DIR', get_template_directory() );
 define( 'BDTV_URI', get_template_directory_uri() );
 
 require BDTV_DIR . '/inc/cache.php';
 require BDTV_DIR . '/inc/settings.php';
+require BDTV_DIR . '/inc/designs.php';
 require BDTV_DIR . '/inc/setup.php';
 require BDTV_DIR . '/inc/icons.php';
 require BDTV_DIR . '/inc/youtube.php';

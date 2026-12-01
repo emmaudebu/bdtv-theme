@@ -39,6 +39,19 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
 | A post | `single.php` | Article with byline and related coverage |
 
+## Site designs
+
+Two complete designs share the same content, player, schedule and settings. Choose the live one in **Settings → BDTV → Site design**.
+
+| Design | Look | Default mode |
+|---|---|---|
+| **Premium Streaming** | Cinematic dark hero with an ambient glow behind the live player, today's line-up as cards, scrolling rows of episodes per flagship show, show posters. Inter type. | Dark |
+| **Financial Newsroom** | Black top bar with date and markets, white masthead with ruled navigation, lead broadcast with an On Air / schedule / Most Recent rail, ruled story grid, a section per flagship and a Programmes A–Z. Source Serif 4 headlines and Inter text. Stories are the channel's YouTube uploads. | Light |
+
+**Preview before switching.** As an administrator, add `?design=newsroom` or `?design=streaming` to any page URL. The preview follows you around the site, and a bar at the bottom offers **Make this the live design** or **Exit preview**. Visitors never see previews.
+
+Each design has its own `designs/{design}/masthead.php`, `home.php` and `footer.php`. Other templates are shared and styled per design through the `design-streaming` / `design-newsroom` body class. Visitors can still pick Light, Warm or Dark; the themes are named `{stream|news}-{light|warm|dark}`.
+
 ## UI library and building the CSS
 
 Components come from **[daisyUI 5](https://daisyui.com)** on **Tailwind CSS 4**: buttons, badges, tabs, form fields, alerts, avatars, range sliders, the mode switch (`join`) and pagination. The site's colour modes are three daisyUI themes, and the market strip, player and footer carry `data-theme="dark"` (daisyUI supports nested themes).
@@ -53,8 +66,9 @@ npm run watch      # rebuild on save while working
 
 | File | Contents |
 |---|---|
-| `src/css/main.css` | Tailwind and daisyUI setup, and the light, warm and dark themes |
-| `src/css/theme.css` | BDTV layout and components, in Tailwind's `base` and `components` layers. A small `utilities` block holds state rules that must override daisyUI |
+| `src/css/main.css` | Tailwind and daisyUI setup, and the six colour themes |
+| `src/css/streaming.css`, `src/css/newsroom.css` | Each design's header, homepage, footer and page styling |
+| `src/css/theme.css` | Shared layout and components, in Tailwind's `base` and `components` layers. A small `utilities` block holds state rules that must override daisyUI |
 
 Tailwind scans the theme's PHP and JS for class names, so utility classes (e.g. `self-start`, `sr-only`) can be used in templates.
 

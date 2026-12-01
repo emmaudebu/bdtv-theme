@@ -1,11 +1,15 @@
 /*
  * BDTV theme stylesheet source. Build with `npm run build`, which writes
  * the minified assets/css/main.css that WordPress loads.
+ *
+ * Six daisyUI themes: {stream|news}-{light|warm|dark}. The design picks
+ * the prefix, the visitor's colour mode the suffix.
  */
 
 @import "tailwindcss" source(none);
 @source "../../*.php";
 @source "../../inc/**/*.php";
+@source "../../designs/**/*.php";
 @source "../../page-templates/*.php";
 @source "../../template-parts/*.php";
 @source "../../assets/js/*.js";
@@ -15,24 +19,58 @@
 	logs: false;
 }
 
-/* Light (default): crisp white cards on a soft stone page, crimson accents. */
+/* Premium Streaming: cinematic near-black, crisp white, cream. */
 @plugin "daisyui/theme" {
-	name: "light";
-	default: true;
+	name: "stream-dark";
+	default: false;
+	prefersdark: false;
+	color-scheme: dark;
+	--color-base-100: #15151c;
+	--color-base-200: #0b0b10;
+	--color-base-300: #26262f;
+	--color-base-content: #f4f4f6;
+	--color-primary: #e0142f;
+	--color-primary-content: #ffffff;
+	--color-secondary: #000000;
+	--color-secondary-content: #f4f4f6;
+	--color-accent: #f5b83d;
+	--color-accent-content: #1a1208;
+	--color-neutral: #000000;
+	--color-neutral-content: #f4f4f6;
+	--color-info: #60a5fa;
+	--color-info-content: #0b1220;
+	--color-success: #34d399;
+	--color-success-content: #052e1c;
+	--color-warning: #f5b83d;
+	--color-warning-content: #1a1208;
+	--color-error: #f87171;
+	--color-error-content: #2a0606;
+	--radius-selector: 2rem;
+	--radius-field: 0.625rem;
+	--radius-box: 0.875rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 1;
+	--noise: 0;
+}
+@plugin "daisyui/theme" {
+	name: "stream-light";
+	default: false;
 	prefersdark: false;
 	color-scheme: light;
 	--color-base-100: #ffffff;
-	--color-base-200: #f7f6f4;
-	--color-base-300: #e8e5e1;
-	--color-base-content: #1c1917;
+	--color-base-200: #f3f3f6;
+	--color-base-300: #e3e3e9;
+	--color-base-content: #101014;
 	--color-primary: #c8102e;
 	--color-primary-content: #ffffff;
-	--color-secondary: #1c1917;
-	--color-secondary-content: #fafaf9;
+	--color-secondary: #101014;
+	--color-secondary-content: #f4f4f6;
 	--color-accent: #b45309;
 	--color-accent-content: #ffffff;
-	--color-neutral: #1c1917;
-	--color-neutral-content: #fafaf9;
+	--color-neutral: #101014;
+	--color-neutral-content: #f4f4f6;
 	--color-info: #1d4ed8;
 	--color-info-content: #ffffff;
 	--color-success: #15803d;
@@ -42,34 +80,32 @@
 	--color-error: #b91c1c;
 	--color-error-content: #ffffff;
 	--radius-selector: 2rem;
-	--radius-field: 0.5rem;
-	--radius-box: 1rem;
+	--radius-field: 0.625rem;
+	--radius-box: 0.875rem;
 	--size-selector: 0.25rem;
 	--size-field: 0.25rem;
 	--border: 1px;
 	--depth: 1;
 	--noise: 0;
 }
-
-/* Warm: cream newsprint and espresso ink. */
 @plugin "daisyui/theme" {
-	name: "warm";
+	name: "stream-warm";
 	default: false;
 	prefersdark: false;
 	color-scheme: light;
-	--color-base-100: #fffdf8;
-	--color-base-200: #f6f0e4;
-	--color-base-300: #e6dcc8;
-	--color-base-content: #2b2118;
+	--color-base-100: #fffcf6;
+	--color-base-200: #f5efe4;
+	--color-base-300: #e7ddcb;
+	--color-base-content: #2a2017;
 	--color-primary: #b30c28;
 	--color-primary-content: #ffffff;
-	--color-secondary: #2b2118;
-	--color-secondary-content: #f6f0e4;
+	--color-secondary: #2a2017;
+	--color-secondary-content: #f5efe4;
 	--color-accent: #8a5a0b;
 	--color-accent-content: #ffffff;
-	--color-neutral: #2b2118;
-	--color-neutral-content: #f6f0e4;
-	--color-info: #1d4e89;
+	--color-neutral: #2a2017;
+	--color-neutral-content: #f5efe4;
+	--color-info: #1d4ed8;
 	--color-info-content: #ffffff;
 	--color-success: #2f6b3a;
 	--color-success-content: #ffffff;
@@ -78,8 +114,8 @@
 	--color-error: #a61b1b;
 	--color-error-content: #ffffff;
 	--radius-selector: 2rem;
-	--radius-field: 0.5rem;
-	--radius-box: 1rem;
+	--radius-field: 0.625rem;
+	--radius-box: 0.875rem;
 	--size-selector: 0.25rem;
 	--size-field: 0.25rem;
 	--border: 1px;
@@ -87,41 +123,110 @@
 	--noise: 0;
 }
 
-/* Dark: the design's studio palette. Also used for the market strip,
-   player and footer in every mode (data-theme="dark" on those). */
+/* Financial Newsroom: white newsprint, cream, charcoal. Square, ruled, no shadows. */
 @plugin "daisyui/theme" {
-	name: "dark";
-	default: false;
+	name: "news-light";
+	default: true;
 	prefersdark: false;
-	color-scheme: dark;
-	--color-base-100: #261616;
-	--color-base-200: #1c0e0e;
-	--color-base-300: #3d2828;
-	--color-base-content: #fbdbda;
+	color-scheme: light;
+	--color-base-100: #ffffff;
+	--color-base-200: #ffffff;
+	--color-base-300: #e6e6e6;
+	--color-base-content: #111111;
 	--color-primary: #c8102e;
 	--color-primary-content: #ffffff;
-	--color-secondary: #ffb3b1;
-	--color-secondary-content: #680011;
-	--color-accent: #e5a93c;
-	--color-accent-content: #2b1a00;
-	--color-neutral: #120707;
-	--color-neutral-content: #fbdbda;
-	--color-info: #82d1ed;
-	--color-info-content: #003543;
-	--color-success: #34d399;
-	--color-success-content: #062e1f;
-	--color-warning: #e5a93c;
-	--color-warning-content: #2b1a00;
-	--color-error: #f87171;
-	--color-error-content: #3b0a0a;
-	--radius-selector: 2rem;
-	--radius-field: 0.5rem;
-	--radius-box: 1rem;
+	--color-secondary: #111111;
+	--color-secondary-content: #ffffff;
+	--color-accent: #9a3412;
+	--color-accent-content: #ffffff;
+	--color-neutral: #111111;
+	--color-neutral-content: #ffffff;
+	--color-info: #1d4ed8;
+	--color-info-content: #ffffff;
+	--color-success: #15803d;
+	--color-success-content: #ffffff;
+	--color-warning: #9a3412;
+	--color-warning-content: #ffffff;
+	--color-error: #b91c1c;
+	--color-error-content: #ffffff;
+	--radius-selector: 0.125rem;
+	--radius-field: 0.125rem;
+	--radius-box: 0rem;
 	--size-selector: 0.25rem;
 	--size-field: 0.25rem;
 	--border: 1px;
-	--depth: 1;
+	--depth: 0;
+	--noise: 0;
+}
+@plugin "daisyui/theme" {
+	name: "news-warm";
+	default: false;
+	prefersdark: false;
+	color-scheme: light;
+	--color-base-100: #fffdf8;
+	--color-base-200: #fbf5ea;
+	--color-base-300: #e2d6c2;
+	--color-base-content: #1f1a14;
+	--color-primary: #b30c28;
+	--color-primary-content: #ffffff;
+	--color-secondary: #1f1a14;
+	--color-secondary-content: #fbf5ea;
+	--color-accent: #8a4b0b;
+	--color-accent-content: #ffffff;
+	--color-neutral: #1f1a14;
+	--color-neutral-content: #fbf5ea;
+	--color-info: #1d4ed8;
+	--color-info-content: #ffffff;
+	--color-success: #2f6b3a;
+	--color-success-content: #ffffff;
+	--color-warning: #8a4b0b;
+	--color-warning-content: #ffffff;
+	--color-error: #a61b1b;
+	--color-error-content: #ffffff;
+	--radius-selector: 0.125rem;
+	--radius-field: 0.125rem;
+	--radius-box: 0rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+@plugin "daisyui/theme" {
+	name: "news-dark";
+	default: false;
+	prefersdark: false;
+	color-scheme: dark;
+	--color-base-100: #18191c;
+	--color-base-200: #111214;
+	--color-base-300: #2c2e33;
+	--color-base-content: #ededef;
+	--color-primary: #e0142f;
+	--color-primary-content: #ffffff;
+	--color-secondary: #000000;
+	--color-secondary-content: #ededef;
+	--color-accent: #e5a93c;
+	--color-accent-content: #1a1208;
+	--color-neutral: #000000;
+	--color-neutral-content: #ededef;
+	--color-info: #60a5fa;
+	--color-info-content: #0b1220;
+	--color-success: #34d399;
+	--color-success-content: #052e1c;
+	--color-warning: #e5a93c;
+	--color-warning-content: #1a1208;
+	--color-error: #f87171;
+	--color-error-content: #2a0606;
+	--radius-selector: 0.125rem;
+	--radius-field: 0.125rem;
+	--radius-box: 0rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
 	--noise: 0;
 }
 
 @import "./theme.css";
+@import "./streaming.css";
+@import "./newsroom.css";

@@ -102,6 +102,15 @@ add_action(
 		register_setting( 'bdtv', 'bdtv_contact_email', array( 'sanitize_callback' => 'sanitize_email' ) );
 		register_setting(
 			'bdtv',
+			'bdtv_design',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return isset( bdtv_designs()[ $value ] ) ? $value : 'streaming';
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_market',
 			array(
 				'sanitize_callback' => function ( $value ) {
@@ -169,6 +178,27 @@ function bdtv_settings_page() {
 		<h1><?php esc_html_e( 'BDTV settings', 'bdtv' ); ?></h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'bdtv' ); ?>
+
+			<h2><?php esc_html_e( 'Site design', 'bdtv' ); ?></h2>
+			<p><?php esc_html_e( 'Choose the design visitors see. Content, videos and settings are shared, so you can switch at any time.', 'bdtv' ); ?></p>
+			<fieldset class="bdtv-designs">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Site design', 'bdtv' ); ?></legend>
+				<?php foreach ( bdtv_designs() as $key => $design ) : ?>
+					<label class="bdtv-design">
+						<input type="radio" name="bdtv_design" value="<?php echo esc_attr( $key ); ?>" <?php checked( get_option( 'bdtv_design', 'streaming' ), $key ); ?>>
+						<strong><?php echo esc_html( $design['label'] ); ?></strong>
+						<span><?php echo esc_html( $design['description'] ); ?></span>
+						<a href="<?php echo esc_url( add_query_arg( 'design', $key, home_url( '/' ) ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'bdtv' ); ?></a>
+					</label>
+				<?php endforeach; ?>
+			</fieldset>
+			<style>
+				.bdtv-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; }
+				.bdtv-design { display: grid; gap: 6px; padding: 16px; border: 1px solid #c3c4c7; border-radius: 8px; background: #fff; cursor: pointer; }
+				.bdtv-design:has(input:checked) { border-color: #c8102e; box-shadow: 0 0 0 1px #c8102e; }
+				.bdtv-design strong { font-size: 15px; }
+				.bdtv-design span { color: #50575e; }
+			</style>
 
 			<h2><?php esc_html_e( 'YouTube', 'bdtv' ); ?></h2>
 			<table class="form-table" role="presentation">
