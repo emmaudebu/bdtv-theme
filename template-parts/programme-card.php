@@ -42,6 +42,7 @@ if ( 'compact' === $variant ) :
 	?>
 	<a class="vcard vcard--show" href="<?php echo esc_url( $url ); ?>"<?php echo $cover ? ' style="--vcard-img: url(\'' . esc_url( $cover ) . '\')"' : ''; ?>>
 		<span class="vcard__backdrop" aria-hidden="true"></span>
+		<span class="vcard__play" aria-hidden="true"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 		<span class="vcard__media">
 			<?php if ( $cover ) : ?>
 				<img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" width="480" height="270">
@@ -58,13 +59,9 @@ if ( 'compact' === $variant ) :
 					<span class="vcard__pill"><?php echo esc_html( sprintf( _n( '%s ep', '%s eps', $episodes, 'bdtv' ), number_format_i18n( $episodes ) ) ); ?></span>
 				<?php endif; ?>
 			</span>
-			<?php if ( $excerpt ) : ?>
-				<span class="vcard__desc"><?php echo esc_html( $excerpt ); ?></span>
-			<?php endif; ?>
 			<?php if ( $airtime ) : ?>
 				<span class="vcard__chips"><span class="vcard__chip"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $airtime ); ?></span></span>
 			<?php endif; ?>
-			<span class="vcard__cta"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch episodes', 'bdtv' ); ?></span>
 		</span>
 	</a>
 	<?php

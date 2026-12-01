@@ -1,5 +1,6 @@
 /*
- * Video cards (.vcard): tall cards tinted by their own thumbnail.
+ * Video cards (.vcard): cards tinted by their own thumbnail, with a round
+ * play button in the middle on hover.
  * Newsroom stories keep the plain thumbnail treatment (.vmedia).
  */
 
@@ -171,6 +172,38 @@
 		outline-offset: 3px;
 	}
 
+	/* Round play button in the middle of the card, shown on hover or focus. */
+	.vcard__play {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		z-index: 2;
+		display: grid;
+		width: 64px;
+		height: 64px;
+		place-items: center;
+		border: 1px solid rgb(255 255 255 / 0.25);
+		border-radius: 50%;
+		background: color-mix(in oklab, var(--color-primary) 92%, transparent);
+		color: #fff;
+		box-shadow: 0 12px 32px -6px color-mix(in oklab, var(--color-primary) 70%, rgb(0 0 0 / 0.6)), 0 0 0 8px rgb(255 255 255 / 0.12);
+		opacity: 0;
+		pointer-events: none;
+		transform: translate(-50%, -50%) scale(0.7);
+		transition: opacity var(--state), transform var(--enter);
+	}
+
+	.vcard__play .icon {
+		width: 30px;
+		height: 30px;
+		margin-left: 4px;
+	}
+
+	.vcard:is(:hover, :focus-visible) .vcard__play {
+		opacity: 1;
+		transform: translate(-50%, -50%) scale(1);
+	}
+
 	.vcard__media {
 		position: relative;
 		display: block;
@@ -259,15 +292,6 @@
 		backdrop-filter: blur(8px);
 	}
 
-	.vcard__desc {
-		display: -webkit-box;
-		overflow: hidden;
-		color: rgb(255 255 255 / 0.76);
-		font-size: 13px;
-		line-height: 1.5;
-		-webkit-line-clamp: 3;
-		-webkit-box-orient: vertical;
-	}
 
 	.vcard__chips {
 		display: flex;
@@ -296,29 +320,8 @@
 		opacity: 0.85;
 	}
 
-	.vcard__cta {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		margin-top: auto;
-		padding: 11px 16px;
-		border-radius: 9999px;
-		background: #fff;
-		color: #111;
-		font: 700 14px/20px var(--font-sans);
-		transition: background-color var(--state), color var(--state);
-	}
 
-	.vcard__cta .icon {
-		width: 18px;
-		height: 18px;
-	}
 
-	.vcard:hover .vcard__cta {
-		background: var(--color-primary);
-		color: #fff;
-	}
 
 	/* Grids and rows of cards. */
 
@@ -351,12 +354,6 @@
 		letter-spacing: -0.005em;
 	}
 
-	.design-newsroom .vcard__cta {
-		border-radius: 2px;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		font-size: 13px;
-	}
 
 	.design-newsroom .vmedia__badge,
 	.design-newsroom .vmedia__new {

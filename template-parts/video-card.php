@@ -1,8 +1,8 @@
 <?php
 /**
- * Video card: a tall card tinted by its own thumbnail. The picture fades
- * into a blurred copy of itself, with the title and duration, a short
- * summary, show and time chips, and a Watch now button over it.
+ * Video card: a card tinted by its own thumbnail. The picture fades into
+ * a blurred copy of itself, with the title and duration and show and time
+ * chips over it. A round play button appears in the middle on hover.
  *
  * Opens the video on the Channel page, in a programme's watch page, or
  * (mode "select") plays it in this page's player.
@@ -24,7 +24,6 @@ $video    = $args['video'];
 $mode     = $args['mode'] ?? 'link';
 $show     = $args['eyebrow'] ?? ( empty( $args['eyebrow_date'] ) ? bdtv_video_programme( $video['id'] ) : '' );
 $when     = bdtv_time_ago( $video['published'] );
-$summary  = bdtv_video_summary( $video['description'], 150 );
 $live     = 'live' === $video['live'];
 $duration = bdtv_duration( $video['duration'] );
 $fresh    = ! $live && strtotime( $video['published'] ) > time() - DAY_IN_SECONDS;
@@ -39,6 +38,7 @@ $url      = empty( $args['programme'] ) ? bdtv_channel_url( $video['id'] ) : bdt
 	<?php endif; ?>
 >
 	<span class="vcard__backdrop" aria-hidden="true"></span>
+	<span class="vcard__play" aria-hidden="true"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 	<span class="vcard__media">
 		<img src="<?php echo esc_url( $video['thumb'] ); ?>" alt="" loading="lazy" width="480" height="270">
 		<?php if ( $live ) : ?>
@@ -54,9 +54,6 @@ $url      = empty( $args['programme'] ) ? bdtv_channel_url( $video['id'] ) : bdt
 				<span class="vcard__pill"><?php echo esc_html( $duration ); ?></span>
 			<?php endif; ?>
 		</span>
-		<?php if ( $summary ) : ?>
-			<span class="vcard__desc"><?php echo esc_html( $summary ); ?></span>
-		<?php endif; ?>
 		<?php if ( $show || $when ) : ?>
 			<span class="vcard__chips">
 				<?php if ( $show ) : ?>
@@ -67,6 +64,5 @@ $url      = empty( $args['programme'] ) ? bdtv_channel_url( $video['id'] ) : bdt
 				<?php endif; ?>
 			</span>
 		<?php endif; ?>
-		<span class="vcard__cta"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $live ? __( 'Watch live', 'bdtv' ) : __( 'Watch now', 'bdtv' ) ); ?></span>
 	</span>
 </<?php echo tag_escape( $tag ); ?>>
