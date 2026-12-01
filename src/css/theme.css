@@ -2120,18 +2120,18 @@
 
 /* Homepage player layout switch; Up Next shows only in the queue layout. */
 @layer components {
+	/* Hidden on phones, which use the phone layout from Settings → BDTV. */
 	.hero-switch {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 10px;
+		display: none;
 	}
 
-	.hero-switch__label {
-		color: var(--on-surface-variant);
-		font: 600 11px/16px var(--font-sans);
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+	@media (min-width: 768px) {
+		.hero-switch {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 10px;
+		}
 	}
 
 	.hero-switch .icon {

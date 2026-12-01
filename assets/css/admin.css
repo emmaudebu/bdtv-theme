@@ -1068,6 +1068,102 @@ body.bdtv-admin-screen #wpfooter {
 	border-color: var(--bx-red);
 }
 
+/* Player layout groups and phone diagrams */
+
+.bx .bx-group-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	font: 700 15px/1.3 var(--bx-font);
+}
+
+.bx .bx-group-title .dashicons {
+	color: var(--bx-red);
+}
+
+.bx-group-text {
+	margin-top: -8px !important;
+	color: var(--bx-muted);
+	font-size: 13px;
+}
+
+.bx-phone-stage {
+	display: grid;
+	place-items: center;
+	height: 190px;
+	border-bottom: 1px solid var(--bx-line);
+	background: linear-gradient(180deg, #f7f8fa, #eff1f5);
+}
+
+.bx-phone {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 92px;
+	height: 164px;
+	overflow: hidden;
+	padding: 16px 9px;
+	border: 3px solid #1b2130;
+	border-radius: 16px;
+	background: #fff;
+	box-shadow: 0 10px 22px -10px rgb(13 16 23 / 0.5);
+}
+
+:where(.bx-phone) i {
+	display: block;
+	flex: none;
+	height: 5px;
+	border-radius: 3px;
+	background: #c9ced8;
+}
+
+.bx-phone .v {
+	height: auto;
+	aspect-ratio: 16 / 9;
+	margin: 0 -4px 2px;
+	border-radius: 3px;
+	background: linear-gradient(135deg, #1b2130, #0d1017);
+}
+
+.bx-phone .t {
+	width: 90%;
+}
+
+.bx-phone .t.s {
+	width: 60%;
+}
+
+.bx-phone .b {
+	width: 50%;
+	height: 9px;
+	border-radius: 999px;
+	background: var(--bx-red);
+}
+
+.bx-phone--stacked {
+	align-items: center;
+}
+
+.bx-phone--stacked .v {
+	align-self: stretch;
+}
+
+.bx-phone--queue .b {
+	display: none;
+}
+
+.bx-phone--queue .q {
+	height: 11px;
+	border: 1px solid #d7dbe3;
+	border-radius: 3px;
+	background: linear-gradient(90deg, #b9c0cc 0 36%, #fff 36%);
+}
+
+.bx-phone--queue .q:first-of-type {
+	border-color: var(--bx-red);
+}
+
 /* Market tickers */
 
 .bx-tickers {

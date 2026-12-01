@@ -1,0 +1,250 @@
+/*
+ * Phones (under 768px): a 10px page gutter so the player runs nearly edge to
+ * edge, a smaller type scale, compact player text and buttons, and a footer
+ * whose link columns fold away. Loaded last, in the utilities layer, so these
+ * win over the design files without raising specificity.
+ */
+
+/* Footer columns: <details> that are always open on wider screens. */
+@layer components {
+	.fold > summary {
+		display: block;
+		list-style: none;
+	}
+
+	.fold > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.sx-footer__links {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	@media (min-width: 768px) {
+		.fold > summary {
+			cursor: default;
+			pointer-events: none;
+		}
+	}
+}
+
+@layer utilities {
+	@media (max-width: 767px) {
+		/* Gutter */
+
+		.shell {
+			padding-inline: 10px;
+		}
+
+		.design-streaming {
+			--edge: 10px;
+		}
+
+		/* Section labels and headings */
+
+		.eyebrow,
+		.design-streaming .eyebrow,
+		.design-newsroom .eyebrow {
+			font-size: 10px;
+			line-height: 14px;
+		}
+
+		.t-display,
+		.design-streaming .t-display,
+		.design-newsroom .t-display {
+			font-size: 26px;
+			line-height: 1.15;
+		}
+
+		.t-headline-lg {
+			font-size: 21px;
+			line-height: 28px;
+		}
+
+		.t-headline-md {
+			font-size: 19px;
+			line-height: 25px;
+		}
+
+		.t-title-lg {
+			font-size: 17px;
+			line-height: 24px;
+		}
+
+		.section-head {
+			gap: 8px;
+		}
+
+		.link-arrow {
+			font-size: 13px;
+		}
+
+		/* Player */
+
+		.sx-hero {
+			padding-block: 14px 28px;
+		}
+
+		.nx-home {
+			gap: 36px;
+			padding-top: 14px;
+		}
+
+		.stage .stage__body {
+			gap: 8px;
+		}
+
+		[data-hero] .stage--hero .stage__body,
+		.stage--news .stage__body,
+		.stage__body {
+			padding: 14px 14px 16px;
+		}
+
+		[data-hero="grid"] .stage--hero .stage__body,
+		[data-hero="stacked"] .stage--hero .stage__body {
+			padding-inline: 2px;
+		}
+
+		.stage .stage__title,
+		[data-hero] .stage--hero .stage__title,
+		.stage--news .stage__title {
+			max-width: none;
+			font-size: 19px;
+			line-height: 1.25;
+			letter-spacing: -0.015em;
+		}
+
+		.stage .stage__desc,
+		[data-hero] .stage--hero .stage__desc {
+			font-size: 13.5px;
+			line-height: 1.5;
+			-webkit-line-clamp: 2;
+		}
+
+		.stage .stage__meta,
+		.stage .stage__meta .eyebrow {
+			font-size: 10px;
+		}
+
+		.stage .stage__actions {
+			flex-wrap: wrap;
+			gap: 8px;
+			padding-top: 4px;
+		}
+
+		.stage .stage__actions .btn {
+			height: 38px;
+			min-height: 38px;
+			padding-inline: 14px;
+			font-size: 13.5px;
+		}
+
+		.stage .stage__actions .btn .icon {
+			width: 16px;
+			height: 16px;
+		}
+
+		[data-hero="queue"] .stage--hero,
+		.sx-hero .up-next {
+			border-radius: 14px;
+		}
+
+		.stage .stage__screen {
+			border-radius: 12px;
+		}
+
+		[data-hero="queue"] .stage--hero .stage__screen {
+			border-radius: 0;
+		}
+
+		/* Video cards */
+
+		.vcard__title,
+		.row__item > .vcard .vcard__title {
+			font-size: 14px;
+			line-height: 1.3;
+		}
+
+		.design-newsroom .vcard__title {
+			font-size: 15px;
+		}
+
+		.vcard__chip,
+		.vcard__pill {
+			font-size: 11px;
+		}
+
+		/* Up Next */
+
+		.up-next .queue__item {
+			font-size: 13px;
+		}
+
+		/* Footer: folded link columns */
+
+		.sx-footer,
+		.nx-footer {
+			margin-top: 48px;
+			padding-block: 32px 20px;
+		}
+
+		.sx-footer__inner {
+			gap: 0;
+		}
+
+		.sx-footer__brand {
+			gap: 12px;
+			padding-bottom: 20px;
+			font-size: 13px;
+		}
+
+		.nx-footer__top {
+			padding-bottom: 16px;
+			font-size: 13px;
+		}
+
+		.nx-footer__grid {
+			gap: 0;
+			padding-block: 4px 16px;
+		}
+
+		.fold > summary {
+			position: relative;
+			padding: 15px 28px 15px 0;
+			border-top: 1px solid var(--color-base-300);
+			cursor: pointer;
+		}
+
+		.fold > summary h2 {
+			margin: 0;
+		}
+
+		.fold > summary::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			right: 4px;
+			width: 8px;
+			height: 8px;
+			border-right: 2px solid currentColor;
+			border-bottom: 2px solid currentColor;
+			opacity: 0.6;
+			transform: translateY(-70%) rotate(45deg);
+			transition: transform var(--state);
+		}
+
+		.fold[open] > summary::after {
+			transform: translateY(-30%) rotate(225deg);
+		}
+
+		.fold > :not(summary) {
+			padding-bottom: 16px;
+		}
+
+		.sx-footer__legal {
+			margin-top: 8px;
+		}
+	}
+}

@@ -158,6 +158,15 @@ add_action(
 		);
 		register_setting(
 			'bdtv',
+			'bdtv_hero_layout_mobile',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return isset( bdtv_hero_layouts()[ $value ] ) ? $value : 'grid';
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_design',
 			array(
 				'sanitize_callback' => function ( $value ) {

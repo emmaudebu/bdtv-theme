@@ -101,10 +101,13 @@ add_action(
 				'mode'   => $design['mode'],
 				'modes'  => array_keys( bdtv_colour_modes() ),
 				'hero'   => bdtv_hero_layout(),
+				'phone'  => bdtv_hero_layout_mobile(),
 				'heroes' => array_keys( bdtv_hero_layouts() ),
 			)
 		);
-		echo "<script>(function(c){var m=c.mode,h=c.hero;try{var s=localStorage.getItem('bdtv-colour-mode');if(c.modes.indexOf(s)>-1)m=s;var l=localStorage.getItem('bdtv-hero-layout');if(c.heroes.indexOf(l)>-1)h=l;}catch(e){}var d=document.documentElement;d.setAttribute('data-design',c.prefix);d.setAttribute('data-theme',c.prefix+'-'+m);d.setAttribute('data-hero',h);})({$config});</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// Phones (no switch) always get the phone layout; wider screens get the
+		// visitor's saved choice, else the default. main.js repeats this on resize.
+		echo "<script>(function(c){var m=c.mode,h=c.hero;try{var s=localStorage.getItem('bdtv-colour-mode');if(c.modes.indexOf(s)>-1)m=s;var l=localStorage.getItem('bdtv-hero-layout');if(c.heroes.indexOf(l)>-1)h=l;}catch(e){}if(window.matchMedia&&matchMedia('(max-width: 767px)').matches)h=c.phone;var d=document.documentElement;d.setAttribute('data-design',c.prefix);d.setAttribute('data-theme',c.prefix+'-'+m);d.setAttribute('data-hero',h);d.setAttribute('data-hero-default',c.hero);d.setAttribute('data-hero-phone',c.phone);})({$config});</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	},
 	1
 );

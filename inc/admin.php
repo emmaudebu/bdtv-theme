@@ -45,7 +45,7 @@ function bdtv_admin_sections() {
 		),
 		'player'   => array(
 			'label' => __( 'Homepage player', 'bdtv' ),
-			'hint'  => __( 'Default layout', 'bdtv' ),
+			'hint'  => __( 'Layouts by screen', 'bdtv' ),
 			'icon'  => 'dashicons-video-alt3',
 		),
 		'youtube'  => array(
@@ -289,9 +289,11 @@ function bdtv_settings_page() {
 
 				<section class="bx-panel" id="player" data-bx-panel aria-labelledby="bx-player-title">
 					<header class="bx-panel__head">
-						<h2 id="bx-player-title"><?php esc_html_e( 'Default homepage player layout', 'bdtv' ); ?></h2>
-						<p><?php esc_html_e( 'How the live player, its title and buttons are arranged at the top of the homepage. Visitors can switch with the buttons above the player and their choice is remembered; this one is used until they do.', 'bdtv' ); ?></p>
+						<h2 id="bx-player-title"><?php esc_html_e( 'Homepage player layout', 'bdtv' ); ?></h2>
+						<p><?php esc_html_e( 'How the live player, its title and buttons are arranged at the top of the homepage. Set one layout for computers and tablets and another for phones.', 'bdtv' ); ?></p>
 					</header>
+					<h3 class="bx-group-title"><span class="dashicons dashicons-desktop" aria-hidden="true"></span><?php esc_html_e( 'Computers and tablets', 'bdtv' ); ?></h3>
+					<p class="bx-group-text"><?php esc_html_e( 'Visitors can switch with the buttons above the player and their choice is remembered; this one is used until they do.', 'bdtv' ); ?></p>
 					<div class="bx-choices bx-choices--3">
 						<?php foreach ( $layouts as $key => $label ) : ?>
 							<label class="bx-choice">
@@ -305,6 +307,35 @@ function bdtv_settings_page() {
 								<span class="bx-choice__body">
 									<span class="bx-choice__title"><?php echo esc_html( $label ); ?><span class="bx-choice__check dashicons dashicons-yes" aria-hidden="true"></span></span>
 									<span class="bx-choice__text"><?php echo esc_html( $layout_hints[ $key ] ); ?></span>
+								</span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+
+					<h3 class="bx-group-title"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span><?php esc_html_e( 'Phones', 'bdtv' ); ?></h3>
+					<p class="bx-group-text"><?php esc_html_e( 'Screens under 768px wide. The switch is hidden on phones, so everyone sees this layout.', 'bdtv' ); ?></p>
+					<div class="bx-choices bx-choices--3">
+						<?php
+						$phone_layouts = array(
+							'grid'    => array( __( 'Player, then text', 'bdtv' ), __( 'Title, description and buttons left-aligned under the player.', 'bdtv' ) ),
+							'stacked' => array( __( 'Player, then centred text', 'bdtv' ), __( 'Title, description and buttons centred under the player.', 'bdtv' ) ),
+							'queue'   => array( __( 'Player with Up Next', 'bdtv' ), __( 'The player and its title, then the Up Next list of latest uploads.', 'bdtv' ) ),
+						);
+						foreach ( $phone_layouts as $key => $phone ) :
+							?>
+							<label class="bx-choice">
+								<input class="bx-choice__input" type="radio" name="bdtv_hero_layout_mobile" value="<?php echo esc_attr( $key ); ?>" <?php checked( bdtv_hero_layout_mobile(), $key ); ?>>
+								<span class="bx-phone-stage" aria-hidden="true">
+									<span class="bx-phone bx-phone--<?php echo esc_attr( $key ); ?>">
+										<i class="v"></i><i class="t"></i><i class="t s"></i><i class="b"></i>
+										<?php if ( 'queue' === $key ) : ?>
+											<i class="q"></i><i class="q"></i><i class="q"></i>
+										<?php endif; ?>
+									</span>
+								</span>
+								<span class="bx-choice__body">
+									<span class="bx-choice__title"><?php echo esc_html( $phone[0] ); ?><span class="bx-choice__check dashicons dashicons-yes" aria-hidden="true"></span></span>
+									<span class="bx-choice__text"><?php echo esc_html( $phone[1] ); ?></span>
 								</span>
 							</label>
 						<?php endforeach; ?>

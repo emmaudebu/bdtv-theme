@@ -56,6 +56,40 @@
 	}
 	showHero( root.getAttribute( 'data-hero' ) );
 
+	// Phones have no switch and always use the phone layout (Settings → BDTV);
+	// crossing the breakpoint (rotating a tablet, resizing) re-applies the right one.
+	var phone = window.matchMedia ? window.matchMedia( '(max-width: 767px)' ) : null;
+	function applyHero() {
+		var layout = root.getAttribute( 'data-hero-default' );
+		if ( phone && phone.matches ) {
+			layout = root.getAttribute( 'data-hero-phone' );
+		} else {
+			try {
+				layout = localStorage.getItem( 'bdtv-hero-layout' ) || layout;
+			} catch ( e ) {}
+		}
+		if ( layout ) {
+			root.setAttribute( 'data-hero', layout );
+			showHero( layout );
+		}
+	}
+	/* Footer: link columns fold away on phones and stay open elsewhere */
+
+	var folds = document.querySelectorAll( '[data-bdtv-fold]' );
+	function applyFolds() {
+		folds.forEach( function ( fold ) {
+			fold.open = ! ( phone && phone.matches );
+		} );
+	}
+	applyFolds();
+
+	if ( phone && phone.addEventListener ) {
+		phone.addEventListener( 'change', function () {
+			applyHero();
+			applyFolds();
+		} );
+	}
+
 	document.addEventListener( 'click', function ( event ) {
 		var button = event.target.closest( '[data-bdtv-hero]' );
 		if ( ! button ) {
@@ -241,12 +275,16 @@
 					rel: 0,
 					iv_load_policy: 3,
 					playsinline: 1,
+					cc_load_policy: 0,
 				},
 				events: {
 					onReady: function () {
 						self.ready();
 					},
 					onStateChange: function ( event ) {
+						if ( 1 === event.data ) {
+							self.tidy();
+						}
 						self.changed( event.data );
 					},
 				},
@@ -254,10 +292,24 @@
 		} );
 	};
 
+	/**
+	 * Phones: YouTube draws auto-captions over muted video; switch them off.
+	 * Called on ready and on each new video, since the module reloads.
+	 */
+	Stage.prototype.tidy = function () {
+		if ( phone && phone.matches && this.player && this.player.unloadModule ) {
+			try {
+				this.player.unloadModule( 'captions' );
+				this.player.unloadModule( 'cc' );
+			} catch ( e ) {}
+		}
+	};
+
 	Stage.prototype.ready = function () {
 		var self = this;
 		var heading = this.$( '[data-bdtv-title]' );
 		this.starting = false;
+		this.tidy();
 		this.player.getIframe().title = heading ? heading.textContent : '';
 		this.el.classList.add( 'has-player' );
 		this.controls.hidden = false;
@@ -516,7 +568,7 @@
 	} );
 	var mainStage = stages[ 0 ];
 
-	// Homepage: start muted on load (browsers block sound until a click),
+	// Every player starts muted on load (browsers block sound until a click),
 	// unless the visitor prefers reduced motion.
 	stages.forEach( function ( stage ) {
 		if ( stage.el.hasAttribute( 'data-autoplay' ) && ! reduceMotion ) {

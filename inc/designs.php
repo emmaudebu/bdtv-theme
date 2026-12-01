@@ -142,6 +142,17 @@ function bdtv_hero_layout() {
 	return isset( bdtv_hero_layouts()[ $layout ] ) ? $layout : 'grid';
 }
 
+/**
+ * The homepage player layout on phones (under 768px wide), where the
+ * switch is hidden; set separately in Settings → BDTV.
+ *
+ * @return string grid|stacked|queue
+ */
+function bdtv_hero_layout_mobile() {
+	$layout = (string) get_option( 'bdtv_hero_layout_mobile', 'grid' );
+	return isset( bdtv_hero_layouts()[ $layout ] ) ? $layout : 'grid';
+}
+
 add_filter(
 	'body_class',
 	function ( $classes ) {

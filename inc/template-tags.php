@@ -162,7 +162,7 @@ function bdtv_video_data_attrs( $video, $meta ) {
  *     @type string $on_air    "ON AIR · 08:00 – 11:00 WAT" bar.
  *     @type string $actions   Extra buttons markup.
  *     @type bool   $share     Show a share button.
- *     @type bool   $autoplay  Start playing muted on page load.
+ *     @type bool   $autoplay  Start playing muted on page load (default true).
  *     @type string $class     Extra classes, e.g. a design's layout variant.
  * }
  */
@@ -177,7 +177,7 @@ function bdtv_stage( $video, $args = array() ) {
 			'on_air'    => '',
 			'actions'   => '',
 			'share'     => false,
-			'autoplay'  => false,
+			'autoplay'  => true,
 			'class'     => '',
 		)
 	);

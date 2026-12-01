@@ -19,24 +19,36 @@ $labels  = bdtv_social_labels();
 		</div>
 
 		<nav class="sx-footer__col" aria-label="<?php esc_attr_e( 'Explore', 'bdtv' ); ?>">
-			<h2><?php esc_html_e( 'Explore', 'bdtv' ); ?></h2>
-			<?php foreach ( bdtv_footer_items() as list( $url, $label ) ) : ?>
-				<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a>
-			<?php endforeach; ?>
+			<details class="fold" open data-bdtv-fold>
+				<summary><h2><?php esc_html_e( 'Explore', 'bdtv' ); ?></h2></summary>
+				<div class="sx-footer__links">
+					<?php foreach ( bdtv_footer_items() as list( $url, $label ) ) : ?>
+						<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a>
+					<?php endforeach; ?>
+				</div>
+			</details>
 		</nav>
 
 		<nav class="sx-footer__col" aria-label="<?php esc_attr_e( 'Flagship shows', 'bdtv' ); ?>">
-			<h2><?php esc_html_e( 'Flagship Shows', 'bdtv' ); ?></h2>
-			<?php foreach ( bdtv_get_programmes( true ) as $programme ) : ?>
-				<a href="<?php echo esc_url( get_permalink( $programme ) ); ?>"><?php echo esc_html( get_the_title( $programme ) ); ?></a>
-			<?php endforeach; ?>
+			<details class="fold" open data-bdtv-fold>
+				<summary><h2><?php esc_html_e( 'Flagship Shows', 'bdtv' ); ?></h2></summary>
+				<div class="sx-footer__links">
+					<?php foreach ( bdtv_get_programmes( true ) as $programme ) : ?>
+						<a href="<?php echo esc_url( get_permalink( $programme ) ); ?>"><?php echo esc_html( get_the_title( $programme ) ); ?></a>
+					<?php endforeach; ?>
+				</div>
+			</details>
 		</nav>
 
 		<nav class="sx-footer__col" aria-label="<?php esc_attr_e( 'Follow BDTV', 'bdtv' ); ?>">
-			<h2><?php esc_html_e( 'Follow', 'bdtv' ); ?></h2>
-			<?php foreach ( bdtv_social_links() as $network => $url ) : ?>
-				<a href="<?php echo esc_url( $url ); ?>" rel="noopener" target="_blank"><?php echo esc_html( $labels[ $network ] ); ?></a>
-			<?php endforeach; ?>
+			<details class="fold" open data-bdtv-fold>
+				<summary><h2><?php esc_html_e( 'Follow', 'bdtv' ); ?></h2></summary>
+				<div class="sx-footer__links">
+					<?php foreach ( bdtv_social_links() as $network => $url ) : ?>
+						<a href="<?php echo esc_url( $url ); ?>" rel="noopener" target="_blank"><?php echo esc_html( $labels[ $network ] ); ?></a>
+					<?php endforeach; ?>
+				</div>
+			</details>
 		</nav>
 	</div>
 	<div class="shell sx-footer__legal">
