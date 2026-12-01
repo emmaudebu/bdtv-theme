@@ -1994,37 +1994,78 @@
 	}
 }
 
-/* Channel archive: a tab per programme. Wraps on wide screens, scrolls on small ones. */
-@layer utilities {
-	.archive-tabs {
-		flex-wrap: nowrap;
-		overflow-x: auto;
-		scrollbar-width: none;
+/* Channel archive: programmes as a scrolling row of filter chips. */
+@layer components {
+	/* Arrows float over the faded ends, so chips align with the heading. */
+	.chipbar {
+		position: relative;
+		min-width: 0;
 	}
 
-	.archive-tabs::-webkit-scrollbar {
+	.chipbar__track {
+		--fade-start: 0px;
+		--fade-end: 64px;
+		display: flex;
+		gap: 8px;
+		min-width: 0;
+		padding: 4px 2px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		-webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+		mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+	}
+
+	.chipbar__track::-webkit-scrollbar {
 		display: none;
 	}
 
-	.archive-tabs .tab {
+	.chipbar.is-scrolled .chipbar__track {
+		--fade-start: 64px;
+	}
+
+	.chipbar.is-end .chipbar__track {
+		--fade-end: 0px;
+	}
+
+	.filter-chip {
 		flex: none;
-		gap: 6px;
-		white-space: nowrap;
-	}
-
-	@media (min-width: 1024px) {
-		.archive-tabs {
-			flex-wrap: wrap;
-		}
-	}
-}
-
-@layer components {
-	.archive-tabs__count {
-		padding: 0 6px;
+		padding: 9px 18px;
+		border: 1px solid var(--outline-variant);
 		border-radius: 9999px;
-		background: color-mix(in oklab, currentColor 14%, transparent);
-		font: 600 11px/18px var(--font-mono);
+		background: var(--card);
+		color: var(--on-surface);
+		font: 600 14px/20px var(--font-sans);
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color var(--state), border-color var(--state), color var(--state), box-shadow var(--state);
+	}
+
+	.filter-chip:hover {
+		border-color: var(--outline);
+		background: var(--surface-container);
+	}
+
+	.filter-chip:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+
+	.filter-chip[aria-selected="true"] {
+		border-color: var(--on-surface);
+		background: var(--on-surface);
+		color: var(--color-base-100);
+		box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.45);
+	}
+
+	.design-newsroom .filter-chip {
+		border-radius: 2px;
+		font-size: 13px;
+		letter-spacing: 0.02em;
+	}
+
+	.design-newsroom .filter-chip[aria-selected="true"] {
+		box-shadow: none;
 	}
 
 	.archive-panel__more {
@@ -2032,5 +2073,35 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px 20px;
+	}
+}
+
+@layer utilities {
+	.chipbar__nav {
+		position: absolute;
+		top: 50%;
+		z-index: 1;
+		border-color: var(--outline-variant);
+		background: var(--card);
+		box-shadow: 0 4px 14px -4px rgb(0 0 0 / 0.3);
+		transform: translateY(-50%);
+	}
+
+	.chipbar__nav--prev {
+		left: 0;
+	}
+
+	.chipbar__nav--next {
+		right: 0;
+	}
+
+	.chipbar__nav:disabled {
+		display: none;
+	}
+
+	@media (hover: none), (max-width: 767px) {
+		.chipbar__nav {
+			display: none;
+		}
 	}
 }

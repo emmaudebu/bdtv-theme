@@ -108,15 +108,14 @@ foreach ( bdtv_get_programmes() as $programme ) {
 			<?php endif; ?>
 		</div>
 		<?php if ( count( $tabs ) > 1 ) : ?>
-			<div class="tabs tabs-box archive-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Programmes', 'bdtv' ); ?>">
-				<?php foreach ( array_keys( $tabs ) as $i => $key ) : ?>
-					<button class="tab" type="button" role="tab" id="vod-tab-<?php echo esc_attr( $key ); ?>" aria-controls="vod-panel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"<?php echo 0 === $i ? '' : ' tabindex="-1"'; ?>>
-						<?php echo esc_html( $tabs[ $key ]['label'] ); ?>
-						<?php if ( isset( $tabs[ $key ]['count'] ) ) : ?>
-							<span class="archive-tabs__count"><?php echo esc_html( number_format_i18n( $tabs[ $key ]['count'] ) ); ?></span>
-						<?php endif; ?>
-					</button>
-				<?php endforeach; ?>
+			<div class="chipbar" data-bdtv-chipbar>
+				<button class="btn btn-circle btn-sm chipbar__nav chipbar__nav--prev" type="button" data-bdtv-chip-prev tabindex="-1" aria-hidden="true"><?php echo bdtv_icon( 'back' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+				<div class="chipbar__track" role="tablist" aria-label="<?php esc_attr_e( 'Programmes', 'bdtv' ); ?>" data-bdtv-chip-track>
+					<?php foreach ( array_keys( $tabs ) as $i => $key ) : ?>
+						<button class="filter-chip" type="button" role="tab" id="vod-tab-<?php echo esc_attr( $key ); ?>" aria-controls="vod-panel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"<?php echo 0 === $i ? '' : ' tabindex="-1"'; ?>><?php echo esc_html( $tabs[ $key ]['label'] ); ?></button>
+					<?php endforeach; ?>
+				</div>
+				<button class="btn btn-circle btn-sm chipbar__nav chipbar__nav--next" type="button" data-bdtv-chip-next tabindex="-1" aria-hidden="true"><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</div>
 		<?php endif; ?>
 	</div>

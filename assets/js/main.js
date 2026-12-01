@@ -73,6 +73,40 @@
 		update();
 	} );
 
+	/* Chip bars: arrow buttons, edge fades, selected chip kept in view */
+
+	document.querySelectorAll( '[data-bdtv-chipbar]' ).forEach( function ( bar ) {
+		var track = bar.querySelector( '[data-bdtv-chip-track]' );
+		var prev = bar.querySelector( '[data-bdtv-chip-prev]' );
+		var next = bar.querySelector( '[data-bdtv-chip-next]' );
+		function update() {
+			var atStart = track.scrollLeft < 4;
+			var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+			bar.classList.toggle( 'is-scrolled', ! atStart );
+			bar.classList.toggle( 'is-end', atEnd );
+			prev.disabled = atStart;
+			next.disabled = atEnd;
+		}
+		function go( direction ) {
+			track.scrollBy( { left: direction * track.clientWidth * 0.7, behavior: reduceMotion ? 'auto' : 'smooth' } );
+		}
+		prev.addEventListener( 'click', function () {
+			go( -1 );
+		} );
+		next.addEventListener( 'click', function () {
+			go( 1 );
+		} );
+		track.addEventListener( 'scroll', update, { passive: true } );
+		window.addEventListener( 'resize', update );
+		track.addEventListener( 'click', function ( event ) {
+			var chip = event.target.closest( '[role="tab"]' );
+			if ( chip ) {
+				track.scrollTo( { left: chip.offsetLeft - track.clientWidth / 2 + chip.offsetWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' } );
+			}
+		} );
+		update();
+	} );
+
 	/* YouTube IFrame API, loaded the first time a video plays */
 
 	var apiReady = null;
