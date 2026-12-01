@@ -172,7 +172,7 @@ function bdtv_youtube_videos( $ids ) {
 }
 
 /**
- * A playlist's newest 24 videos and its total size.
+ * A playlist's newest 50 videos and its total size.
  *
  * @param string $playlist_id Playlist ID.
  * @param int    $ttl         Cache lifetime in seconds.
@@ -189,7 +189,7 @@ function bdtv_get_playlist( $playlist_id, $ttl = 30 * MINUTE_IN_SECONDS, $refres
 				array(
 					'part'       => 'contentDetails',
 					'playlistId' => $playlist_id,
-					'maxResults' => 24,
+					'maxResults' => 50,
 				)
 			);
 			if ( is_wp_error( $body ) ) {
@@ -214,7 +214,7 @@ function bdtv_get_playlist( $playlist_id, $ttl = 30 * MINUTE_IN_SECONDS, $refres
  * Videos in a playlist, newest first, without scheduled streams.
  *
  * @param string $playlist_id Playlist ID.
- * @param int    $max         1–24.
+ * @param int    $max         1–50.
  * @param int    $ttl         Cache lifetime in seconds.
  * @return array[]|WP_Error
  */

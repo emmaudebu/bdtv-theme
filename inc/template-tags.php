@@ -220,7 +220,7 @@ function bdtv_stage( $video, $args = array() ) {
 
 			<?php // BDTV controls sit below the picture: YouTube's terms forbid overlays on the player. ?>
 			<div class="controls" data-bdtv-controls hidden>
-				<input class="controls__seek range range-primary range-xs" type="range" min="0" max="1000" step="1" value="0" data-bdtv-seek aria-label="<?php esc_attr_e( 'Seek', 'bdtv' ); ?>">
+				<input class="controls__seek range range-primary range-xs w-full" type="range" min="0" max="1000" step="1" value="0" data-bdtv-seek aria-label="<?php esc_attr_e( 'Seek', 'bdtv' ); ?>">
 				<div class="controls__row">
 					<button class="btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-toggle aria-label="<?php esc_attr_e( 'Pause', 'bdtv' ); ?>" data-label-play="<?php esc_attr_e( 'Play', 'bdtv' ); ?>" data-label-pause="<?php esc_attr_e( 'Pause', 'bdtv' ); ?>">
 						<?php echo bdtv_icon( 'pause', 'controls__pause' ) . bdtv_icon( 'play', 'controls__resume' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

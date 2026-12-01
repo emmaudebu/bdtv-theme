@@ -205,6 +205,11 @@
 		button.setAttribute( 'aria-label', button.getAttribute( playing ? 'data-label-pause' : 'data-label-play' ) );
 		// Back to the BDTV poster instead of YouTube's end screen.
 		if ( state === YTState.ENDED ) {
+			var next = this.el.classList.contains( 'stage--watch' ) ? nextInPlaylist() : null;
+			if ( next ) {
+				select( next, false );
+				return;
+			}
 			this.reset();
 		}
 	};
@@ -309,7 +314,7 @@
 	};
 
 	/** Switch to another video (Channel page). */
-	Stage.prototype.load = function ( item ) {
+	Stage.prototype.load = function ( item, keepMute ) {
 		var id = item.getAttribute( 'data-bdtv-select' );
 		var self = this;
 		this.behind = false;
@@ -331,7 +336,9 @@
 
 		if ( this.player ) {
 			this.player.loadVideoById( id );
-			this.unmute();
+			if ( ! keepMute ) {
+				this.unmute();
+			}
 			this.player.getIframe().title = item.getAttribute( 'data-title' );
 		} else {
 			this.start( false );
@@ -455,13 +462,15 @@
 
 	/* Channel: cards and queue items play in the page's player */
 
-	document.addEventListener( 'click', function ( event ) {
-		var item = event.target.closest( '[data-bdtv-select]' );
-		if ( ! item || ! mainStage ) {
-			return;
-		}
+	/**
+	 * Play a card or queue item in the main player.
+	 *
+	 * @param {Element} item     Element with data-bdtv-select.
+	 * @param {boolean} fromUser A click (unmute and scroll to the player).
+	 */
+	function select( item, fromUser ) {
 		var id = item.getAttribute( 'data-bdtv-select' );
-		mainStage.load( item );
+		mainStage.load( item, ! fromUser );
 
 		// Mark the matching queue item as now playing.
 		document.querySelectorAll( '.queue__item' ).forEach( function ( row ) {
@@ -478,12 +487,36 @@
 			}
 		} );
 
+		// Keep the current episode in view inside a scrolling playlist.
+		var list = item.closest( '[data-bdtv-playlist]' );
+		if ( list ) {
+			list.scrollTop = item.offsetTop - 8; // The list is the offset parent.
+		}
+
 		if ( window.history && window.history.replaceState ) {
 			var url = new URL( window.location.href );
 			url.searchParams.set( 'v', id );
 			window.history.replaceState( null, '', url );
 		}
-		mainStage.el.scrollIntoView( { behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' } );
+		if ( fromUser ) {
+			mainStage.el.scrollIntoView( { behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' } );
+		}
+	}
+
+	/** The playlist item after the one now playing, or null. */
+	function nextInPlaylist() {
+		var items = Array.prototype.slice.call( document.querySelectorAll( '[data-bdtv-playlist] .queue__item' ) );
+		var index = items.findIndex( function ( row ) {
+			return row.classList.contains( 'is-current' );
+		} );
+		return index > -1 ? items[ index + 1 ] || null : null;
+	}
+
+	document.addEventListener( 'click', function ( event ) {
+		var item = event.target.closest( '[data-bdtv-select]' );
+		if ( item && mainStage ) {
+			select( item, true );
+		}
 	} );
 
 	/* Share the current video */

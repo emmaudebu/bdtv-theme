@@ -1899,3 +1899,97 @@
 		}
 	}
 }
+
+/* Programme watch page: player with the show's playlist. */
+@layer components {
+	.playlist {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		min-height: 0;
+	}
+
+	@media (min-width: 1024px) {
+		.watch .playlist {
+			max-height: min(78vh, 760px);
+		}
+	}
+
+	.playlist__head {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding-bottom: 12px;
+		border-bottom: 1px solid var(--outline-variant);
+	}
+
+	.playlist__count {
+		color: var(--on-surface-variant);
+		font: 500 12px/16px var(--font-mono);
+	}
+
+	.playlist__list {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		max-height: 520px;
+		margin: 0 -6px;
+		padding: 0 6px;
+		overflow-y: auto;
+		list-style: none;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+
+	@media (min-width: 1024px) {
+		.playlist__list {
+			max-height: none;
+		}
+	}
+
+	.queue__index {
+		align-self: center;
+		width: 22px;
+		flex: none;
+		color: var(--on-surface-variant);
+		font: 600 12px/16px var(--font-mono);
+		text-align: center;
+	}
+
+	.is-current .queue__index {
+		color: var(--primary);
+	}
+
+	.playlist__more {
+		align-self: flex-start;
+	}
+
+	.watch-about {
+		display: grid;
+		gap: 12px 32px;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+	}
+
+	@media (min-width: 768px) {
+		.watch-about {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+			align-items: center;
+		}
+	}
+
+	.card__count {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 4px;
+		color: var(--on-surface-variant);
+		font: 500 12px/16px var(--font-mono);
+	}
+
+	.card__count .icon {
+		width: 14px;
+		height: 14px;
+		color: var(--primary);
+	}
+}

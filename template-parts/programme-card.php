@@ -52,6 +52,11 @@ if ( 'compact' === $variant ) :
 			<?php if ( $excerpt ) : ?>
 				<span class="card__desc"><?php echo esc_html( $excerpt ); ?></span>
 			<?php endif; ?>
+			<?php $playlist = bdtv_get_playlist( (string) get_post_meta( $programme->ID, BDTV_PLAYLIST_META, true ) ); ?>
+			<?php if ( ! is_wp_error( $playlist ) && $playlist['total'] ) : ?>
+				<?php /* translators: %s: number of episodes. */ ?>
+				<span class="card__count"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( sprintf( _n( '%s episode', '%s episodes', $playlist['total'], 'bdtv' ), number_format_i18n( $playlist['total'] ) ) ); ?></span>
+			<?php endif; ?>
 		</span>
 	</a>
 	<?php
@@ -86,7 +91,7 @@ $lead   = ! empty( $args['lead'] );
 		<?php if ( $lead ) : ?>
 			<a class="btn btn-primary" href="<?php echo esc_url( home_url( '/#live-stage' ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
 		<?php elseif ( $latest ) : ?>
-			<a class="btn btn-outline" href="<?php echo esc_url( bdtv_channel_url( $latest['id'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Latest Episode', 'bdtv' ); ?></a>
+			<a class="btn btn-outline" href="<?php echo esc_url( bdtv_programme_watch_url( $programme ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Latest Episode', 'bdtv' ); ?></a>
 		<?php endif; ?>
 		<a class="text-link" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Past Episodes', 'bdtv' ); ?></a>
 	</footer>

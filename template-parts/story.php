@@ -7,14 +7,14 @@
  *
  * @package BDTV
  *
- * @var array $args { video: array, variant: string, number: int, kicker: string }
+ * @var array $args { video: array, variant: string, number: int, kicker: string, programme: WP_Post }
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $video     = $args['video'];
 $variant   = $args['variant'] ?? 'card';
-$url       = bdtv_channel_url( $video['id'] );
+$url       = empty( $args['programme'] ) ? bdtv_channel_url( $video['id'] ) : bdtv_programme_watch_url( $args['programme'], $video['id'] );
 $kicker    = $args['kicker'] ?? ( bdtv_video_programme( $video['id'] ) ?: __( 'BDTV', 'bdtv' ) );
 $live      = 'live' === $video['live'];
 $duration  = bdtv_duration( $video['duration'] );

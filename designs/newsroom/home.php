@@ -149,10 +149,10 @@ if ( $featured ) {
 				<a class="link-arrow" href="<?php echo esc_url( get_permalink( $flagship ) ); ?>"><?php echo esc_html( sprintf( __( 'More from %s', 'bdtv' ), $title ) ); ?><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</header>
 			<div class="nx-feature">
-				<?php get_template_part( 'template-parts/story', null, array( 'video' => $videos[0], 'variant' => 'lead', 'kicker' => $title ) ); ?>
+				<?php get_template_part( 'template-parts/story', null, array( 'video' => $videos[0], 'variant' => 'lead', 'kicker' => $title, 'programme' => $flagship ) ); ?>
 				<div class="nx-feature__list">
 					<?php foreach ( array_slice( $videos, 1, 4 ) as $video ) : ?>
-						<?php get_template_part( 'template-parts/story', null, array( 'video' => $video, 'variant' => 'compact', 'kicker' => $title ) ); ?>
+						<?php get_template_part( 'template-parts/story', null, array( 'video' => $video, 'variant' => 'compact', 'kicker' => $title, 'programme' => $flagship ) ); ?>
 					<?php endforeach; ?>
 				</div>
 			</div>

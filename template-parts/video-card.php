@@ -9,6 +9,7 @@
  *     @type string $mode    link (default) or select.
  *     @type string $eyebrow      Gold label; defaults to programme and date.
  *     @type bool   $eyebrow_date Date only, e.g. on the programme's own page.
+ *     @type WP_Post $programme   Open in this programme's watch page.
  *     @type bool   $desc    Show the summary.
  * }
  */
@@ -28,7 +29,7 @@ $tag       = 'select' === $mode ? 'button' : 'a';
 	<?php if ( 'select' === $mode ) : ?>
 		type="button"<?php echo bdtv_video_data_attrs( $video, $eyebrow ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php else : ?>
-		href="<?php echo esc_url( bdtv_channel_url( $video['id'] ) ); ?>"
+		href="<?php echo esc_url( empty( $args['programme'] ) ? bdtv_channel_url( $video['id'] ) : bdtv_programme_watch_url( $args['programme'], $video['id'] ) ); ?>"
 	<?php endif; ?>
 >
 	<span class="card__thumb">

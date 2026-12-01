@@ -51,7 +51,7 @@ $title    = get_the_title( $page );
 		</div>
 		<div class="feature__actions">
 			<?php if ( $latest ) : ?>
-				<a class="btn btn-primary" href="<?php echo esc_url( bdtv_channel_url( $latest['id'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Play Latest Episode', 'bdtv' ); ?></a>
+				<a class="btn btn-primary" href="<?php echo esc_url( bdtv_programme_watch_url( $page ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Play Episodes', 'bdtv' ); ?></a>
 			<?php endif; ?>
 			<a class="btn btn-outline" href="<?php echo esc_url( bdtv_channel_url() ); ?>"><?php esc_html_e( 'Full Channel Archive', 'bdtv' ); ?></a>
 		</div>
@@ -92,12 +92,12 @@ $title    = get_the_title( $page );
 			/* translators: %s: programme title. */
 			'title'     => sprintf( __( 'Recent %s Episodes', 'bdtv' ), $title ),
 			'id'        => 'episodes-heading',
-			'link'      => $playlist ? 'https://www.youtube.com/playlist?list=' . rawurlencode( $playlist ) : '',
-			'link_text' => __( 'View all episodes', 'bdtv' ),
+			'link'      => $playlist ? bdtv_programme_watch_url( $page ) : '',
+			'link_text' => __( 'Play all episodes', 'bdtv' ),
 		)
 	);
 	if ( $playlist ) {
-		bdtv_video_grid( $videos, array( 'eyebrow_date' => true ) );
+		bdtv_video_grid( $videos, array( 'eyebrow_date' => true, 'programme' => $page ) );
 	} elseif ( current_user_can( 'edit_page', $page->ID ) ) {
 		printf( '<p class="notice">%s</p>', esc_html__( 'Add a YouTube playlist in the Programme box when editing this page.', 'bdtv' ) );
 	}

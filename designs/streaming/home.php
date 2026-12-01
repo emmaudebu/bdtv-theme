@@ -126,8 +126,9 @@ $schedule_url = bdtv_page_url( 'program-schedules' ) ?: bdtv_page_url( 'programm
 				'id'     => $flagship->post_name,
 				'kicker' => bdtv_programme_airtime( $flagship ),
 				'title'  => get_the_title( $flagship ),
-				'link'   => get_permalink( $flagship ),
-				'videos' => $videos,
+				'link'      => get_permalink( $flagship ),
+				'videos'    => $videos,
+				'programme' => $flagship,
 			)
 		);
 	}

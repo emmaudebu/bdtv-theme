@@ -11,6 +11,7 @@
  *     @type string $link   "See all" URL.
  *     @type array  $videos Videos (rendered as tiles), or
  *     @type array  $shows  Programme pages (rendered as posters).
+ *     @type WP_Post $programme Tiles open in this programme's watch page.
  * }
  */
 
@@ -48,7 +49,7 @@ $shows = isset( $args['shows'] );
 				if ( $shows ) {
 					get_template_part( 'template-parts/show-tile', null, array( 'programme' => $item ) );
 				} else {
-					get_template_part( 'template-parts/tile', null, array( 'video' => $item ) );
+					get_template_part( 'template-parts/tile', null, array( 'video' => $item, 'programme' => $args['programme'] ?? null ) );
 				}
 				?>
 			</li>

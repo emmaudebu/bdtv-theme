@@ -102,7 +102,11 @@ A page is a programme when it has a playlist in the **Programme** box (page side
 - **Airtime**: overrides the airtime worked out from the schedule;
 - **Show desk** and **Hosts** (`Name | Role` per line): the Show Desk section, hidden when empty.
 
-The description is the page **excerpt**.
+The description is the page **excerpt**. Programmes are listed in **page order** (the Order box under Page Attributes), flagships first.
+
+### Watch pages
+
+Every programme has a watch page at `/programmes/{show}/watch/`: the player with the show's newest 50 episodes as a numbered playlist beside it. Episodes play one after another; when one ends, the next starts. `?v=VIDEO_ID` opens a given episode, and the address updates as episodes change, so it can be shared. Episode cards, homepage rows and Play buttons for a show all open its watch page. `/watch/` on a page without a playlist redirects to the page.
 
 ## YouTube quota
 

@@ -228,3 +228,90 @@ function bdtv_initials( $name ) {
 	$last  = count( $words ) > 1 ? mb_substr( end( $words ), 0, 1 ) : '';
 	return mb_strtoupper( $first . $last );
 }
+
+/*
+ * Watch pages: /programmes/{show}/watch/ plays the show's playlist, with
+ * the episodes as a queue beside the player. ?v=ID opens one episode.
+ */
+
+add_action(
+	'init',
+	function () {
+		add_rewrite_endpoint( 'watch', EP_PAGES );
+	}
+);
+
+// Refresh rewrite rules once per theme version, so the endpoint works
+// without visiting Settings → Permalinks.
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'bdtv_rewrite_version' ) !== BDTV_VERSION ) {
+			flush_rewrite_rules( false );
+			update_option( 'bdtv_rewrite_version', BDTV_VERSION );
+		}
+	},
+	99
+);
+
+/**
+ * Whether this request is a programme's watch page.
+ *
+ * @return bool
+ */
+function bdtv_is_watch() {
+	global $wp_query;
+	return isset( $wp_query->query_vars['watch'] ) && is_page() && '' !== (string) get_post_meta( get_queried_object_id(), BDTV_PLAYLIST_META, true );
+}
+
+/**
+ * A programme's watch page, optionally opening one episode.
+ *
+ * @param WP_Post|int $page     Programme page.
+ * @param string      $video_id Episode video ID.
+ * @return string
+ */
+function bdtv_programme_watch_url( $page, $video_id = '' ) {
+	$url = trailingslashit( get_permalink( $page ) ) . 'watch/';
+	return $video_id ? add_query_arg( 'v', $video_id, $url ) : $url;
+}
+
+add_filter(
+	'template_include',
+	function ( $template ) {
+		return bdtv_is_watch() ? ( locate_template( 'programme-watch.php' ) ?: $template ) : $template;
+	}
+);
+
+add_filter(
+	'body_class',
+	function ( $classes ) {
+		if ( bdtv_is_watch() ) {
+			$classes[] = 'is-watch';
+		}
+		return $classes;
+	}
+);
+
+add_filter(
+	'document_title_parts',
+	function ( $parts ) {
+		if ( bdtv_is_watch() ) {
+			/* translators: %s: programme title. */
+			$parts['title'] = sprintf( __( 'Watch %s', 'bdtv' ), $parts['title'] );
+		}
+		return $parts;
+	}
+);
+
+// /watch/ only exists for programmes; send other pages back to their URL.
+add_action(
+	'template_redirect',
+	function () {
+		global $wp_query;
+		if ( isset( $wp_query->query_vars['watch'] ) && is_page() && ! bdtv_is_watch() ) {
+			wp_safe_redirect( get_permalink( get_queried_object_id() ), 301 );
+			exit;
+		}
+	}
+);
