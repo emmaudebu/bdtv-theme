@@ -24,7 +24,7 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
    - other pages on an Elementor template go back to the default template.
 
    Elementor data is left in place and each old template is saved in `_bdtv_previous_template`. To run it again: `wp eval 'bdtv_install();'`
-3. Open **Settings → BDTV** and fill in the sections below.
+3. Open **BDTV** in the admin menu and fill in the sections below.
 
 ## Pages
 
@@ -36,20 +36,20 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | A programme | Programme | Cover, airtime, description, optional show desk and hosts, recent episodes |
 | Program schedules | Broadcast Schedule | The weekly schedule with a tab per day |
 | About Us | About | Hero with recent broadcasts, live YouTube figures (subscribers, views, videos, year joined), the page content as designed sections, flagship shows and a partnership banner |
-| Contact Us | Contact | Email, phone and office cards (Settings → BDTV), the contact form beside a map, and social links |
+| Contact Us | Contact | Email, phone and office cards (BDTV in the admin menu), the contact form beside a map, and social links |
 | Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
 | A post | `single.php` | Article with byline and related coverage |
 
 ## Site designs
 
-Two complete designs share the same content, player, schedule and settings. Choose the live one in **Settings → BDTV → Site design**.
+Two complete designs share the same content, player, schedule and settings. Choose the live one in **BDTV → Site design**.
 
 | Design | Look | Default mode |
 |---|---|---|
 | **Premium Streaming** | Cinematic dark hero with an ambient glow behind the live player, today's line-up as cards, scrolling rows of episodes per flagship show, show posters. Inter type. | Dark |
 | **Financial Newsroom** | Black top bar with date and markets, white masthead with ruled navigation, lead broadcast with an On Air / schedule / Most Recent rail, ruled story grid, a section per flagship and a Programmes A–Z. Source Serif 4 headlines and Inter text. Stories are the channel's YouTube uploads. | Light |
 
-**Homepage player layout.** Visitors switch layout with the three buttons above the homepage player (tablet landscape and wider); the choice is kept in their browser and applied before the page paints, and the switch is pure CSS, so the video keeps playing. Settings → BDTV → Default homepage player layout sets what everyone sees first: **Side by side** (title and buttons beside the player), **Stacked & centred** (a wide player with the text centred beneath) or **Player with Up Next** (the player with an Up Next list of the latest uploads beside it, like the Channel page; it plays through in order). In Newsroom, the last two move the On Air / schedule / Most Recent column into a row of three below.
+**Homepage player layout.** Visitors switch layout with the three buttons above the homepage player (tablet landscape and wider); the choice is kept in their browser and applied before the page paints, and the switch is pure CSS, so the video keeps playing. BDTV → Homepage player sets what everyone sees first: **Side by side** (title and buttons beside the player), **Stacked & centred** (a wide player with the text centred beneath) or **Player with Up Next** (the player with an Up Next list of the latest uploads beside it, like the Channel page; it plays through in order). In Newsroom, the last two move the On Air / schedule / Most Recent column into a row of three below.
 
 **Today on BDTV** (Streaming homepage) is a TV-guide timeline: the programme on air shows a live progress bar and minutes left, the next one a countdown, later ones their running time.
 
@@ -91,7 +91,9 @@ The homepage starts the live stream, or the newest upload, muted on page load, b
 
 The control bar sits below the video, not on it, because YouTube's API policies forbid overlays on the embedded player. For the same reason YouTube's own title and logo, shown on hover, are left visible.
 
-## Settings → BDTV
+## BDTV control room
+
+The theme's settings live under **BDTV** in the admin menu: a branded screen with a status header (on air, YouTube connection, active design), channel figures, and one tab per section. One Save button saves every tab, and it returns to the tab you were on. Other plugins' notices are hidden on this screen. Old links to Settings → BDTV redirect here.
 
 - **YouTube.** API key (or `define( 'BDTV_YOUTUBE_API_KEY', '…' );` in `wp-config.php`) and channel ID. With no key set, a key saved by the old YouTube gallery plugins is used.
 - **Market strip.** CBN MPR and NGX ASI are typed in; each shows only when it has a value. USD/NGN and Brent are live (Yahoo Finance, refreshed every 10 minutes) and can be switched off.
@@ -124,7 +126,8 @@ Every request costs 1 unit. A playlist is one `playlistItems` call plus one `vid
 ```
 functions.php              bootstrap
 inc/cache.php              transient cache with stale fallback
-inc/settings.php           Settings → BDTV
+inc/settings.php           theme settings: registration, defaults, readers
+inc/admin.php              BDTV control room screen (assets/css/admin.css, assets/js/admin.js)
 inc/setup.php              supports, assets, navigation, logo
 inc/youtube.php            YouTube client and background refresh
 inc/markets.php            market strip

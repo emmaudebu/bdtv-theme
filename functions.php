@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BDTV_VERSION', '3.8.0' );
+define( 'BDTV_VERSION', '3.9.0' );
 define( 'BDTV_DIR', get_template_directory() );
 define( 'BDTV_URI', get_template_directory_uri() );
 
@@ -23,3 +23,4 @@ require BDTV_DIR . '/inc/programmes.php';
 require BDTV_DIR . '/inc/contact.php';
 require BDTV_DIR . '/inc/template-tags.php';
 require BDTV_DIR . '/inc/install.php';
+require BDTV_DIR . '/inc/admin.php';
