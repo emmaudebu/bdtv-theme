@@ -178,24 +178,13 @@ function bdtv_settings_page() {
 	$social   = (array) get_option( 'bdtv_social', array() );
 	$schedule = (array) get_option( 'bdtv_schedule', array() );
 	$details  = bdtv_contact_details();
-	$stats    = '' !== bdtv_option( 'api_key' ) ? bdtv_get_channel_stats() : null;
-	$on_air   = bdtv_schedule_on_air();
+	$stats    = bdtv_admin_channel_stats();
 	$design   = get_option( 'bdtv_design', 'streaming' );
 	$designs  = bdtv_designs();
 	$layouts  = bdtv_hero_layouts();
 	$now      = bdtv_lagos_now();
-	$hour     = (int) $now->format( 'G' );
 	$today    = strtolower( $now->format( 'D' ) );
-	$user     = wp_get_current_user();
-	$messages = (int) ( wp_count_posts( 'bdtv_message' )->publish ?? 0 ) + (int) ( wp_count_posts( 'bdtv_message' )->private ?? 0 );
-
-	if ( $hour < 12 ) {
-		$greeting = __( 'Good morning', 'bdtv' );
-	} elseif ( $hour < 17 ) {
-		$greeting = __( 'Good afternoon', 'bdtv' );
-	} else {
-		$greeting = __( 'Good evening', 'bdtv' );
-	}
+	$messages = bdtv_admin_message_count();
 
 	$tiles = array(
 		array(
@@ -243,70 +232,19 @@ function bdtv_settings_page() {
 			</div>
 		<?php endif; ?>
 
-		<header class="bx-hero">
-			<div class="bx-hero__glow" aria-hidden="true"></div>
-			<div class="bx-hero__top">
-				<div class="bx-hero__brand">
-					<?php bdtv_logo( 'bx-hero__logo' ); ?>
-					<span class="bx-hero__tag"><?php esc_html_e( 'Control Room', 'bdtv' ); ?></span>
-				</div>
-				<div class="bx-hero__actions">
-					<a class="bx-btn bx-btn--glass" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener">
-						<span class="dashicons dashicons-external" aria-hidden="true"></span><?php esc_html_e( 'View site', 'bdtv' ); ?>
-					</a>
-					<button class="bx-btn bx-btn--glass" type="submit" form="bx-flush">
-						<span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Clear cache', 'bdtv' ); ?>
-					</button>
-				</div>
-			</div>
-
-			<div class="bx-hero__body">
-				<div>
-					<p class="bx-hero__eyebrow"><?php echo esc_html( $now->format( 'l, j F' ) ); ?> · <?php echo esc_html( $now->format( 'H:i' ) ); ?> WAT</p>
-					<h2 class="bx-hero__title"><?php echo esc_html( $greeting . ', ' . $user->display_name ); ?></h2>
-					<p class="bx-hero__lede"><?php esc_html_e( 'Everything that shapes the BusinessDay TV website, in one place. Changes go live as soon as you save.', 'bdtv' ); ?></p>
-				</div>
-				<div class="bx-hero__status">
-					<div class="bx-status<?php echo $on_air ? ' is-live' : ''; ?>">
-						<span class="bx-status__dot" aria-hidden="true"></span>
-						<span>
-							<small><?php echo $on_air ? esc_html__( 'On air now', 'bdtv' ) : esc_html__( 'Off air', 'bdtv' ); ?></small>
-							<strong><?php echo $on_air ? esc_html( $on_air['title'] ) : esc_html__( 'Nothing scheduled', 'bdtv' ); ?></strong>
-						</span>
-					</div>
-					<div class="bx-status<?php echo $stats ? ' is-ok' : ' is-warn'; ?>">
-						<span class="bx-status__dot" aria-hidden="true"></span>
-						<span>
-							<small><?php esc_html_e( 'YouTube', 'bdtv' ); ?></small>
-							<strong><?php echo $stats ? esc_html__( 'Connected', 'bdtv' ) : esc_html__( 'Not connected', 'bdtv' ); ?></strong>
-						</span>
-					</div>
-					<div class="bx-status is-ok">
-						<span class="bx-status__dot" aria-hidden="true"></span>
-						<span>
-							<small><?php esc_html_e( 'Design', 'bdtv' ); ?></small>
-							<strong><?php echo esc_html( $designs[ $design ]['label'] ?? '' ); ?></strong>
-						</span>
-					</div>
-				</div>
-			</div>
-		</header>
-
-		<ul class="bx-tiles">
-			<?php foreach ( $tiles as $tile ) : ?>
-				<li class="bx-tile">
-					<span class="bx-tile__icon dashicons <?php echo esc_attr( $tile['icon'] ); ?>" aria-hidden="true"></span>
-					<strong class="bx-tile__value"><?php echo esc_html( $tile['value'] ); ?></strong>
-					<span class="bx-tile__label">
-						<?php if ( ! empty( $tile['url'] ) ) : ?>
-							<a href="<?php echo esc_url( $tile['url'] ); ?>"><?php echo esc_html( $tile['label'] ); ?></a>
-						<?php else : ?>
-							<?php echo esc_html( $tile['label'] ); ?>
-						<?php endif; ?>
-					</span>
-				</li>
-			<?php endforeach; ?>
-		</ul>
+		<?php
+		bdtv_admin_hero(
+			__( 'Control Room', 'bdtv' ),
+			__( 'Everything that shapes the BusinessDay TV website, in one place. Changes go live as soon as you save.', 'bdtv' ),
+			sprintf(
+				'<a class="bx-btn bx-btn--glass" href="%1$s" target="_blank" rel="noopener"><span class="dashicons dashicons-external" aria-hidden="true"></span>%2$s</a><button class="bx-btn bx-btn--glass" type="submit" form="bx-flush"><span class="dashicons dashicons-update" aria-hidden="true"></span>%3$s</button>',
+				esc_url( home_url( '/' ) ),
+				esc_html__( 'View site', 'bdtv' ),
+				esc_html__( 'Clear cache', 'bdtv' )
+			)
+		);
+		bdtv_admin_tiles( $tiles );
+		?>
 
 		<form class="bx-shell" method="post" action="options.php" data-bx-form>
 			<?php settings_fields( 'bdtv' ); ?>
@@ -551,5 +489,120 @@ function bdtv_settings_page() {
 			<?php wp_nonce_field( 'bdtv_flush_cache' ); ?>
 		</form>
 	</div>
+	<?php
+}
+
+/**
+ * Messages received through the contact form.
+ *
+ * @return int
+ */
+function bdtv_admin_message_count() {
+	$counts = wp_count_posts( 'bdtv_message' );
+	return (int) ( $counts->publish ?? 0 ) + (int) ( $counts->private ?? 0 );
+}
+
+/**
+ * Channel figures for the admin, or null without a key or connection.
+ *
+ * @return array|null
+ */
+function bdtv_admin_channel_stats() {
+	return '' !== bdtv_option( 'api_key' ) ? bdtv_get_channel_stats() : null;
+}
+
+/**
+ * The dark header shared by the Dashboard and the control room: brand,
+ * greeting on Lagos time, actions and on-air / YouTube / design status.
+ *
+ * @param string $tag     Label beside the logo.
+ * @param string $lede    Line under the greeting.
+ * @param string $actions Button markup, already escaped.
+ */
+function bdtv_admin_hero( $tag, $lede, $actions ) {
+	$now     = bdtv_lagos_now();
+	$hour    = (int) $now->format( 'G' );
+	$on_air  = bdtv_schedule_on_air();
+	$stats   = bdtv_admin_channel_stats();
+	$designs = bdtv_designs();
+	$design  = get_option( 'bdtv_design', 'streaming' );
+
+	if ( $hour < 12 ) {
+		$greeting = __( 'Good morning', 'bdtv' );
+	} elseif ( $hour < 17 ) {
+		$greeting = __( 'Good afternoon', 'bdtv' );
+	} else {
+		$greeting = __( 'Good evening', 'bdtv' );
+	}
+	$greeting .= ', ' . wp_get_current_user()->display_name;
+	?>
+	<header class="bx-hero">
+		<div class="bx-hero__glow" aria-hidden="true"></div>
+		<div class="bx-hero__top">
+			<div class="bx-hero__brand">
+				<?php bdtv_logo( 'bx-hero__logo' ); ?>
+				<span class="bx-hero__tag"><?php echo esc_html( $tag ); ?></span>
+			</div>
+			<div class="bx-hero__actions">
+				<?php echo $actions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller. ?>
+			</div>
+		</div>
+
+		<div class="bx-hero__body">
+			<div>
+				<p class="bx-hero__eyebrow"><?php echo esc_html( $now->format( 'l, j F' ) ); ?> · <?php echo esc_html( $now->format( 'H:i' ) ); ?> WAT</p>
+				<h2 class="bx-hero__title"><?php echo esc_html( $greeting ); ?></h2>
+				<p class="bx-hero__lede"><?php echo esc_html( $lede ); ?></p>
+			</div>
+			<div class="bx-hero__status">
+				<div class="bx-status<?php echo $on_air ? ' is-live' : ''; ?>">
+					<span class="bx-status__dot" aria-hidden="true"></span>
+					<span>
+						<small><?php echo $on_air ? esc_html__( 'On air now', 'bdtv' ) : esc_html__( 'Off air', 'bdtv' ); ?></small>
+						<strong><?php echo $on_air ? esc_html( $on_air['title'] ) : esc_html__( 'Nothing scheduled', 'bdtv' ); ?></strong>
+					</span>
+				</div>
+				<div class="bx-status<?php echo $stats ? ' is-ok' : ' is-warn'; ?>">
+					<span class="bx-status__dot" aria-hidden="true"></span>
+					<span>
+						<small><?php esc_html_e( 'YouTube', 'bdtv' ); ?></small>
+						<strong><?php echo $stats ? esc_html__( 'Connected', 'bdtv' ) : esc_html__( 'Not connected', 'bdtv' ); ?></strong>
+					</span>
+				</div>
+				<div class="bx-status is-ok">
+					<span class="bx-status__dot" aria-hidden="true"></span>
+					<span>
+						<small><?php esc_html_e( 'Design', 'bdtv' ); ?></small>
+						<strong><?php echo esc_html( $designs[ $design ]['label'] ?? '' ); ?></strong>
+					</span>
+				</div>
+			</div>
+		</div>
+	</header>
+	<?php
+}
+
+/**
+ * Row of figure tiles.
+ *
+ * @param array[] $tiles Each { label, value, icon, url? }.
+ */
+function bdtv_admin_tiles( $tiles ) {
+	?>
+	<ul class="bx-tiles">
+		<?php foreach ( $tiles as $tile ) : ?>
+			<li class="bx-tile">
+				<span class="bx-tile__icon dashicons <?php echo esc_attr( $tile['icon'] ); ?>" aria-hidden="true"></span>
+				<strong class="bx-tile__value"><?php echo esc_html( $tile['value'] ); ?></strong>
+				<span class="bx-tile__label">
+					<?php if ( ! empty( $tile['url'] ) ) : ?>
+						<a href="<?php echo esc_url( $tile['url'] ); ?>"><?php echo esc_html( $tile['label'] ); ?></a>
+					<?php else : ?>
+						<?php echo esc_html( $tile['label'] ); ?>
+					<?php endif; ?>
+				</span>
+			</li>
+		<?php endforeach; ?>
+	</ul>
 	<?php
 }

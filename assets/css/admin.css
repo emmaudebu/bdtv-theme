@@ -2,7 +2,8 @@
  * BDTV Control Room (wp-admin → BDTV). Loaded on that screen only.
  */
 
-body.bdtv-admin-screen {
+body.bdtv-admin-screen,
+body.index-php {
 	--bx-ink: #0d1017;
 	--bx-ink-2: #3b4250;
 	--bx-muted: #6b7280;
@@ -1367,4 +1368,91 @@ body.bdtv-admin-screen #wpfooter {
 		animation: none !important;
 		transition: none !important;
 	}
+}
+
+/* Dashboard header (shares the control room's hero and tiles) */
+
+body.wp-admin .bx--dashboard {
+	clear: both;
+	max-width: none;
+	margin: 24px 28px 8px 0;
+	padding: 0;
+}
+
+.bx--dashboard .bx-tiles {
+	margin-bottom: 16px;
+}
+
+.bx-shortcuts {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	margin-bottom: 8px;
+}
+
+.bx-shortcut {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 1px solid var(--bx-line);
+	border-radius: 14px;
+	background: var(--bx-card);
+	color: var(--bx-ink);
+	text-decoration: none;
+	box-shadow: var(--bx-shadow);
+	transition: border-color 0.15s, box-shadow 0.2s, transform 0.2s;
+}
+
+.bx-shortcut:hover,
+.bx-shortcut:focus {
+	border-color: var(--bx-line-2);
+	color: var(--bx-ink);
+	box-shadow: var(--bx-shadow-lg);
+	transform: translateY(-2px);
+}
+
+.bx-shortcut:focus-visible {
+	outline: 2px solid var(--bx-red);
+	outline-offset: 2px;
+}
+
+.bx-shortcut strong {
+	display: block;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.bx-shortcut small {
+	color: var(--bx-muted);
+	font-size: 12.5px;
+}
+
+.bx .bx-shortcut__icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 11px;
+	background: var(--bx-red-soft);
+	color: var(--bx-red);
+	line-height: 38px;
+}
+
+.bx .bx-shortcut__go {
+	margin-left: auto;
+	color: var(--bx-line-2);
+	transition: color 0.15s, transform 0.15s;
+}
+
+.bx-shortcut:hover .bx-shortcut__go {
+	color: var(--bx-red);
+	transform: translateX(3px);
+}
+
+/* Keep the control room centred inside the admin skin's page frame. */
+#wpbody-content .wrap.bx:not(.bx--dashboard) {
+	margin: 24px auto 48px;
+	padding-right: 28px;
 }

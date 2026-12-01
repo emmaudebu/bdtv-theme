@@ -91,6 +91,15 @@ The homepage starts the live stream, or the newest upload, muted on page load, b
 
 The control bar sits below the video, not on it, because YouTube's API policies forbid overlays on the embedded player. For the same reason YouTube's own title and logo, shown on hover, are left visible.
 
+## Admin look
+
+The whole backend carries the BusinessDay look while this theme is active:
+
+- **Colour scheme.** A *BusinessDay* admin colour scheme (ink menu, red highlights) is the default for everyone still on WordPress's default; a scheme someone picked under Profile is kept. `assets/css/admin-colors.css` is generated from core's Modern scheme with the colours swapped (see its header). The block editor only knows core's schemes, so on editor screens the page is also tagged *Midnight*, core's red, to give the editor a red accent.
+- **Skin.** `assets/css/admin-skin.css` restyles the core screens: a wider menu with the logo, rounded buttons and fields, list tables as cards with pill filters, Dashboard boxes, notices, tabs and settings forms as cards. The block editor keeps its own controls. Review-request and upgrade-promotion banners from YouTube Feeds and Automatic YouTube Gallery are hidden; other notices still show.
+- **Dashboard.** A branded header (greeting, on air, YouTube status, design), figures, shortcuts, and two widgets: *Latest on YouTube* and *Today on BDTV*. WordPress's welcome panel and Events and News box are removed.
+- **Login.** A dark branded sign-in page with the logo linking to the site.
+
 ## BDTV control room
 
 The theme's settings live under **BDTV** in the admin menu: a branded screen with a status header (on air, YouTube connection, active design), channel figures, and one tab per section. One Save button saves every tab, and it returns to the tab you were on. Other plugins' notices are hidden on this screen. Old links to Settings → BDTV redirect here.
@@ -128,6 +137,7 @@ functions.php              bootstrap
 inc/cache.php              transient cache with stale fallback
 inc/settings.php           theme settings: registration, defaults, readers
 inc/admin.php              BDTV control room screen (assets/css/admin.css, assets/js/admin.js)
+inc/admin-skin.php         admin colour scheme, skin, Dashboard and login branding
 inc/setup.php              supports, assets, navigation, logo
 inc/youtube.php            YouTube client and background refresh
 inc/markets.php            market strip
