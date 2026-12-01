@@ -22,7 +22,7 @@ $watch   = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main"><?php esc_html_e( 'Skip to content', 'bdtv' ); ?></a>
 
-<div class="ticker">
+<div class="ticker" data-theme="dark">
 	<div class="shell ticker__inner">
 		<?php if ( $markets ) : ?>
 			<ul class="ticker__items" aria-label="<?php esc_attr_e( 'Markets', 'bdtv' ); ?>">
@@ -51,8 +51,8 @@ $watch   = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 
 		<div class="site-header__actions">
 			<?php bdtv_colour_switch( 'mode-switch--header' ); ?>
-			<a class="btn btn--primary" href="<?php echo esc_url( $watch ); ?>"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
-			<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-bdtv-menu>
+			<a class="btn btn-primary" href="<?php echo esc_url( $watch ); ?>"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
+			<button class="menu-toggle btn btn-square btn-ghost" type="button" aria-expanded="false" aria-controls="mobile-nav" data-bdtv-menu>
 				<span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation menu', 'bdtv' ); ?></span>
 				<?php echo bdtv_icon( 'menu', 'menu-toggle__open' ) . bdtv_icon( 'close', 'menu-toggle__close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</button>

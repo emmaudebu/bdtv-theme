@@ -41,7 +41,7 @@ $current_cat = is_category() ? get_queried_object_id() : 0;
 			<?php if ( has_post_thumbnail( $lead_post ) ) : ?>
 				<?php echo get_the_post_thumbnail( $lead_post, 'large', array( 'alt' => '' ) ); ?>
 			<?php endif; ?>
-			<span class="pill pill--live"><?php esc_html_e( 'Lead Story', 'bdtv' ); ?></span>
+			<span class="badge badge-primary font-bold uppercase"><?php esc_html_e( 'Lead Story', 'bdtv' ); ?></span>
 		</div>
 		<div class="feature__body">
 			<div class="feature__text">
@@ -58,7 +58,7 @@ $current_cat = is_category() ? get_queried_object_id() : 0;
 			<div class="feature__actions feature__actions--split">
 				<?php /* translators: %s: author name. */ ?>
 				<span class="muted"><?php echo esc_html( sprintf( __( 'By %s', 'bdtv' ), get_the_author_meta( 'display_name', $lead_post->post_author ) ) ); ?></span>
-				<a class="btn btn--primary" href="<?php echo esc_url( get_permalink( $lead_post ) ); ?>"><?php esc_html_e( 'Read Full Brief', 'bdtv' ); ?><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="btn btn-primary" href="<?php echo esc_url( get_permalink( $lead_post ) ); ?>"><?php esc_html_e( 'Read Full Brief', 'bdtv' ); ?><?php echo bdtv_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 		</div>
 	</section>
@@ -68,7 +68,7 @@ $current_cat = is_category() ? get_queried_object_id() : 0;
 	<div class="archive-head">
 		<h2 class="t-headline-md" id="all-articles-heading"><?php esc_html_e( 'Latest News & Dispatches', 'bdtv' ); ?></h2>
 		<?php if ( $categories && ! is_search() ) : ?>
-			<nav class="tabs" aria-label="<?php esc_attr_e( 'Article categories', 'bdtv' ); ?>">
+			<nav class="tabs tabs-box" aria-label="<?php esc_attr_e( 'Article categories', 'bdtv' ); ?>">
 				<a class="tab" href="<?php echo esc_url( bdtv_blog_url() ); ?>"<?php echo $current_cat ? '' : ' aria-current="page"'; ?>><?php esc_html_e( 'All Stories', 'bdtv' ); ?></a>
 				<?php foreach ( $categories as $category ) : ?>
 					<a class="tab" href="<?php echo esc_url( get_category_link( $category ) ); ?>"<?php echo $current_cat === $category->term_id ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $category->name ); ?></a>
@@ -87,12 +87,27 @@ $current_cat = is_category() ? get_queried_object_id() : 0;
 			?>
 		</div>
 		<?php
-		the_posts_pagination(
+		$pages = paginate_links(
 			array(
+				'type'      => 'array',
 				'prev_text' => __( 'Newer', 'bdtv' ),
 				'next_text' => __( 'Older', 'bdtv' ),
 			)
 		);
+		if ( $pages ) :
+			?>
+			<nav class="pagination" aria-label="<?php esc_attr_e( 'Pages', 'bdtv' ); ?>">
+				<div class="join">
+					<?php
+					foreach ( $pages as $link ) {
+						// paginate_links() marks the current page with the "current" class.
+						echo str_replace( 'page-numbers', 'join-item btn btn-sm page-numbers', $link ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					}
+					?>
+				</div>
+			</nav>
+			<?php
+		endif;
 		?>
 	<?php elseif ( ! $lead_post ) : ?>
 		<p class="notice"><?php esc_html_e( 'No stories here yet.', 'bdtv' ); ?></p>

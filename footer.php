@@ -13,7 +13,7 @@ $labels  = bdtv_social_labels();
 	</div>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer" data-theme="dark">
 	<div class="shell site-footer__inner">
 		<div class="site-footer__brand">
 			<?php bdtv_logo( 'site-footer__logo' ); ?>

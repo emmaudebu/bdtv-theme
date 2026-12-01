@@ -37,7 +37,7 @@ $schedule_url = bdtv_page_url( 'program-schedules' ) ?: bdtv_page_url( 'programm
 $actions      = '';
 if ( $featured ) {
 	$actions = sprintf(
-		'<button class="btn btn--primary" type="button" data-bdtv-play>%s%s</button><a class="btn btn--secondary" href="%s">%s</a>',
+		'<button class="btn btn-primary" type="button" data-bdtv-play>%s%s</button><a class="btn btn-outline" href="%s">%s</a>',
 		bdtv_icon( 'play' ),
 		esc_html__( 'Watch with Sound', 'bdtv' ),
 		esc_url( bdtv_channel_url() ),

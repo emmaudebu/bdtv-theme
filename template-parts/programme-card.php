@@ -69,7 +69,7 @@ $lead   = ! empty( $args['lead'] );
 				<img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" width="640" height="360">
 			<?php endif; ?>
 			<?php if ( $badge ) : ?>
-				<span class="pill <?php echo $lead ? 'pill--live' : 'pill--neutral'; ?>"><?php echo esc_html( $badge ); ?></span>
+				<span class="badge font-bold uppercase <?php echo $lead ? 'badge-primary' : 'badge-neutral'; ?>"><?php echo esc_html( $badge ); ?></span>
 			<?php endif; ?>
 		</a>
 		<div class="show__body">
@@ -84,9 +84,9 @@ $lead   = ! empty( $args['lead'] );
 	</div>
 	<footer class="show__actions">
 		<?php if ( $lead ) : ?>
-			<a class="btn btn--primary" href="<?php echo esc_url( home_url( '/#live-stage' ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
+			<a class="btn btn-primary" href="<?php echo esc_url( home_url( '/#live-stage' ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
 		<?php elseif ( $latest ) : ?>
-			<a class="btn btn--secondary" href="<?php echo esc_url( bdtv_channel_url( $latest['id'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Latest Episode', 'bdtv' ); ?></a>
+			<a class="btn btn-outline" href="<?php echo esc_url( bdtv_channel_url( $latest['id'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Latest Episode', 'bdtv' ); ?></a>
 		<?php endif; ?>
 		<a class="text-link" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Past Episodes', 'bdtv' ); ?></a>
 	</footer>

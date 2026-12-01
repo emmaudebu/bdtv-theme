@@ -116,12 +116,13 @@ function bdtv_colour_switch( $class = '' ) {
 		'warm'  => 'warm',
 		'dark'  => 'moon',
 	);
+	$compact = 'mode-switch--header' === $class;
 	?>
-	<div class="mode-switch <?php echo esc_attr( $class ); ?>" role="group" aria-label="<?php esc_attr_e( 'Colour mode', 'bdtv' ); ?>">
+	<div class="mode-switch join <?php echo esc_attr( $class ); ?><?php echo $compact ? '' : ' w-full'; ?>" role="group" aria-label="<?php esc_attr_e( 'Colour mode', 'bdtv' ); ?>">
 		<?php foreach ( bdtv_colour_modes() as $mode => $label ) : ?>
-			<button class="mode-switch__option" type="button" data-bdtv-mode="<?php echo esc_attr( $mode ); ?>" aria-pressed="<?php echo 'light' === $mode ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $label ); ?>">
+			<button class="btn join-item <?php echo $compact ? 'btn-sm btn-square' : 'flex-1'; ?><?php echo 'light' === $mode ? ' btn-neutral' : ''; ?>" type="button" data-bdtv-mode="<?php echo esc_attr( $mode ); ?>" aria-pressed="<?php echo 'light' === $mode ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $label ); ?>">
 				<?php echo bdtv_icon( $icons[ $mode ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				<span class="mode-switch__label"><?php echo esc_html( $label ); ?></span>
+				<span class="<?php echo $compact ? 'sr-only' : ''; ?>"><?php echo esc_html( $label ); ?></span>
 			</button>
 		<?php endforeach; ?>
 	</div>

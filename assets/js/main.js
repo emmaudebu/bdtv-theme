@@ -24,7 +24,9 @@
 
 	function showMode( mode ) {
 		document.querySelectorAll( '[data-bdtv-mode]' ).forEach( function ( button ) {
-			button.setAttribute( 'aria-pressed', String( button.getAttribute( 'data-bdtv-mode' ) === mode ) );
+			var on = button.getAttribute( 'data-bdtv-mode' ) === mode;
+			button.setAttribute( 'aria-pressed', String( on ) );
+			button.classList.toggle( 'btn-neutral', on );
 		} );
 	}
 	showMode( document.documentElement.getAttribute( 'data-theme' ) || 'light' );
@@ -74,10 +76,6 @@
 		var m = Math.floor( ( seconds % 3600 ) / 60 );
 		var s = String( seconds % 60 ).padStart( 2, '0' );
 		return h ? h + ':' + String( m ).padStart( 2, '0' ) + ':' + s : m + ':' + s;
-	}
-
-	function fill( range ) {
-		range.style.setProperty( '--fill', ( ( range.value - range.min ) / ( range.max - range.min ) ) * 100 + '%' );
 	}
 
 	/**
@@ -217,9 +215,10 @@
 			// viewer paused or skipped back since joining the live edge.
 			this.$( '[data-bdtv-live-label]' ).textContent = this.behind ? ( l10n.goLive || 'Go Live' ) : ( l10n.live || 'Live' );
 			this.el.classList.toggle( 'is-behind', !! this.behind );
+			this.$( '[data-bdtv-golive]' ).classList.toggle( 'btn-primary', ! this.behind );
+			this.$( '[data-bdtv-golive]' ).classList.toggle( 'btn-ghost', !! this.behind );
 		} else if ( duration && ! this.seeking ) {
 			this.seek.value = Math.round( ( current / duration ) * 1000 );
-			fill( this.seek );
 			this.time.textContent = clock( current ) + ' / ' + clock( duration );
 		}
 
@@ -227,9 +226,11 @@
 		this.el.classList.toggle( 'is-muted', muted );
 		var mute = this.$( '[data-bdtv-mute]' );
 		mute.setAttribute( 'aria-label', mute.getAttribute( muted ? 'data-label-unmute' : 'data-label-mute' ) );
+		mute.classList.toggle( 'btn-primary', muted );
+		mute.classList.toggle( 'btn-circle', ! muted );
+		mute.classList.toggle( 'btn-ghost', ! muted );
 		if ( document.activeElement !== this.volume ) {
 			this.volume.value = muted ? 0 : p.getVolume();
-			fill( this.volume );
 		}
 	};
 
@@ -298,7 +299,6 @@
 		}
 		this.time.textContent = '0:00 / ' + ( item.getAttribute( 'data-duration' ) || '0:00' );
 		this.seek.value = 0;
-		fill( this.seek );
 
 		if ( this.player ) {
 			this.player.loadVideoById( id );
@@ -342,7 +342,6 @@
 
 		this.seek.addEventListener( 'input', function () {
 			self.seeking = true;
-			fill( self.seek );
 			if ( self.player ) {
 				var target = ( self.seek.value / 1000 ) * self.player.getDuration();
 				self.time.textContent = clock( target ) + ' / ' + clock( self.player.getDuration() );
@@ -354,7 +353,6 @@
 		} );
 
 		this.volume.addEventListener( 'input', function () {
-			fill( self.volume );
 			if ( ! self.player ) {
 				return;
 			}

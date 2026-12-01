@@ -35,7 +35,7 @@ $title    = get_the_title( $page );
 			<img src="<?php echo esc_url( $cover ); ?>" alt="" width="1280" height="720">
 		<?php endif; ?>
 		<?php if ( $badge ) : ?>
-			<span class="pill pill--live"><?php echo esc_html( $badge ); ?></span>
+			<span class="badge badge-primary font-bold uppercase"><?php echo esc_html( $badge ); ?></span>
 		<?php endif; ?>
 	</div>
 	<div class="feature__body">
@@ -50,9 +50,9 @@ $title    = get_the_title( $page );
 		</div>
 		<div class="feature__actions">
 			<?php if ( $latest ) : ?>
-				<a class="btn btn--primary" href="<?php echo esc_url( bdtv_channel_url( $latest['id'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Play Latest Episode', 'bdtv' ); ?></a>
+				<a class="btn btn-primary" href="<?php echo esc_url( bdtv_channel_url( $latest['id'] ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Play Latest Episode', 'bdtv' ); ?></a>
 			<?php endif; ?>
-			<a class="btn btn--secondary" href="<?php echo esc_url( bdtv_channel_url() ); ?>"><?php esc_html_e( 'Full Channel Archive', 'bdtv' ); ?></a>
+			<a class="btn btn-outline" href="<?php echo esc_url( bdtv_channel_url() ); ?>"><?php esc_html_e( 'Full Channel Archive', 'bdtv' ); ?></a>
 		</div>
 	</div>
 </section>
@@ -69,7 +69,7 @@ $title    = get_the_title( $page );
 			<div class="desk__hosts">
 				<?php foreach ( $hosts as list( $name, $role ) ) : ?>
 					<div class="panel host">
-						<span class="avatar" aria-hidden="true"><?php echo esc_html( bdtv_initials( $name ) ); ?></span>
+						<div class="avatar avatar-placeholder" aria-hidden="true"><div class="w-12 rounded-full bg-neutral text-neutral-content"><span class="font-serif text-lg font-bold"><?php echo esc_html( bdtv_initials( $name ) ); ?></span></div></div>
 						<div>
 							<h3 class="t-title-md"><?php echo esc_html( $name ); ?></h3>
 							<?php if ( $role ) : ?>

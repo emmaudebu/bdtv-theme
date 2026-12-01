@@ -1,0 +1,14 @@
+{
+  "name": "bdtv-theme",
+  "private": true,
+  "description": "Build tools for the BDTV WordPress theme. The compiled CSS is committed, so the site itself needs no Node.",
+  "scripts": {
+    "build": "tailwindcss -i src/css/main.css -o assets/css/main.css --minify",
+    "watch": "tailwindcss -i src/css/main.css -o assets/css/main.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.4",
+    "daisyui": "5.8.1",
+    "tailwindcss": "4.3.4"
+  }
+}

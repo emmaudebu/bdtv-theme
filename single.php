@@ -44,7 +44,7 @@ while ( have_posts() ) :
 			<header class="article__head">
 				<div class="meta-row">
 					<?php if ( $category ) : ?>
-						<a class="pill pill--neutral" href="<?php echo esc_url( get_category_link( $category[0] ) ); ?>"><?php echo esc_html( $category[0]->name ); ?></a>
+						<a class="badge badge-accent badge-soft font-bold uppercase" href="<?php echo esc_url( get_category_link( $category[0] ) ); ?>"><?php echo esc_html( $category[0]->name ); ?></a>
 					<?php endif; ?>
 					<?php /* translators: 1: date, 2: minutes. */ ?>
 					<span class="t-mono-sm muted"><?php echo esc_html( strtoupper( sprintf( __( '%1$s · %2$d min read', 'bdtv' ), bdtv_date_short( get_post_time( 'U', true ) ), bdtv_read_minutes() ) ) ); ?></span>
@@ -55,7 +55,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 				<div class="byline">
 					<div class="byline__author">
-						<span class="avatar avatar--sm" aria-hidden="true"><?php echo esc_html( bdtv_initials( $author ) ); ?></span>
+						<div class="avatar avatar-placeholder" aria-hidden="true"><div class="w-9 rounded-full bg-neutral text-neutral-content"><span class="text-xs font-bold"><?php echo esc_html( bdtv_initials( $author ) ); ?></span></div></div>
 						<div>
 							<span class="t-title-md"><?php echo esc_html( $author ); ?></span>
 							<?php if ( $bio ) : ?>
@@ -64,7 +64,7 @@ while ( have_posts() ) :
 						</div>
 					</div>
 					<?php if ( $video_id ) : ?>
-						<a class="btn btn--primary" href="<?php echo esc_url( bdtv_channel_url( $video_id ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch Broadcast Segment', 'bdtv' ); ?></a>
+						<a class="btn btn-primary" href="<?php echo esc_url( bdtv_channel_url( $video_id ) ); ?>"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch Broadcast Segment', 'bdtv' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</header>

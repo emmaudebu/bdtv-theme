@@ -59,13 +59,13 @@ function bdtv_contact_form() {
 	?>
 	<form class="form" id="contact-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php if ( 'sent' === $status ) : ?>
-			<p class="form__notice form__notice--ok" role="status"><?php esc_html_e( 'Thank you. Your message has been sent and the team will reply soon.', 'bdtv' ); ?></p>
+			<p class="alert alert-success alert-soft" role="status"><?php esc_html_e( 'Thank you. Your message has been sent and the team will reply soon.', 'bdtv' ); ?></p>
 		<?php elseif ( 'invalid' === $status ) : ?>
-			<p class="form__notice form__notice--error" role="alert"><?php esc_html_e( 'Please fill in your first name, a valid email address and a message.', 'bdtv' ); ?></p>
+			<p class="alert alert-error alert-soft" role="alert"><?php esc_html_e( 'Please fill in your first name, a valid email address and a message.', 'bdtv' ); ?></p>
 		<?php elseif ( 'limit' === $status ) : ?>
-			<p class="form__notice form__notice--error" role="alert"><?php esc_html_e( 'Too many messages from this connection. Please try again in an hour.', 'bdtv' ); ?></p>
+			<p class="alert alert-error alert-soft" role="alert"><?php esc_html_e( 'Too many messages from this connection. Please try again in an hour.', 'bdtv' ); ?></p>
 		<?php elseif ( 'error' === $status ) : ?>
-			<p class="form__notice form__notice--error" role="alert"><?php esc_html_e( 'Your message could not be sent. Please try again or email us directly.', 'bdtv' ); ?></p>
+			<p class="alert alert-error alert-soft" role="alert"><?php esc_html_e( 'Your message could not be sent. Please try again or email us directly.', 'bdtv' ); ?></p>
 		<?php endif; ?>
 
 		<input type="hidden" name="action" value="bdtv_contact">
@@ -86,15 +86,15 @@ function bdtv_contact_form() {
 						<?php endif; ?>
 					</label>
 					<?php if ( 'textarea' === $type ) : ?>
-						<textarea id="contact-<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="6" maxlength="5000"<?php echo $required ? ' required' : ''; ?>></textarea>
+						<textarea class="textarea w-full" id="contact-<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="6" maxlength="5000"<?php echo $required ? ' required' : ''; ?>></textarea>
 					<?php else : ?>
-						<input id="contact-<?php echo esc_attr( $name ); ?>" type="<?php echo esc_attr( $type ); ?>" name="<?php echo esc_attr( $name ); ?>" maxlength="200" autocomplete="<?php echo esc_attr( array( 'first_name' => 'given-name', 'last_name' => 'family-name', 'email' => 'email', 'phone' => 'tel' )[ $name ] ); ?>"<?php echo $required ? ' required' : ''; ?>>
+						<input class="input w-full" id="contact-<?php echo esc_attr( $name ); ?>" type="<?php echo esc_attr( $type ); ?>" name="<?php echo esc_attr( $name ); ?>" maxlength="200" autocomplete="<?php echo esc_attr( array( 'first_name' => 'given-name', 'last_name' => 'family-name', 'email' => 'email', 'phone' => 'tel' )[ $name ] ); ?>"<?php echo $required ? ' required' : ''; ?>>
 					<?php endif; ?>
 				</p>
 			<?php endforeach; ?>
 		</div>
 
-		<button class="btn btn--primary" type="submit"><?php esc_html_e( 'Send Message', 'bdtv' ); ?></button>
+		<button class="btn btn-primary self-start" type="submit"><?php esc_html_e( 'Send Message', 'bdtv' ); ?></button>
 	</form>
 	<?php
 }

@@ -26,7 +26,7 @@ $selected = isset( $days[ $today ] ) ? $today : key( $days );
 $next     = bdtv_schedule_next_start( $schedule[ $today ] );
 ?>
 <div class="schedule" data-bdtv-tabs>
-	<div class="tabs" role="tablist" aria-label="<?php esc_attr_e( 'Schedule days', 'bdtv' ); ?>">
+	<div class="tabs tabs-box" role="tablist" aria-label="<?php esc_attr_e( 'Schedule days', 'bdtv' ); ?>">
 		<?php foreach ( $days as $day => $label ) : ?>
 			<button class="tab" type="button" role="tab" id="sched-tab-<?php echo esc_attr( $day ); ?>" aria-controls="sched-panel-<?php echo esc_attr( $day ); ?>" aria-selected="<?php echo $day === $selected ? 'true' : 'false'; ?>"<?php echo $day === $selected ? '' : ' tabindex="-1"'; ?>>
 				<span class="tab__long"><?php echo esc_html( $label ); ?></span>

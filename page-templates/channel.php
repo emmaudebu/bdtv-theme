@@ -103,7 +103,7 @@ foreach ( bdtv_get_programmes( true ) as $programme ) {
 			<?php endif; ?>
 		</div>
 		<?php if ( count( $tabs ) > 1 ) : ?>
-			<div class="tabs" role="tablist" aria-label="<?php esc_attr_e( 'Channel categories', 'bdtv' ); ?>">
+			<div class="tabs tabs-box" role="tablist" aria-label="<?php esc_attr_e( 'Channel categories', 'bdtv' ); ?>">
 				<?php foreach ( array_keys( $tabs ) as $i => $key ) : ?>
 					<button class="tab" type="button" role="tab" id="vod-tab-<?php echo esc_attr( $key ); ?>" aria-controls="vod-panel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"<?php echo 0 === $i ? '' : ' tabindex="-1"'; ?>><?php echo esc_html( $tabs[ $key ]['label'] ); ?></button>
 				<?php endforeach; ?>

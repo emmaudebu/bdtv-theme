@@ -39,6 +39,25 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
 | A post | `single.php` | Article with byline and related coverage |
 
+## UI library and building the CSS
+
+Components come from **[daisyUI 5](https://daisyui.com)** on **Tailwind CSS 4**: buttons, badges, tabs, form fields, alerts, avatars, range sliders, the mode switch (`join`) and pagination. The site's colour modes are three daisyUI themes, and the market strip, player and footer carry `data-theme="dark"` (daisyUI supports nested themes).
+
+The compiled stylesheet `assets/css/main.css` is committed, so the site needs no Node. To change styles, edit the sources and rebuild:
+
+```sh
+npm install        # once
+npm run build      # src/css → assets/css/main.css (minified)
+npm run watch      # rebuild on save while working
+```
+
+| File | Contents |
+|---|---|
+| `src/css/main.css` | Tailwind and daisyUI setup, and the light, warm and dark themes |
+| `src/css/theme.css` | BDTV layout and components, in Tailwind's `base` and `components` layers. A small `utilities` block holds state rules that must override daisyUI |
+
+Tailwind scans the theme's PHP and JS for class names, so utility classes (e.g. `self-start`, `sr-only`) can be used in templates.
+
 ## Colour modes
 
 Visitors choose **Light** (neutral whites, the default), **Warm** (cream newsprint) or **Dark** (the design's dark studio palette) with the switch in the header, or in the menu on phones. The choice is saved in their browser and applied before the page paints, so there is no flash. The market strip, player and footer stay dark in every mode. All text colours pass WCAG AA in each mode. The palettes are the `[data-theme]` blocks at the top of `assets/css/main.css`.
