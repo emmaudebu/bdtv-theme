@@ -136,13 +136,16 @@ function bdtv_colour_switch( $class = '' ) {
 
 /**
  * Logo markup: the Customizer logo, else the bundled BusinessDay TV logo.
+ * A Customizer logo whose file is missing from uploads (e.g. after a
+ * migration that skipped it) falls back too, rather than showing a broken image.
  *
  * @param string $class Image class.
  */
 function bdtv_logo( $class = 'brand__logo' ) {
 	$logo_id = (int) get_theme_mod( 'custom_logo' );
 	$name    = get_bloginfo( 'name' );
-	if ( $logo_id ) {
+	$file    = $logo_id ? get_attached_file( $logo_id ) : '';
+	if ( $file && file_exists( $file ) ) {
 		echo wp_get_attachment_image( $logo_id, 'full', false, array( 'class' => $class, 'alt' => $name ) );
 		return;
 	}

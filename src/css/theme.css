@@ -2121,16 +2121,10 @@
 /* Homepage player layout switch; Up Next shows only in the queue layout. */
 @layer components {
 	.hero-switch {
-		display: none;
-	}
-
-	@media (min-width: 1024px) {
-		.hero-switch {
-			display: flex;
-			align-items: center;
-			justify-content: flex-end;
-			gap: 10px;
-		}
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 10px;
 	}
 
 	.hero-switch__label {
