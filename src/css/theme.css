@@ -2110,10 +2110,50 @@
 @layer components {
 	@media (min-width: 1024px) {
 		.stage-grid > .up-next,
-		.nx-lead--queue > .up-next {
+		[data-hero="queue"] :is(.hero-layout, .nx-lead) > .up-next {
 			contain: size;
 			min-height: 380px;
 			max-height: none;
 		}
+	}
+}
+
+/* Homepage player layout switch; Up Next shows only in the queue layout. */
+@layer components {
+	.hero-switch {
+		display: none;
+	}
+
+	@media (min-width: 1024px) {
+		.hero-switch {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 10px;
+		}
+	}
+
+	.hero-switch__label {
+		color: var(--on-surface-variant);
+		font: 600 11px/16px var(--font-sans);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.hero-switch .icon {
+		width: 18px;
+		height: 18px;
+	}
+}
+
+@layer utilities {
+	:root:not([data-hero="queue"]) :is(.hero-layout, .nx-lead) > .up-next {
+		display: none;
+	}
+
+	.hero-switch .btn[aria-pressed="true"] {
+		border-color: var(--color-base-content);
+		background: var(--color-base-content);
+		color: var(--color-base-100);
 	}
 }

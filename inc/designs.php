@@ -132,7 +132,8 @@ function bdtv_hero_layouts() {
 }
 
 /**
- * The chosen homepage player layout.
+ * The default homepage player layout (Settings → BDTV). Visitors can
+ * switch on the homepage; their choice is kept in their browser.
  *
  * @return string grid|stacked|queue
  */
@@ -145,7 +146,6 @@ add_filter(
 	'body_class',
 	function ( $classes ) {
 		$classes[] = 'design-' . bdtv_design();
-		$classes[] = 'hero-' . bdtv_hero_layout();
 		return $classes;
 	}
 );

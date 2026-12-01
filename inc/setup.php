@@ -89,8 +89,8 @@ function bdtv_colour_modes() {
 	);
 }
 
-// Apply the visitor's saved mode before first paint, so there is no flash.
-// Themes are named {design prefix}-{mode}, e.g. stream-dark.
+// Apply the visitor's saved colour mode and homepage player layout before
+// first paint, so there is no flash. Themes are named {prefix}-{mode}.
 add_action(
 	'wp_head',
 	function () {
@@ -100,9 +100,11 @@ add_action(
 				'prefix' => $design['prefix'],
 				'mode'   => $design['mode'],
 				'modes'  => array_keys( bdtv_colour_modes() ),
+				'hero'   => bdtv_hero_layout(),
+				'heroes' => array_keys( bdtv_hero_layouts() ),
 			)
 		);
-		echo "<script>(function(c){var m=c.mode;try{var s=localStorage.getItem('bdtv-colour-mode');if(c.modes.indexOf(s)>-1)m=s;}catch(e){}var d=document.documentElement;d.setAttribute('data-design',c.prefix);d.setAttribute('data-theme',c.prefix+'-'+m);})({$config});</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo "<script>(function(c){var m=c.mode,h=c.hero;try{var s=localStorage.getItem('bdtv-colour-mode');if(c.modes.indexOf(s)>-1)m=s;var l=localStorage.getItem('bdtv-hero-layout');if(c.heroes.indexOf(l)>-1)h=l;}catch(e){}var d=document.documentElement;d.setAttribute('data-design',c.prefix);d.setAttribute('data-theme',c.prefix+'-'+m);d.setAttribute('data-hero',h);})({$config});</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	},
 	1
 );

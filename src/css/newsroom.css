@@ -659,40 +659,41 @@
 	}
 }
 
-/* Homepage player layout: stacked & centred (Settings → BDTV). */
+/* Homepage player layout: stacked & centred. */
 @layer components {
-	.hero-stacked .nx-lead {
+	[data-hero="stacked"] .nx-lead {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.hero-stacked .nx-lead__main {
+	[data-hero="stacked"] .nx-lead__main {
 		width: 100%;
 		max-width: 1080px;
 		margin-inline: auto;
 	}
 
-	.hero-stacked .stage--news .stage__body {
+	[data-hero="stacked"] .stage--news .stage__body {
 		align-items: center;
 		text-align: center;
 	}
 
-	.hero-stacked .stage--news .stage__meta,
-	.hero-stacked .stage--news .stage__actions {
+	[data-hero="stacked"] .stage--news .stage__meta,
+	[data-hero="stacked"] .stage--news .stage__actions {
 		justify-content: center;
 	}
 
-	.hero-stacked .stage--news .stage__live + .eyebrow {
+	[data-hero="stacked"] .stage--news .stage__live + .eyebrow {
 		margin-right: 0;
 	}
 
-	.hero-stacked .stage--news .stage__desc {
+	[data-hero="stacked"] .stage--news .stage__desc {
 		max-width: 60ch;
 		margin-inline: auto;
 	}
 
 	@media (min-width: 1024px) {
-		.hero-stacked .nx-rail,
-		.nx-rail--row {
+		[data-hero="stacked"] .nx-rail,
+		[data-hero="queue"] .nx-rail {
+			grid-column: 1 / -1;
 			display: grid;
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			align-items: start;
@@ -705,9 +706,16 @@
 	}
 }
 
-/* Homepage player layout: player with Up Next. */
+/* Homepage player layout: player with Up Next; the rail runs underneath. */
 @layer components {
-	.nx-rail--row {
-		margin-top: -20px;
+	.nx-home > .hero-switch {
+		margin-bottom: -36px;
+	}
+
+	@media (min-width: 1024px) {
+		[data-hero="queue"] .nx-lead > .up-next {
+			grid-column: 2;
+			grid-row: 1;
+		}
 	}
 }

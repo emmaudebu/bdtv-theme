@@ -47,6 +47,28 @@
 		} catch ( e ) {}
 	} );
 
+	/* Homepage player layout: chosen by the visitor, default from Settings */
+
+	function showHero( layout ) {
+		document.querySelectorAll( '[data-bdtv-hero]' ).forEach( function ( button ) {
+			button.setAttribute( 'aria-pressed', String( button.getAttribute( 'data-bdtv-hero' ) === layout ) );
+		} );
+	}
+	showHero( root.getAttribute( 'data-hero' ) );
+
+	document.addEventListener( 'click', function ( event ) {
+		var button = event.target.closest( '[data-bdtv-hero]' );
+		if ( ! button ) {
+			return;
+		}
+		var layout = button.getAttribute( 'data-bdtv-hero' );
+		root.setAttribute( 'data-hero', layout );
+		showHero( layout );
+		try {
+			localStorage.setItem( 'bdtv-hero-layout', layout );
+		} catch ( e ) {}
+	} );
+
 	/* Streaming rows: arrow buttons scroll by most of a screen */
 
 	document.querySelectorAll( '[data-bdtv-row]' ).forEach( function ( row ) {
@@ -563,7 +585,10 @@
 	 * video playing is not in the queue (a playlist was just chosen).
 	 */
 	function nextInPlaylist() {
-		var items = Array.prototype.slice.call( document.querySelectorAll( '[data-bdtv-playlist] .queue__item' ) );
+		// Only a queue on screen plays through (the homepage hides Up Next in some layouts).
+		var items = Array.prototype.slice.call( document.querySelectorAll( '[data-bdtv-playlist] .queue__item' ) ).filter( function ( row ) {
+			return row.getClientRects().length > 0;
+		} );
 		var index = items.findIndex( function ( row ) {
 			return row.classList.contains( 'is-current' );
 		} );

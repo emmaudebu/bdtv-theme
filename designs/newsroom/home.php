@@ -48,8 +48,12 @@ if ( $featured ) {
 
 <div class="shell nx-home">
 
-	<?php $with_queue = 'queue' === bdtv_hero_layout() && $featured; ?>
-	<section class="nx-lead<?php echo $with_queue ? ' nx-lead--queue' : ''; ?>" id="live-stage" aria-label="<?php esc_attr_e( 'Lead broadcast', 'bdtv' ); ?>">
+	<?php
+	if ( $featured ) {
+		get_template_part( 'template-parts/hero-switch' );
+	}
+	?>
+	<section class="nx-lead" id="live-stage" aria-label="<?php esc_attr_e( 'Lead broadcast', 'bdtv' ); ?>">
 		<div class="nx-lead__main">
 			<?php
 			bdtv_stage(
@@ -66,10 +70,10 @@ if ( $featured ) {
 			?>
 		</div>
 
-		<?php if ( $with_queue ) : ?>
+		<?php if ( $featured ) : ?>
 			<?php
-			// "Player with Up Next" layout: the queue sits beside the player
-			// and the on-air / schedule / most-recent rail moves underneath.
+			// Shown in the "Player with Up Next" layout: the queue sits beside
+			// the player and the on-air / schedule / most-recent rail moves underneath.
 			get_template_part(
 				'template-parts/up-next',
 				null,
@@ -79,10 +83,9 @@ if ( $featured ) {
 				)
 			);
 			?>
-	</section>
 		<?php endif; ?>
 
-		<aside class="nx-rail<?php echo $with_queue ? ' nx-rail--row' : ''; ?>" aria-label="<?php esc_attr_e( 'On BDTV', 'bdtv' ); ?>">
+		<aside class="nx-rail" aria-label="<?php esc_attr_e( 'On BDTV', 'bdtv' ); ?>">
 			<div class="nx-onair<?php echo $on_air ? ' is-on' : ''; ?>">
 				<span class="nx-label">
 					<?php if ( $on_air ) : ?>
@@ -131,9 +134,7 @@ if ( $featured ) {
 				</div>
 			<?php endif; ?>
 		</aside>
-	<?php if ( ! $with_queue ) : ?>
 	</section>
-	<?php endif; ?>
 
 	<?php if ( count( $latest ) > 5 ) : ?>
 		<section class="nx-section" aria-labelledby="nx-latest">

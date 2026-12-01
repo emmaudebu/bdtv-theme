@@ -249,8 +249,8 @@ function bdtv_settings_page() {
 				.bdtv-layout-preview--queue i:last-child { grid-column: 1; width: 70%; }
 			</style>
 
-			<h2><?php esc_html_e( 'Homepage player layout', 'bdtv' ); ?></h2>
-			<p><?php esc_html_e( 'How the live player and its title, description and buttons are arranged at the top of the homepage.', 'bdtv' ); ?></p>
+			<h2><?php esc_html_e( 'Default homepage player layout', 'bdtv' ); ?></h2>
+			<p><?php esc_html_e( 'How the live player and its title, description and buttons are arranged at the top of the homepage. Visitors can switch layout with the buttons above the player; their choice is remembered in their browser, and this one is used until they do.', 'bdtv' ); ?></p>
 			<fieldset class="bdtv-designs">
 				<legend class="screen-reader-text"><?php esc_html_e( 'Homepage player layout', 'bdtv' ); ?></legend>
 				<?php foreach ( bdtv_hero_layouts() as $key => $label ) : ?>

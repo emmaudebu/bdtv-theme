@@ -47,33 +47,39 @@ $schedule_url = bdtv_page_url( 'program-schedules' ) ?: bdtv_page_url( 'programm
 
 <section class="sx-hero" id="live-stage" data-theme="<?php echo esc_attr( bdtv_dark_theme() ); ?>" aria-label="<?php esc_attr_e( 'Now playing', 'bdtv' ); ?>"<?php echo $featured ? ' style="--sx-backdrop: url(\'' . esc_url( $featured['thumb_large'] ) . '\')"' : ''; ?>>
 	<div class="sx-hero__ambient" aria-hidden="true"></div>
-	<?php $with_queue = 'queue' === bdtv_hero_layout() && $featured; ?>
-	<div class="shell sx-hero__inner<?php echo $with_queue ? ' stage-grid watch' : ''; ?>">
+	<div class="shell sx-hero__inner">
 		<?php
-		bdtv_stage(
-			$featured,
-			array(
-				'class'     => $with_queue ? 'stage--queue' : 'stage--hero',
-				'live'      => (bool) $live,
-				'meta'      => implode( ' · ', array_filter( array( $programme ?: get_bloginfo( 'name' ), $featured ? bdtv_date_short( $featured['published'] ) : '' ) ) ),
-				'meta_side' => '',
-				'on_air'    => $on_air ? strtoupper( __( 'On Air', 'bdtv' ) ) . ' · ' . bdtv_schedule_range( $on_air ) : '',
-				'actions'   => $actions,
-				'autoplay'  => true,
-			)
-		);
-		// "Player with Up Next" layout (Settings → BDTV): the latest uploads beside the player.
-		if ( $with_queue ) {
-			get_template_part(
-				'template-parts/up-next',
-				null,
-				array(
-					'queue' => array_merge( array( $featured ), is_wp_error( $latest ) ? array() : array_slice( $latest, 0, 9 ) ),
-					'total' => bdtv_get_upload_count(),
-				)
-			);
+		if ( $featured ) {
+			get_template_part( 'template-parts/hero-switch' );
 		}
 		?>
+		<div class="hero-layout">
+			<?php
+			bdtv_stage(
+				$featured,
+				array(
+					'class'     => 'stage--hero',
+					'live'      => (bool) $live,
+					'meta'      => implode( ' · ', array_filter( array( $programme ?: get_bloginfo( 'name' ), $featured ? bdtv_date_short( $featured['published'] ) : '' ) ) ),
+					'meta_side' => '',
+					'on_air'    => $on_air ? strtoupper( __( 'On Air', 'bdtv' ) ) . ' · ' . bdtv_schedule_range( $on_air ) : '',
+					'actions'   => $actions,
+					'autoplay'  => true,
+				)
+			);
+			// Shown in the "Player with Up Next" layout: the latest uploads beside the player.
+			if ( $featured ) {
+				get_template_part(
+					'template-parts/up-next',
+					null,
+					array(
+						'queue' => array_merge( array( $featured ), is_wp_error( $latest ) ? array() : array_slice( $latest, 0, 9 ) ),
+						'total' => bdtv_get_upload_count(),
+					)
+				);
+			}
+			?>
+		</div>
 	</div>
 </section>
 
