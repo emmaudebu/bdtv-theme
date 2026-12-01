@@ -117,10 +117,34 @@ function bdtv_design_part( $name, $args = array() ) {
 	get_template_part( 'designs/' . bdtv_design() . '/' . $name, null, $args );
 }
 
+/**
+ * Homepage player layout: grid (text beside the player) or stacked
+ * (player, then centred text).
+ *
+ * @return array<string,string> Layout => label.
+ */
+function bdtv_hero_layouts() {
+	return array(
+		'grid'    => __( 'Side by side', 'bdtv' ),
+		'stacked' => __( 'Stacked & centred', 'bdtv' ),
+	);
+}
+
+/**
+ * The chosen homepage player layout.
+ *
+ * @return string grid|stacked
+ */
+function bdtv_hero_layout() {
+	$layout = (string) get_option( 'bdtv_hero_layout', 'grid' );
+	return isset( bdtv_hero_layouts()[ $layout ] ) ? $layout : 'grid';
+}
+
 add_filter(
 	'body_class',
 	function ( $classes ) {
 		$classes[] = 'design-' . bdtv_design();
+		$classes[] = 'hero-' . bdtv_hero_layout();
 		return $classes;
 	}
 );

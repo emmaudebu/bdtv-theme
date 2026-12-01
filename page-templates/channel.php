@@ -61,7 +61,7 @@ foreach ( bdtv_get_programmes() as $programme ) {
 }
 ?>
 
-<section class="stage-grid" aria-label="<?php esc_attr_e( 'Now playing', 'bdtv' ); ?>">
+<section class="stage-grid watch" aria-label="<?php esc_attr_e( 'Now playing', 'bdtv' ); ?>">
 	<?php
 	bdtv_stage(
 		$current,
@@ -74,14 +74,16 @@ foreach ( bdtv_get_programmes() as $programme ) {
 	?>
 
 	<?php if ( $queue ) : ?>
-		<aside class="panel" aria-labelledby="up-next-heading">
+		<aside class="panel playlist" aria-labelledby="up-next-heading">
 			<div class="panel__head">
-				<h2 class="t-title-lg serif" id="up-next-heading"><?php esc_html_e( 'Up Next', 'bdtv' ); ?></h2>
-				<?php if ( $total ) : ?>
-					<span class="count"><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
-				<?php endif; ?>
+				<div>
+					<h2 class="t-title-lg serif" id="up-next-heading"><?php esc_html_e( 'Up Next', 'bdtv' ); ?></h2>
+					<span class="playlist__count" data-bdtv-queue-source><?php esc_html_e( 'Latest uploads', 'bdtv' ); ?></span>
+				</div>
+				<span class="count" data-bdtv-queue-count<?php echo $total ? '' : ' hidden'; ?>><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
 			</div>
-			<div class="queue">
+			<?php // Filled from the selected archive tab; episodes play through in order. ?>
+			<div class="queue playlist__list" data-bdtv-queue data-bdtv-playlist aria-live="polite">
 				<?php foreach ( $queue as $i => $video ) : ?>
 					<button class="queue__item<?php echo 0 === $i ? ' is-current' : ''; ?>" type="button"<?php echo bdtv_video_data_attrs( $video, $meta_for( $video ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo 0 === $i ? ' aria-current="true"' : ''; ?>>
 						<img src="<?php echo esc_url( $video['thumb'] ); ?>" alt="" loading="lazy" width="96" height="54">
@@ -120,7 +122,7 @@ foreach ( bdtv_get_programmes() as $programme ) {
 	</div>
 
 	<?php foreach ( array_keys( $tabs ) as $i => $key ) : ?>
-		<div class="archive-panel" id="vod-panel-<?php echo esc_attr( $key ); ?>"<?php echo count( $tabs ) > 1 ? ' role="tabpanel" aria-labelledby="vod-tab-' . esc_attr( $key ) . '"' : ''; ?><?php echo 0 === $i ? '' : ' hidden'; ?>>
+		<div class="archive-panel" id="vod-panel-<?php echo esc_attr( $key ); ?>" data-queue-title="<?php echo esc_attr( 'all' === $key ? __( 'Latest uploads', 'bdtv' ) : $tabs[ $key ]['label'] ); ?>" data-queue-count="<?php echo esc_attr( number_format_i18n( 'all' === $key ? $total : $tabs[ $key ]['count'] ) ); ?>"<?php echo count( $tabs ) > 1 ? ' role="tabpanel" aria-labelledby="vod-tab-' . esc_attr( $key ) . '"' : ''; ?><?php echo 0 === $i ? '' : ' hidden'; ?>>
 			<?php bdtv_video_grid( $tabs[ $key ]['videos'], array( 'mode' => 'select' ) ); ?>
 			<p class="archive-panel__more">
 				<?php if ( isset( $tabs[ $key ]['programme'] ) ) : ?>

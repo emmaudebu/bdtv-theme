@@ -205,7 +205,7 @@
 		button.setAttribute( 'aria-label', button.getAttribute( playing ? 'data-label-pause' : 'data-label-play' ) );
 		// Back to the BDTV poster instead of YouTube's end screen.
 		if ( state === YTState.ENDED ) {
-			var next = this.el.classList.contains( 'stage--watch' ) ? nextInPlaylist() : null;
+			var next = nextInPlaylist();
 			if ( next ) {
 				select( next, false );
 				return;
@@ -503,13 +503,82 @@
 		}
 	}
 
-	/** The playlist item after the one now playing, or null. */
+	/**
+	 * The queue item after the one now playing; the first item if the
+	 * video playing is not in the queue (a playlist was just chosen).
+	 */
 	function nextInPlaylist() {
 		var items = Array.prototype.slice.call( document.querySelectorAll( '[data-bdtv-playlist] .queue__item' ) );
 		var index = items.findIndex( function ( row ) {
 			return row.classList.contains( 'is-current' );
 		} );
-		return index > -1 ? items[ index + 1 ] || null : null;
+		return index > -1 ? items[ index + 1 ] || null : items[ 0 ] || null;
+	}
+
+	/**
+	 * Channel: fill Up Next with the episodes of the archive tab shown.
+	 *
+	 * @param {Element} panel Archive panel with data-queue-title.
+	 */
+	function fillQueue( panel ) {
+		var queue = document.querySelector( '[data-bdtv-queue]' );
+		var cards = panel ? panel.querySelectorAll( '[data-bdtv-select]' ) : [];
+		if ( ! queue || ! panel.hasAttribute( 'data-queue-title' ) || ! cards.length ) {
+			return;
+		}
+		var playing = mainStage ? mainStage.el.getAttribute( 'data-video-id' ) : '';
+		var items = document.createDocumentFragment();
+
+		Array.prototype.forEach.call( cards, function ( card ) {
+			var item = document.createElement( 'button' );
+			var current = card.getAttribute( 'data-bdtv-select' ) === playing;
+			item.type = 'button';
+			item.className = 'queue__item' + ( current ? ' is-current' : '' );
+			Array.prototype.forEach.call( card.attributes, function ( attr ) {
+				if ( 0 === attr.name.indexOf( 'data-' ) ) {
+					item.setAttribute( attr.name, attr.value );
+				}
+			} );
+			if ( current ) {
+				item.setAttribute( 'aria-current', 'true' );
+			}
+
+			var thumb = card.querySelector( 'img' );
+			var img = document.createElement( 'img' );
+			img.src = thumb ? thumb.currentSrc || thumb.src : card.getAttribute( 'data-thumb' );
+			img.alt = '';
+			img.width = 96;
+			img.height = 54;
+			img.loading = 'lazy';
+
+			var label = document.createElement( 'span' );
+			label.className = 'queue__label';
+			label.setAttribute( 'data-bdtv-queue-label', '' );
+			label.textContent = current ? ( l10n.nowPlaying || 'Now Playing' ) : ( '1' === card.getAttribute( 'data-live' ) ? ( l10n.live || 'Live' ) : card.getAttribute( 'data-duration' ) );
+
+			var title = document.createElement( 'span' );
+			title.className = 'queue__title';
+			title.textContent = card.getAttribute( 'data-title' );
+
+			var text = document.createElement( 'span' );
+			text.className = 'queue__text';
+			text.append( label, title );
+			item.append( img, text );
+			items.appendChild( item );
+		} );
+
+		queue.replaceChildren( items );
+		queue.scrollTop = 0;
+
+		var source = document.querySelector( '[data-bdtv-queue-source]' );
+		var count = document.querySelector( '[data-bdtv-queue-count]' );
+		if ( source ) {
+			source.textContent = panel.getAttribute( 'data-queue-title' );
+		}
+		if ( count ) {
+			count.textContent = panel.getAttribute( 'data-queue-count' );
+			count.hidden = ! count.textContent;
+		}
 	}
 
 	document.addEventListener( 'click', function ( event ) {
@@ -554,6 +623,7 @@
 				other.tabIndex = on ? 0 : -1;
 				document.getElementById( other.getAttribute( 'aria-controls' ) ).hidden = ! on;
 			} );
+			fillQueue( document.getElementById( tab.getAttribute( 'aria-controls' ) ) );
 			if ( focus ) {
 				tab.focus();
 			}

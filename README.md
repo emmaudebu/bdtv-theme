@@ -31,7 +31,7 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | Page | Template | Shows |
 |---|---|---|
 | Home | `front-page.php` | The live broadcast (or newest upload), the next programmes on the schedule, the latest six clips, the flagship programmes |
-| Channel | Channel | Player with an Up Next queue; archive with a tab for all clips and every programme playlist, each with Play all. `?v=VIDEO_ID` opens a BDTV video |
+| Channel | Channel | Player with an Up Next queue; archive with a tab for all clips and every programme playlist, each with Play all. Choosing a tab fills Up Next with that playlist, which then plays through in order. `?v=VIDEO_ID` opens a BDTV video |
 | Programmes | Programmes | Flagship shows, the weekly schedule, every programme |
 | A programme | Programme | Cover, airtime, description, optional show desk and hosts, recent episodes |
 | Program schedules | Broadcast Schedule | The weekly schedule with a tab per day |
@@ -48,6 +48,8 @@ Two complete designs share the same content, player, schedule and settings. Choo
 |---|---|---|
 | **Premium Streaming** | Cinematic dark hero with an ambient glow behind the live player, today's line-up as cards, scrolling rows of episodes per flagship show, show posters. Inter type. | Dark |
 | **Financial Newsroom** | Black top bar with date and markets, white masthead with ruled navigation, lead broadcast with an On Air / schedule / Most Recent rail, ruled story grid, a section per flagship and a Programmes A–Z. Source Serif 4 headlines and Inter text. Stories are the channel's YouTube uploads. | Light |
+
+**Homepage player layout.** Settings → BDTV → Homepage player layout: **Side by side** (title and buttons beside the player) or **Stacked & centred** (a wide player with the text centred beneath; in Newsroom the On Air / schedule / Most Recent column becomes a row of three).
 
 **Preview before switching.** As an administrator, add `?design=newsroom` or `?design=streaming` to any page URL. The preview follows you around the site, and a bar at the bottom offers **Make this the live design** or **Exit preview**. Visitors never see previews.
 

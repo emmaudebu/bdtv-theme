@@ -132,6 +132,15 @@ add_action(
 		);
 		register_setting(
 			'bdtv',
+			'bdtv_hero_layout',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return isset( bdtv_hero_layouts()[ $value ] ) ? $value : 'grid';
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_design',
 			array(
 				'sanitize_callback' => function ( $value ) {
@@ -228,7 +237,33 @@ function bdtv_settings_page() {
 				.bdtv-design:has(input:checked) { border-color: #c8102e; box-shadow: 0 0 0 1px #c8102e; }
 				.bdtv-design strong { font-size: 15px; }
 				.bdtv-design span { color: #50575e; }
+				.bdtv-layout-preview { display: grid; gap: 4px; width: 120px; padding: 8px; border-radius: 6px; background: #f0f0f1; }
+				.bdtv-layout-preview i { display: block; height: 8px; border-radius: 2px; background: #c3c4c7; }
+				.bdtv-layout-preview .v { height: 40px; background: #1d2327; }
+				.bdtv-layout-preview--grid { grid-template-columns: 1fr 1.6fr; align-items: center; }
+				.bdtv-layout-preview--grid .v { grid-column: 2; grid-row: 1 / span 3; }
+				.bdtv-layout-preview--stacked i:not(.v) { width: 70%; margin: 0 auto; }
 			</style>
+
+			<h2><?php esc_html_e( 'Homepage player layout', 'bdtv' ); ?></h2>
+			<p><?php esc_html_e( 'How the live player and its title, description and buttons are arranged at the top of the homepage.', 'bdtv' ); ?></p>
+			<fieldset class="bdtv-designs">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Homepage player layout', 'bdtv' ); ?></legend>
+				<?php foreach ( bdtv_hero_layouts() as $key => $label ) : ?>
+					<label class="bdtv-design">
+						<input type="radio" name="bdtv_hero_layout" value="<?php echo esc_attr( $key ); ?>" <?php checked( bdtv_hero_layout(), $key ); ?>>
+						<strong><?php echo esc_html( $label ); ?></strong>
+						<span class="bdtv-layout-preview bdtv-layout-preview--<?php echo esc_attr( $key ); ?>" aria-hidden="true">
+							<?php if ( 'grid' === $key ) : ?>
+								<i></i><i></i><i></i><i class="v"></i>
+							<?php else : ?>
+								<i class="v"></i><i></i><i></i>
+							<?php endif; ?>
+						</span>
+						<span><?php echo esc_html( 'grid' === $key ? __( 'Title and buttons beside the player.', 'bdtv' ) : __( 'A wide player with the title, description and buttons centred beneath it.', 'bdtv' ) ); ?></span>
+					</label>
+				<?php endforeach; ?>
+			</fieldset>
 
 			<h2><?php esc_html_e( 'YouTube', 'bdtv' ); ?></h2>
 			<table class="form-table" role="presentation">
