@@ -40,6 +40,22 @@ function bdtv_option( $name ) {
 	return '';
 }
 
+// Keep a key that only the replaced YouTube plugins hold in the theme's own
+// setting, so removing those plugins (which may delete their options) does
+// not take the site's videos down with them.
+add_action(
+	'admin_init',
+	function () {
+		if ( defined( 'BDTV_YOUTUBE_API_KEY' ) || '' !== (string) get_option( 'bdtv_api', '' ) ) {
+			return;
+		}
+		$key = bdtv_option( 'api_key' );
+		if ( '' !== $key ) {
+			update_option( 'bdtv_api', $key, false );
+		}
+	}
+);
+
 /**
  * Public contact details shown on the Contact page.
  *

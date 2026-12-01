@@ -135,6 +135,7 @@ Every request costs 1 unit. A playlist is one `playlistItems` call plus one `vid
 ```
 functions.php              bootstrap
 inc/cache.php              transient cache with stale fallback
+inc/security.php           security headers and hardening
 inc/settings.php           theme settings: registration, defaults, readers
 inc/admin.php              BDTV control room screen (assets/css/admin.css, assets/js/admin.js)
 inc/admin-skin.php         admin colour scheme, skin, Dashboard and login branding
@@ -151,6 +152,27 @@ page-templates/            Channel, Programmes, Programme, Broadcast Schedule, C
 template-parts/            video, programme and post cards, schedule, post index
 assets/css/main.css        design tokens and components
 assets/js/main.js          player, video switching, tabs, menu, share
+```
+
+## Security
+
+`inc/security.php` applies what a theme safely can:
+
+- **Headers:** `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS on HTTPS, and `frame-ancestors` limited to this site and businessday.ng (filter: `bdtv_security_headers`).
+- **XML-RPC** is refused (403); it is unused here and a common route for password guessing.
+- **Usernames stay private:** no `/wp/v2/users` for visitors, no author archives or `?author=` lookups, no users sitemap, no author in oEmbed.
+- **No version** in the page source or feeds, and **one message for every failed sign-in**.
+- **No code editing from wp-admin** (`DISALLOW_FILE_EDIT`); changes go through Git and WP Pusher.
+- The YouTube key held only by the replaced YouTube plugins is copied into the theme's own setting, so those plugins can be removed.
+
+The theme's own forms check a nonce and capability, the contact form has a honeypot and a rate limit, and output is escaped.
+
+Server settings to pair with it (nginx):
+
+```nginx
+autoindex off;                                    # no directory listings
+location ~* /wp-content/uploads/.*\.php$ { deny all; }   # no PHP in uploads
+location ~* ^/(readme\.html|license\.txt|wp-config\.php.*)$ { deny all; }
 ```
 
 ## Author
