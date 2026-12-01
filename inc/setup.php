@@ -83,6 +83,52 @@ add_filter(
 );
 
 /**
+ * Colour modes offered by the header switch.
+ *
+ * @return array<string,string> Mode => label.
+ */
+function bdtv_colour_modes() {
+	return array(
+		'light' => __( 'Light', 'bdtv' ),
+		'warm'  => __( 'Warm', 'bdtv' ),
+		'dark'  => __( 'Dark', 'bdtv' ),
+	);
+}
+
+// Apply the visitor's saved mode before first paint, so there is no flash.
+add_action(
+	'wp_head',
+	function () {
+		$modes = wp_json_encode( array_keys( bdtv_colour_modes() ) );
+		echo "<script>(function(){var m='light';try{var s=localStorage.getItem('bdtv-colour-mode');if({$modes}.indexOf(s)>-1)m=s;}catch(e){}document.documentElement.setAttribute('data-theme',m);})();</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	},
+	1
+);
+
+/**
+ * The light / warm / dark switch.
+ *
+ * @param string $class Extra class.
+ */
+function bdtv_colour_switch( $class = '' ) {
+	$icons = array(
+		'light' => 'sun',
+		'warm'  => 'warm',
+		'dark'  => 'moon',
+	);
+	?>
+	<div class="mode-switch <?php echo esc_attr( $class ); ?>" role="group" aria-label="<?php esc_attr_e( 'Colour mode', 'bdtv' ); ?>">
+		<?php foreach ( bdtv_colour_modes() as $mode => $label ) : ?>
+			<button class="mode-switch__option" type="button" data-bdtv-mode="<?php echo esc_attr( $mode ); ?>" aria-pressed="<?php echo 'light' === $mode ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $label ); ?>">
+				<?php echo bdtv_icon( $icons[ $mode ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span class="mode-switch__label"><?php echo esc_html( $label ); ?></span>
+			</button>
+		<?php endforeach; ?>
+	</div>
+	<?php
+}
+
+/**
  * Logo markup: the Customizer logo, else the bundled BusinessDay TV logo.
  *
  * @param string $class Image class.

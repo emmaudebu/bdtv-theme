@@ -20,6 +20,28 @@
 		} );
 	}
 
+	/* Colour mode: light, warm or dark, remembered per visitor */
+
+	function showMode( mode ) {
+		document.querySelectorAll( '[data-bdtv-mode]' ).forEach( function ( button ) {
+			button.setAttribute( 'aria-pressed', String( button.getAttribute( 'data-bdtv-mode' ) === mode ) );
+		} );
+	}
+	showMode( document.documentElement.getAttribute( 'data-theme' ) || 'light' );
+
+	document.addEventListener( 'click', function ( event ) {
+		var button = event.target.closest( '[data-bdtv-mode]' );
+		if ( ! button ) {
+			return;
+		}
+		var mode = button.getAttribute( 'data-bdtv-mode' );
+		document.documentElement.setAttribute( 'data-theme', mode );
+		showMode( mode );
+		try {
+			localStorage.setItem( 'bdtv-colour-mode', mode );
+		} catch ( e ) {}
+	} );
+
 	/* YouTube IFrame API, loaded the first time a video plays */
 
 	var apiReady = null;

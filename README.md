@@ -1,6 +1,6 @@
 # BDTV — WordPress theme
 
-A custom, page-builder-free theme for **BusinessDay Television**, built to the *BusinessDay TV Broadcast System*: light editorial pages with the market strip, player and footer in the dark studio palette, broadcast crimson for live and primary actions, Libre Baskerville headlines, Lato UI text and Spline Sans Mono figures.
+A custom, page-builder-free theme for **BusinessDay Television**, built to the *BusinessDay TV Broadcast System*, with light, warm and dark colour modes (the market strip, player and footer stay in the dark studio palette), broadcast crimson for live and primary actions, Libre Baskerville headlines, Lato UI text and Spline Sans Mono figures.
 
 Video comes straight from the YouTube Data API, so there is no gallery plugin and no Elementor.
 
@@ -38,6 +38,10 @@ Video comes straight from the YouTube Data API, so there is no gallery plugin an
 | Contact Us | Contact | Contact form beside the page content |
 | Blog (posts page) | `home.php` | Lead story, category tabs, post grid |
 | A post | `single.php` | Article with byline and related coverage |
+
+## Colour modes
+
+Visitors choose **Light** (neutral whites, the default), **Warm** (cream newsprint) or **Dark** (the design's dark studio palette) with the switch in the header, or in the menu on phones. The choice is saved in their browser and applied before the page paints, so there is no flash. The market strip, player and footer stay dark in every mode. All text colours pass WCAG AA in each mode. The palettes are the `[data-theme]` blocks at the top of `assets/css/main.css`.
 
 ## Player
 

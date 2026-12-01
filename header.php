@@ -50,6 +50,7 @@ $watch   = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 		</nav>
 
 		<div class="site-header__actions">
+			<?php bdtv_colour_switch( 'mode-switch--header' ); ?>
 			<a class="btn btn--primary" href="<?php echo esc_url( $watch ); ?>"><span class="dot" aria-hidden="true"></span><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
 			<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-bdtv-menu>
 				<span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation menu', 'bdtv' ); ?></span>
@@ -60,6 +61,7 @@ $watch   = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 
 	<nav class="mobile-nav shell" id="mobile-nav" aria-label="<?php esc_attr_e( 'Mobile navigation', 'bdtv' ); ?>" hidden>
 		<?php bdtv_nav_links( 'mobile-nav__link' ); ?>
+		<?php bdtv_colour_switch( 'mode-switch--drawer' ); ?>
 	</nav>
 </header>
 
