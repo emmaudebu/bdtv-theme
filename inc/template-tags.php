@@ -327,3 +327,21 @@ function bdtv_compact_number( $number ) {
 	}
 	return number_format_i18n( $number );
 }
+
+/**
+ * "3 hours ago" for the past week, then a date ("28 Nov 2026").
+ *
+ * @param string $published ISO time.
+ * @return string
+ */
+function bdtv_time_ago( $published ) {
+	$ts = strtotime( (string) $published );
+	if ( ! $ts ) {
+		return '';
+	}
+	if ( time() - $ts < WEEK_IN_SECONDS ) {
+		/* translators: %s: time span, e.g. 3 hours. */
+		return sprintf( __( '%s ago', 'bdtv' ), human_time_diff( $ts ) );
+	}
+	return wp_date( 'j M Y', $ts, new DateTimeZone( 'Africa/Lagos' ) );
+}

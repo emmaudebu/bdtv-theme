@@ -37,25 +37,31 @@ $cover = bdtv_programme_cover( $programme, 'show' === $variant );
 $badge = (string) get_post_meta( $programme->ID, '_bdtv_badge', true );
 
 if ( 'compact' === $variant ) :
+	$playlist = bdtv_get_playlist( (string) get_post_meta( $programme->ID, BDTV_PLAYLIST_META, true ) );
+	$episodes = is_wp_error( $playlist ) ? 0 : $playlist['total'];
 	?>
-	<a class="card" href="<?php echo esc_url( $url ); ?>">
-		<span class="card__thumb">
+	<a class="vcard vcard--show" href="<?php echo esc_url( $url ); ?>">
+		<span class="vmedia">
 			<?php if ( $cover ) : ?>
 				<img src="<?php echo esc_url( $cover ); ?>" alt="" loading="lazy" width="480" height="270">
 			<?php endif; ?>
-		</span>
-		<span class="card__body">
-			<?php if ( $airtime ) : ?>
-				<span class="eyebrow"><?php echo esc_html( $airtime ); ?></span>
+			<span class="vmedia__shade" aria-hidden="true"></span>
+			<span class="vmedia__play" aria-hidden="true"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+			<?php if ( $badge ) : ?>
+				<span class="vmedia__new"><?php echo esc_html( $badge ); ?></span>
 			<?php endif; ?>
-			<span class="card__title"><?php echo esc_html( $title ); ?></span>
-			<?php if ( $excerpt ) : ?>
-				<span class="card__desc"><?php echo esc_html( $excerpt ); ?></span>
-			<?php endif; ?>
-			<?php $playlist = bdtv_get_playlist( (string) get_post_meta( $programme->ID, BDTV_PLAYLIST_META, true ) ); ?>
-			<?php if ( ! is_wp_error( $playlist ) && $playlist['total'] ) : ?>
+			<?php if ( $episodes ) : ?>
 				<?php /* translators: %s: number of episodes. */ ?>
-				<span class="card__count"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( sprintf( _n( '%s episode', '%s episodes', $playlist['total'], 'bdtv' ), number_format_i18n( $playlist['total'] ) ) ); ?></span>
+				<span class="vmedia__badge"><?php echo esc_html( sprintf( _n( '%s episode', '%s episodes', $episodes, 'bdtv' ), number_format_i18n( $episodes ) ) ); ?></span>
+			<?php endif; ?>
+		</span>
+		<span class="vcard__body">
+			<?php if ( $airtime ) : ?>
+				<span class="vcard__meta"><span class="vcard__show"><?php echo esc_html( $airtime ); ?></span></span>
+			<?php endif; ?>
+			<span class="vcard__title vcard__title--show"><?php echo esc_html( $title ); ?></span>
+			<?php if ( $excerpt ) : ?>
+				<span class="vcard__desc"><?php echo esc_html( $excerpt ); ?></span>
 			<?php endif; ?>
 		</span>
 	</a>

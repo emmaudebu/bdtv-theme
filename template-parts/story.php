@@ -27,12 +27,7 @@ $heading   = 'lead' === $variant ? 'h2' : 'h3';
 		<span class="story__number" aria-hidden="true"><?php echo esc_html( (string) ( $args['number'] ?? '' ) ); ?></span>
 	<?php else : ?>
 		<a class="story__media" href="<?php echo esc_url( $url ); ?>" tabindex="-1" aria-hidden="true">
-			<img src="<?php echo esc_url( 'lead' === $variant ? $video['thumb_large'] : $video['thumb'] ); ?>" alt="" loading="lazy" width="640" height="360">
-			<?php if ( $live ) : ?>
-				<span class="badge badge-primary badge-sm font-bold uppercase story__flag"><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
-			<?php elseif ( $duration ) : ?>
-				<span class="story__duration"><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $duration ); ?></span>
-			<?php endif; ?>
+			<?php get_template_part( 'template-parts/video-media', null, array( 'video' => $video, 'large' => 'lead' === $variant ) ); ?>
 		</a>
 	<?php endif; ?>
 	<div class="story__body">
