@@ -1,9 +1,9 @@
 <?php
 /**
- * Article: a headline block with byline and share buttons, the lead
- * image, then the story beside a sidebar (template-parts/article-sidebar):
- * a share rail, tags, the author, previous and next stories and the
- * comments. More from Insights closes the page.
+ * Article: a headline block with byline and share buttons, then the lead
+ * image and the story beside a sidebar (template-parts/article-sidebar),
+ * both starting level: a share rail, tags, the author, previous and next
+ * stories and the comments. More from Insights closes the page.
  *
  * @package BDTV
  */
@@ -94,18 +94,18 @@ while ( have_posts() ) :
 			</div>
 		</header>
 
-		<?php if ( has_post_thumbnail() ) : ?>
-			<figure class="post-figure">
-				<?php the_post_thumbnail( 'full', array( 'alt' => '', 'fetchpriority' => 'high' ) ); ?>
-				<?php $caption = get_the_post_thumbnail_caption(); ?>
-				<?php if ( $caption ) : ?>
-					<figcaption><?php echo esc_html( $caption ); ?></figcaption>
-				<?php endif; ?>
-			</figure>
-		<?php endif; ?>
-
 		<div class="post-layout">
 			<div class="post-main">
+				<?php if ( has_post_thumbnail() ) : ?>
+					<figure class="post-figure">
+						<?php the_post_thumbnail( 'large', array( 'alt' => '', 'fetchpriority' => 'high' ) ); ?>
+						<?php $caption = get_the_post_thumbnail_caption(); ?>
+						<?php if ( $caption ) : ?>
+							<figcaption><?php echo esc_html( $caption ); ?></figcaption>
+						<?php endif; ?>
+					</figure>
+				<?php endif; ?>
+
 				<div class="post-body">
 					<div class="post-rail">
 						<span class="post-rail__label"><?php esc_html_e( 'Share', 'bdtv' ); ?></span>

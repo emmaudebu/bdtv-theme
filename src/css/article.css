@@ -36,7 +36,13 @@
 		display: flex;
 		flex-direction: column;
 		gap: 18px;
-		max-width: 940px;
+	}
+
+	/* Lined up with the story column beside the sidebar. */
+	@media (min-width: 1024px) {
+		.post-head {
+			max-width: calc(100% - 340px - 56px);
+		}
 	}
 
 	.crumbs {
