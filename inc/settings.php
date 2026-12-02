@@ -210,6 +210,21 @@ add_action(
 		);
 		register_setting(
 			'bdtv',
+			'bdtv_shorts',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					$value = (array) $value;
+					return array(
+						'enabled'  => ! empty( $value['enabled'] ),
+						'count'    => min( 24, max( 4, (int) ( $value['count'] ?? 12 ) ) ),
+						'position' => isset( bdtv_shorts_positions()[ $value['position'] ?? '' ] ) ? $value['position'] : 'latest',
+						'order'    => isset( bdtv_shorts_orders()[ $value['order'] ?? '' ] ) ? $value['order'] : 'popular',
+					);
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_social',
 			array(
 				'sanitize_callback' => function ( $value ) {

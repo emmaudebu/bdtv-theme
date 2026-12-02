@@ -53,6 +53,11 @@ function bdtv_admin_sections() {
 			'hint'  => __( 'API and channel', 'bdtv' ),
 			'icon'  => 'dashicons-youtube',
 		),
+		'shorts'   => array(
+			'label' => __( 'Shorts', 'bdtv' ),
+			'hint'  => __( 'Row and viewer', 'bdtv' ),
+			'icon'  => 'dashicons-smartphone',
+		),
 		'markets'  => array(
 			'label' => __( 'Market strip', 'bdtv' ),
 			'hint'  => __( 'Ticker tape', 'bdtv' ),
@@ -176,6 +181,7 @@ function bdtv_admin_figure( $number ) {
  */
 function bdtv_settings_page() {
 	$market   = bdtv_market_settings();
+	$shorts   = bdtv_shorts_settings();
 	$social   = (array) get_option( 'bdtv_social', array() );
 	$schedule = (array) get_option( 'bdtv_schedule', array() );
 	$details  = bdtv_contact_details();
@@ -403,6 +409,85 @@ function bdtv_settings_page() {
 							<?php else : ?>
 								<p><?php esc_html_e( 'The channel could not be reached. Check the API key and channel ID, then save.', 'bdtv' ); ?></p>
 							<?php endif; ?>
+						</div>
+					</div>
+				</section>
+
+				<section class="bx-panel" id="shorts" data-bx-panel aria-labelledby="bx-shorts-title">
+					<header class="bx-panel__head">
+						<h2 id="bx-shorts-title"><?php esc_html_e( 'Shorts', 'bdtv' ); ?></h2>
+						<p><?php esc_html_e( 'The channel\'s YouTube Shorts: a row of portrait cards on the homepage, a Shorts page with every one, and a full-screen viewer that visitors swipe or scroll through. Shorts are always kept out of Latest and the homepage player.', 'bdtv' ); ?></p>
+					</header>
+					<label class="bx-card bx-switch-row">
+						<span>
+							<strong><?php esc_html_e( 'Show Shorts', 'bdtv' ); ?></strong>
+							<small>
+								<?php
+								$short_list = bdtv_get_shorts();
+								echo esc_html(
+									$short_list
+										/* translators: 1: number of Shorts, 2: date of the newest. */
+										? sprintf( _n( '%1$s Short on the channel, the newest from %2$s. Off hides the row, the Shorts page and its menu link.', '%1$s Shorts on the channel, the newest from %2$s. Off hides the row, the Shorts page and its menu link.', count( $short_list ), 'bdtv' ), number_format_i18n( count( $short_list ) ), bdtv_date_short( $short_list[0]['published'] ) )
+										: __( 'No Shorts found on the channel yet. Off hides the row, the Shorts page and its menu link.', 'bdtv' )
+								);
+								?>
+							</small>
+						</span>
+						<input class="bx-switch" type="checkbox" role="switch" name="bdtv_shorts[enabled]" value="1" <?php checked( $shorts['enabled'] ); ?>>
+					</label>
+
+					<h3 class="bx-group-title"><span class="dashicons dashicons-layout" aria-hidden="true"></span><?php esc_html_e( 'Place on the homepage', 'bdtv' ); ?></h3>
+					<div class="bx-choices bx-choices--3">
+						<?php
+						$position_hints = array(
+							'latest'     => __( 'Straight after the latest videos, before the programme sections.', 'bdtv' ),
+							'programmes' => __( 'After the programme sections, before the full line-up.', 'bdtv' ),
+							'footer'     => __( 'Last on the page, just above the footer.', 'bdtv' ),
+						);
+						foreach ( bdtv_shorts_positions() as $key => $label ) :
+							?>
+							<label class="bx-choice">
+								<input class="bx-choice__input" type="radio" name="bdtv_shorts[position]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $shorts['position'], $key ); ?>>
+								<span class="bx-page bx-page--<?php echo esc_attr( $key ); ?>" aria-hidden="true">
+									<i class="h"></i><i class="r"></i><b class="s"></b><i class="r"></i><i class="r"></i><i class="f"></i>
+								</span>
+								<span class="bx-choice__body">
+									<span class="bx-choice__title"><?php echo esc_html( $label ); ?><span class="bx-choice__check dashicons dashicons-yes" aria-hidden="true"></span></span>
+									<span class="bx-choice__text"><?php echo esc_html( $position_hints[ $key ] ); ?></span>
+								</span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+
+					<div class="bx-card bx-grid-2">
+						<div class="bx-field">
+							<span class="bx-label" id="bx-shorts-order"><?php esc_html_e( 'Homepage order', 'bdtv' ); ?></span>
+							<div class="bx-segment" role="radiogroup" aria-labelledby="bx-shorts-order">
+								<?php foreach ( bdtv_shorts_orders() as $key => $label ) : ?>
+									<label class="bx-segment__item">
+										<input type="radio" name="bdtv_shorts[order]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $shorts['order'], $key ); ?>>
+										<span><?php echo esc_html( $label ); ?></span>
+									</label>
+								<?php endforeach; ?>
+							</div>
+							<p class="bx-help"><?php esc_html_e( 'Most viewed keeps the row strong between uploads. The Shorts page always lists the newest first.', 'bdtv' ); ?></p>
+						</div>
+						<div class="bx-field">
+							<label class="bx-label" for="bdtv_shorts_count"><?php esc_html_e( 'Shorts in the row', 'bdtv' ); ?></label>
+							<select class="bx-input" id="bdtv_shorts_count" name="bdtv_shorts[count]">
+								<?php foreach ( array( 6, 8, 10, 12, 16, 20, 24 ) as $count ) : ?>
+									<option value="<?php echo esc_attr( (string) $count ); ?>" <?php selected( $shorts['count'], $count ); ?>><?php echo esc_html( number_format_i18n( $count ) ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<p class="bx-help">
+								<?php
+								printf(
+									/* translators: %s: link to the Shorts page. */
+									esc_html__( 'The rest are on the %s.', 'bdtv' ),
+									'<a href="' . esc_url( bdtv_shorts_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Shorts page', 'bdtv' ) . '</a>'
+								);
+								?>
+							</p>
 						</div>
 					</div>
 				</section>

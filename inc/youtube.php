@@ -7,7 +7,8 @@
  * The old plugin used search.list (100 units) uncached on every view.
  *
  * Video shape: { id, title, published, thumb, thumb_large, description,
- * duration (seconds), live (live|upcoming|none), channel }.
+ * duration (seconds), live (live|upcoming|none), channel, views }. Views
+ * are only fetched for Shorts (inc/shorts.php); elsewhere they are 0.
  *
  * @package BDTV
  */
@@ -137,23 +138,25 @@ function bdtv_youtube_video_from_item( $item ) {
 		'duration'    => bdtv_parse_duration( $item['contentDetails']['duration'] ?? '' ),
 		'live'        => (string) ( $snippet['liveBroadcastContent'] ?? 'none' ),
 		'channel'     => (string) ( $snippet['channelId'] ?? '' ),
+		'views'       => (int) ( $item['statistics']['viewCount'] ?? 0 ),
 	);
 }
 
 /**
  * Fetch full details for up to 50 video IDs, in the given order.
  *
- * @param string[] $ids Video IDs.
+ * @param string[] $ids  Video IDs.
+ * @param string   $part Parts to fetch; add statistics for view counts.
  * @return array[]|WP_Error
  */
-function bdtv_youtube_videos( $ids ) {
+function bdtv_youtube_videos( $ids, $part = 'snippet,contentDetails' ) {
 	if ( ! $ids ) {
 		return array();
 	}
 	$body = bdtv_youtube_request(
 		'videos',
 		array(
-			'part' => 'snippet,contentDetails',
+			'part' => $part,
 			'id'   => implode( ',', array_slice( $ids, 0, 50 ) ),
 		)
 	);
@@ -242,13 +245,24 @@ function bdtv_uploads_playlist_id() {
 }
 
 /**
- * Latest uploads on the channel.
+ * Latest uploads on the channel, without Shorts (they have a row of their own).
  *
  * @param int $max 1–24.
  * @return array[]|WP_Error
  */
 function bdtv_get_latest_videos( $max = 12 ) {
-	return bdtv_get_playlist_videos( bdtv_uploads_playlist_id(), $max, 15 * MINUTE_IN_SECONDS );
+	$videos = bdtv_get_playlist_videos( bdtv_uploads_playlist_id(), 50, 15 * MINUTE_IN_SECONDS );
+	if ( is_wp_error( $videos ) ) {
+		return $videos;
+	}
+	$shorts = bdtv_short_ids();
+	$videos = array_filter(
+		$videos,
+		function ( $video ) use ( $shorts ) {
+			return ! isset( $shorts[ $video['id'] ] );
+		}
+	);
+	return array_slice( array_values( $videos ), 0, max( 1, (int) $max ) );
 }
 
 /**

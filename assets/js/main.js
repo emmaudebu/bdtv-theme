@@ -992,4 +992,514 @@
 			} );
 		} );
 	} );
+
+	/*
+	 * Shorts viewer: one vertical player over the page. Swipe (phones),
+	 * scroll, the arrow keys or the side arrows step through the Shorts of
+	 * the row or page it was opened from; the next one starts when one ends.
+	 * The page's players pause while it is open and resume when it closes,
+	 * and the back button closes it.
+	 */
+	var shortsTemplate = document.getElementById( 'bdtv-shorts-viewer' );
+	var viewer = null;
+
+	function ShortsViewer( cards, index, opener, fromUrl ) {
+		var self = this;
+		this.items = cards.map( function ( card ) {
+			var img = card.querySelector( 'img' );
+			return {
+				id: card.getAttribute( 'data-bdtv-short' ),
+				title: card.getAttribute( 'data-title' ),
+				views: card.getAttribute( 'data-views' ),
+				thumb: img ? img.currentSrc || img.src : '',
+			};
+		} );
+		this.opener = opener;
+		this.player = null;
+		this.muted = true;
+		this.last = 0;
+		this.el = shortsTemplate.content.firstElementChild.cloneNode( true );
+		this.page = this.el.getAttribute( 'data-sv-page' );
+
+		this.resume = ( miniStage ? [ miniStage ] : [] ).concat( stages ).filter( function ( stage ) {
+			var playing = stage.player && stage.player.getPlayerState && 1 === stage.player.getPlayerState();
+			if ( playing ) {
+				stage.player.pauseVideo();
+			}
+			return playing;
+		} );
+
+		document.body.appendChild( this.el );
+		document.documentElement.classList.add( 'has-shorts-viewer' );
+		// Back closes the viewer rather than leaving the page.
+		if ( ! fromUrl ) {
+			history.pushState( { bdtvShorts: true }, '' );
+		}
+		this.fromUrl = fromUrl;
+		this.bind();
+		this.show( index, 0 );
+		this.$( '[data-sv-close]' ).focus();
+	}
+
+	ShortsViewer.prototype.$ = function ( selector ) {
+		return this.el.querySelector( selector );
+	};
+
+	ShortsViewer.prototype.show = function ( index, direction ) {
+		var self = this;
+		var item = this.items[ index ];
+		this.index = index;
+		this.$( '[data-sv-title]' ).textContent = item.title;
+		this.$( '[data-sv-views]' ).textContent = item.views;
+		this.$( '[data-sv-count]' ).textContent = ( index + 1 ) + ' / ' + this.items.length;
+		this.$( '[data-sv-youtube]' ).href = 'https://www.youtube.com/shorts/' + encodeURIComponent( item.id );
+		this.$( '[data-sv-poster]' ).src = item.thumb;
+		this.el.style.setProperty( '--sv-backdrop', 'url("' + item.thumb + '")' );
+		this.$( '[data-sv-prev]' ).disabled = 0 === index;
+		this.$( '[data-sv-next]' ).disabled = index === this.items.length - 1;
+		this.$( '[data-sv-progress]' ).style.width = '0';
+		this.el.classList.remove( 'is-playing' );
+
+		var frame = this.$( '[data-sv-frame]' );
+		frame.classList.remove( 'is-from-below', 'is-from-above' );
+		if ( direction && ! reduceMotion ) {
+			void frame.offsetWidth;
+			frame.classList.add( direction > 0 ? 'is-from-below' : 'is-from-above' );
+		}
+
+		if ( this.player && this.player.loadVideoById ) {
+			this.player.loadVideoById( item.id );
+			return;
+		}
+		if ( this.starting ) {
+			return;
+		}
+		this.starting = true;
+		loadApi().then( function () {
+			if ( self.closed ) {
+				return;
+			}
+			self.player = new window.YT.Player( self.$( '[data-sv-player]' ), {
+				host: 'https://www.youtube-nocookie.com',
+				videoId: self.items[ self.index ].id,
+				playerVars: {
+					autoplay: 1,
+					mute: 1,
+					controls: 0,
+					disablekb: 1,
+					fs: 0,
+					rel: 0,
+					iv_load_policy: 3,
+					playsinline: 1,
+					cc_load_policy: 0,
+				},
+				events: {
+					onReady: function () {
+						// Stepped on while the player was loading.
+						if ( self.player.getVideoData().video_id !== self.items[ self.index ].id ) {
+							self.player.loadVideoById( self.items[ self.index ].id );
+						}
+						self.player.playVideo();
+						self.timer = setInterval( function () {
+							self.progress();
+						}, 250 );
+					},
+					onStateChange: function ( event ) {
+						self.el.classList.toggle( 'is-playing', 1 === event.data || 3 === event.data );
+						// As on the page's players: no YouTube captions on phones.
+						if ( 1 === event.data && phone && phone.matches && self.player.unloadModule ) {
+							self.player.unloadModule( 'captions' );
+						}
+						if ( 0 === event.data ) {
+							if ( self.index < self.items.length - 1 ) {
+								self.go( 1 );
+							} else {
+								self.player.seekTo( 0 );
+							}
+						}
+					},
+				},
+			} );
+		} );
+	};
+
+	ShortsViewer.prototype.progress = function () {
+		var duration = this.player && this.player.getDuration ? this.player.getDuration() : 0;
+		if ( duration ) {
+			this.$( '[data-sv-progress]' ).style.width = Math.min( 100, ( this.player.getCurrentTime() / duration ) * 100 ) + '%';
+		}
+	};
+
+	ShortsViewer.prototype.go = function ( step ) {
+		var next = this.index + step;
+		// One step per gesture, however long the scroll.
+		if ( next < 0 || next >= this.items.length || Date.now() - this.last < 450 ) {
+			return;
+		}
+		this.last = Date.now();
+		this.show( next, step );
+	};
+
+	ShortsViewer.prototype.togglePlay = function () {
+		if ( ! this.player || ! this.player.getPlayerState ) {
+			return;
+		}
+		// Buffering counts as playing: a tap while a Short loads pauses it.
+		var state = this.player.getPlayerState();
+		if ( 1 === state || 3 === state ) {
+			this.player.pauseVideo();
+		} else {
+			this.player.playVideo();
+		}
+	};
+
+	ShortsViewer.prototype.toggleMute = function () {
+		if ( ! this.player || ! this.player.unMute ) {
+			return;
+		}
+		this.muted = ! this.muted;
+		if ( this.muted ) {
+			this.player.mute();
+		} else {
+			this.player.unMute();
+			if ( this.player.getVolume() < 10 ) {
+				this.player.setVolume( 70 );
+			}
+		}
+		this.$( '[data-sv-mute]' ).setAttribute( 'aria-pressed', String( ! this.muted ) );
+	};
+
+	ShortsViewer.prototype.share = function () {
+		var item = this.items[ this.index ];
+		var url = this.page + ( this.page.indexOf( '?' ) > -1 ? '&' : '?' ) + 'v=' + encodeURIComponent( item.id );
+		var label = this.$( '[data-sv-share-label]' );
+		if ( navigator.share ) {
+			navigator.share( { title: item.title, url: url } ).catch( function () {} );
+		} else if ( navigator.clipboard ) {
+			navigator.clipboard.writeText( url ).then( function () {
+				var original = label.textContent;
+				label.textContent = l10n.copied || 'Link copied';
+				setTimeout( function () {
+					label.textContent = original;
+				}, 2000 );
+			} );
+		}
+	};
+
+	ShortsViewer.prototype.bind = function () {
+		var self = this;
+		var start = null;
+
+		this.$( '[data-sv-close]' ).addEventListener( 'click', function () {
+			self.requestClose();
+		} );
+		this.$( '[data-sv-prev]' ).addEventListener( 'click', function () {
+			self.go( -1 );
+		} );
+		this.$( '[data-sv-next]' ).addEventListener( 'click', function () {
+			self.go( 1 );
+		} );
+		this.$( '[data-sv-play]' ).addEventListener( 'click', function () {
+			self.togglePlay();
+		} );
+		this.$( '[data-sv-mute]' ).addEventListener( 'click', function () {
+			self.toggleMute();
+		} );
+		this.$( '[data-sv-share]' ).addEventListener( 'click', function () {
+			self.share();
+		} );
+
+		// The picture: a tap pauses, a vertical swipe moves on.
+		var tap = this.$( '[data-sv-tap]' );
+		this.el.addEventListener( 'pointerdown', function ( event ) {
+			start = { x: event.clientX, y: event.clientY };
+		} );
+		this.el.addEventListener( 'pointerup', function ( event ) {
+			if ( ! start ) {
+				return;
+			}
+			var dx = event.clientX - start.x;
+			var dy = event.clientY - start.y;
+			start = null;
+			if ( Math.abs( dy ) > 50 && Math.abs( dy ) > Math.abs( dx ) ) {
+				self.swiped = true;
+				self.go( dy < 0 ? 1 : -1 );
+			}
+		} );
+		tap.addEventListener( 'click', function () {
+			if ( self.swiped ) {
+				self.swiped = false;
+				return;
+			}
+			self.togglePlay();
+		} );
+		this.el.addEventListener(
+			'wheel',
+			function ( event ) {
+				event.preventDefault();
+				if ( Math.abs( event.deltaY ) > 20 ) {
+					self.go( event.deltaY > 0 ? 1 : -1 );
+				}
+			},
+			{ passive: false }
+		);
+
+		this.onKey = function ( event ) {
+			var onButton = event.target.closest && event.target.closest( 'button, a' ) && event.target !== tap;
+			var actions = {
+				Escape: function () {
+					self.requestClose();
+				},
+				ArrowDown: function () {
+					self.go( 1 );
+				},
+				ArrowUp: function () {
+					self.go( -1 );
+				},
+				m: function () {
+					self.toggleMute();
+				},
+				k: function () {
+					self.togglePlay();
+				},
+				' ': onButton ? null : function () {
+					self.togglePlay();
+				},
+			};
+			if ( 'Tab' === event.key ) {
+				// Keep focus inside the dialog.
+				var focusable = Array.prototype.filter.call( self.el.querySelectorAll( 'button, a[href]' ), function ( el ) {
+					return el.offsetParent && ! el.disabled;
+				} );
+				var first = focusable[ 0 ];
+				var last = focusable[ focusable.length - 1 ];
+				if ( event.shiftKey && document.activeElement === first ) {
+					event.preventDefault();
+					last.focus();
+				} else if ( ! event.shiftKey && document.activeElement === last ) {
+					event.preventDefault();
+					first.focus();
+				}
+				return;
+			}
+			if ( actions[ event.key ] ) {
+				event.preventDefault();
+				actions[ event.key ]();
+			}
+		};
+		document.addEventListener( 'keydown', this.onKey );
+	};
+
+	ShortsViewer.prototype.requestClose = function () {
+		if ( history.state && history.state.bdtvShorts ) {
+			history.back();
+		} else {
+			this.close();
+		}
+	};
+
+	ShortsViewer.prototype.close = function () {
+		this.closed = true;
+		clearInterval( this.timer );
+		document.removeEventListener( 'keydown', this.onKey );
+		if ( this.player && this.player.destroy ) {
+			this.player.destroy();
+		}
+		this.el.remove();
+		document.documentElement.classList.remove( 'has-shorts-viewer' );
+		this.resume.forEach( function ( stage ) {
+			stage.player.playVideo();
+		} );
+		if ( this.fromUrl ) {
+			var url = new URL( window.location.href );
+			url.searchParams.delete( 'v' );
+			history.replaceState( null, '', url );
+		}
+		if ( this.opener ) {
+			this.opener.focus( { preventScroll: true } );
+		}
+		viewer = null;
+	};
+
+	function openShort( card, fromUrl ) {
+		var cards = Array.prototype.slice.call( card.closest( '[data-bdtv-shorts]' ).querySelectorAll( '[data-bdtv-short]' ) );
+		viewer = new ShortsViewer( cards, cards.indexOf( card ), card, fromUrl );
+	}
+
+	if ( shortsTemplate ) {
+		document.addEventListener( 'click', function ( event ) {
+			var card = event.target.closest( '[data-bdtv-short]' );
+			if ( ! card || viewer || event.metaKey || event.ctrlKey || event.shiftKey ) {
+				return;
+			}
+			event.preventDefault();
+			openShort( card, false );
+		} );
+		window.addEventListener( 'popstate', function () {
+			if ( viewer && ! viewer.fromUrl ) {
+				viewer.close();
+			}
+		} );
+
+		// Shorts page: ?v=ID (a shared link) opens that Short.
+		var linked = document.querySelector( '[data-bdtv-shorts-open]' );
+		if ( linked ) {
+			var target = linked.querySelector( '[data-bdtv-short="' + linked.getAttribute( 'data-bdtv-shorts-open' ) + '"]' );
+			if ( target ) {
+				openShort( target, true );
+			}
+		}
+	}
+
+	/*
+	 * Shorts page hero: fanned cards, the middle one lifted (shorts.css).
+	 * Moves on every five seconds until a visitor takes over; a side card
+	 * comes to the middle when picked, the middle one opens the viewer.
+	 */
+	document.querySelectorAll( '[data-bdtv-coverflow]' ).forEach( function ( hero ) {
+		var deck = hero.querySelector( '[data-cf-deck]' );
+		var items = Array.prototype.slice.call( deck.querySelectorAll( '[data-cf-item]' ) );
+		var caption = hero.querySelector( '.shorts-hero__caption' );
+		var total = items.length;
+		var active = 0;
+		var timer = null;
+		var held = false;
+		var start = null;
+		var swiped = false;
+		// Steps from the middle: offset in card widths, scale, opacity, brightness.
+		var spots = [ [ 0, 1, 1, 1 ], [ 0.62, 0.84, 1, 0.6 ], [ 1.08, 0.7, 1, 0.42 ], [ 1.42, 0.58, 0, 0.4 ] ];
+
+		function place( announce ) {
+			items.forEach( function ( item, i ) {
+				var d = i - active;
+				if ( d > total / 2 ) {
+					d -= total;
+				} else if ( d < -total / 2 ) {
+					d += total;
+				}
+				var away = Math.abs( d );
+				var spot = spots[ Math.min( away, 3 ) ];
+				item.style.setProperty( '--x', ( d < 0 ? -1 : 1 ) * spot[ 0 ] );
+				item.style.setProperty( '--s', spot[ 1 ] );
+				item.style.setProperty( '--o', spot[ 2 ] );
+				item.style.setProperty( '--b', spot[ 3 ] );
+				item.style.setProperty( '--z', 10 - away );
+				item.classList.toggle( 'is-active', 0 === d );
+				item.classList.toggle( 'is-hidden', away >= 3 );
+				item.querySelector( 'a' ).tabIndex = 0 === d ? 0 : -1;
+			} );
+
+			var current = items[ active ];
+			var link = current.querySelector( 'a' );
+			hero.querySelector( '[data-cf-index]' ).textContent = String( active + 1 ).padStart( 2, '0' );
+			hero.querySelector( '[data-cf-title]' ).textContent = link.getAttribute( 'data-title' );
+			hero.querySelector( '[data-cf-meta]' ).textContent = current.getAttribute( 'data-meta' );
+			hero.style.setProperty( '--hero-img', 'url("' + current.querySelector( 'img' ).src + '")' );
+			if ( announce ) {
+				caption.classList.remove( 'is-in' );
+				void caption.offsetWidth;
+				caption.classList.add( 'is-in' );
+			}
+		}
+
+		function go( step ) {
+			active = ( active + step + total ) % total;
+			place( true );
+		}
+
+		function restart() {
+			clearInterval( timer );
+			if ( held || reduceMotion ) {
+				return;
+			}
+			timer = setInterval( function () {
+				// Not behind the viewer.
+				if ( ! viewer ) {
+					go( 1 );
+				}
+			}, 5000 );
+		}
+
+		function hold( on ) {
+			held = on;
+			restart();
+		}
+
+		hero.querySelector( '[data-cf-prev]' ).addEventListener( 'click', function () {
+			go( -1 );
+		} );
+		hero.querySelector( '[data-cf-next]' ).addEventListener( 'click', function () {
+			go( 1 );
+		} );
+
+		// A side card comes to the middle instead of opening (capture runs
+		// before the viewer's click handler on the document).
+		deck.addEventListener(
+			'click',
+			function ( event ) {
+				var item = event.target.closest( '[data-cf-item]' );
+				if ( ! item ) {
+					return;
+				}
+				if ( swiped || ! item.classList.contains( 'is-active' ) ) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+				if ( ! swiped && ! item.classList.contains( 'is-active' ) ) {
+					active = items.indexOf( item );
+					place( true );
+				}
+				swiped = false;
+			},
+			true
+		);
+
+		deck.addEventListener( 'pointerdown', function ( event ) {
+			start = { x: event.clientX, y: event.clientY };
+			// A touch swipe has no click to clear the flag.
+			swiped = false;
+		} );
+		deck.addEventListener( 'pointerup', function ( event ) {
+			if ( ! start ) {
+				return;
+			}
+			var dx = event.clientX - start.x;
+			var dy = event.clientY - start.y;
+			start = null;
+			if ( Math.abs( dx ) > 40 && Math.abs( dx ) > Math.abs( dy ) ) {
+				swiped = true;
+				go( dx < 0 ? 1 : -1 );
+			}
+		} );
+		deck.addEventListener( 'dragstart', function ( event ) {
+			event.preventDefault();
+		} );
+
+		hero.addEventListener( 'keydown', function ( event ) {
+			var step = { ArrowRight: 1, ArrowLeft: -1 }[ event.key ];
+			if ( step ) {
+				event.preventDefault();
+				go( step );
+				items[ active ].querySelector( 'a' ).focus( { preventScroll: true } );
+			}
+		} );
+
+		hero.addEventListener( 'mouseenter', function () {
+			hold( true );
+		} );
+		hero.addEventListener( 'mouseleave', function () {
+			hold( false );
+		} );
+		hero.addEventListener( 'focusin', function () {
+			hold( true );
+		} );
+		hero.addEventListener( 'focusout', function ( event ) {
+			if ( ! hero.contains( event.relatedTarget ) ) {
+				hold( false );
+			}
+		} );
+
+		place( false );
+		restart();
+	} );
 }() );

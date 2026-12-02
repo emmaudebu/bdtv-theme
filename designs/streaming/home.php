@@ -164,6 +164,7 @@ $schedule_url = bdtv_page_url( 'program-schedules' ) ?: bdtv_page_url( 'programm
 			)
 		);
 	}
+	bdtv_shorts_row( 'latest' );
 
 	foreach ( $flagships as $flagship ) {
 		$videos = bdtv_programme_videos( $flagship, 12 );
@@ -183,6 +184,7 @@ $schedule_url = bdtv_page_url( 'program-schedules' ) ?: bdtv_page_url( 'programm
 			)
 		);
 	}
+	bdtv_shorts_row( 'programmes' );
 
 	get_template_part(
 		'template-parts/row',
@@ -195,5 +197,6 @@ $schedule_url = bdtv_page_url( 'program-schedules' ) ?: bdtv_page_url( 'programm
 			'shows'  => bdtv_get_programmes(),
 		)
 	);
+	bdtv_shorts_row( 'footer' );
 	?>
 </div>

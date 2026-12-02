@@ -150,6 +150,8 @@ if ( $featured ) {
 		</section>
 	<?php endif; ?>
 
+	<?php bdtv_shorts_row( 'latest' ); ?>
+
 	<?php foreach ( $flagships as $flagship ) : ?>
 		<?php
 		$videos = bdtv_programme_videos( $flagship, 5 );
@@ -179,6 +181,8 @@ if ( $featured ) {
 		</section>
 	<?php endforeach; ?>
 
+	<?php bdtv_shorts_row( 'programmes' ); ?>
+
 	<?php if ( $programmes ) : ?>
 		<section class="nx-section" aria-labelledby="nx-programmes">
 			<header class="nx-section__head">
@@ -207,5 +211,7 @@ if ( $featured ) {
 			</ul>
 		</section>
 	<?php endif; ?>
+
+	<?php bdtv_shorts_row( 'footer' ); ?>
 
 </div>

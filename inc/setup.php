@@ -56,7 +56,9 @@ add_action(
 				/* translators: %d: minutes. */
 				'minLeft'    => __( '%d min left', 'bdtv' ),
 				'floating'   => bdtv_floating_player(),
-				'persist'    => bdtv_mini_persist(),
+				// The Shorts page has its own viewer: no mini player there, and a
+				// video carried from the page before waits for the next page.
+				'persist'    => bdtv_mini_persist() && ! bdtv_is_shorts_page(),
 				'channel'    => bdtv_channel_url(),
 			)
 		);
@@ -187,6 +189,7 @@ function bdtv_nav_items() {
 	$items = array(
 		array( home_url( '/' ), __( 'Home', 'bdtv' ), is_front_page() ),
 		array( bdtv_page_url( 'channel' ), __( 'Channel', 'bdtv' ), is_page( 'channel' ) ),
+		array( bdtv_shorts_enabled() ? bdtv_shorts_url() : '', __( 'Shorts', 'bdtv' ), bdtv_is_shorts_page() ),
 		array( $programmes ? get_permalink( $programmes ) : '', __( 'Programmes', 'bdtv' ), $in_shows ),
 		array( get_option( 'page_for_posts' ) ? bdtv_blog_url() : '', __( 'Insights', 'bdtv' ), $in_posts ),
 	);
@@ -285,7 +288,7 @@ add_filter(
 add_action(
 	'wp_footer',
 	function () {
-		if ( ! bdtv_mini_persist() || ! empty( $GLOBALS['bdtv_stages'] ) || is_admin() ) {
+		if ( ! bdtv_mini_persist() || ! empty( $GLOBALS['bdtv_stages'] ) || is_admin() || bdtv_is_shorts_page() ) {
 			return;
 		}
 		$placeholder = array(

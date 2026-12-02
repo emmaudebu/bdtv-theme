@@ -1210,6 +1210,116 @@ body.bdtv-admin-screen #wpfooter {
 	display: none;
 }
 
+/* Shorts: where the row sits on the homepage */
+
+.bx-page {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	height: 150px;
+	padding: 18px 26px;
+	border-bottom: 1px solid var(--bx-line);
+	background: linear-gradient(180deg, #f7f8fa, #eff1f5);
+}
+
+:where(.bx-page) i {
+	display: block;
+	flex: none;
+	height: 12px;
+	border-radius: 3px;
+	background: #c9ced8;
+	order: 20;
+}
+
+.bx-page .h {
+	height: 8px;
+	background: #9aa1ad;
+	order: 10;
+}
+
+.bx-page i:nth-of-type(3) {
+	order: 40;
+}
+
+.bx-page i:nth-of-type(4) {
+	order: 50;
+}
+
+.bx-page .f {
+	height: 14px;
+	margin-top: auto;
+	background: #1b2130;
+	order: 60;
+}
+
+.bx-page .s {
+	flex: none;
+	height: 30px;
+	border-radius: 4px;
+	background: repeating-linear-gradient(90deg, var(--bx-red) 0 14%, transparent 14% 17.2%);
+	box-shadow: 0 8px 16px -10px rgb(215 16 44 / 0.7);
+	order: 30;
+}
+
+.bx-page--programmes .s {
+	order: 45;
+}
+
+.bx-page--footer .s {
+	order: 55;
+}
+
+/* Two fields side by side */
+
+.bx-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 24px;
+}
+
+/* Segmented control: radio buttons as one pill */
+
+.bx-segment {
+	display: inline-flex;
+	align-self: flex-start;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid var(--bx-line);
+	border-radius: 12px;
+	background: var(--bx-bg);
+}
+
+.bx-segment__item {
+	position: relative;
+	cursor: pointer;
+}
+
+.bx-segment__item input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.bx-segment__item span {
+	display: block;
+	padding: 8px 16px;
+	border-radius: 9px;
+	color: var(--bx-muted);
+	font: 600 13px/1.2 var(--bx-font);
+	transition: background 150ms, color 150ms, box-shadow 150ms;
+}
+
+.bx-segment__item input:checked + span {
+	background: var(--bx-card);
+	box-shadow: var(--bx-shadow);
+	color: var(--bx-ink);
+}
+
+.bx-segment__item input:focus-visible + span {
+	outline: 2px solid var(--bx-red);
+	outline-offset: 1px;
+}
+
 .bx-checks__title {
 	color: #9aa1ad;
 	font-size: 11px;
