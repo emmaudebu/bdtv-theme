@@ -194,9 +194,23 @@ function bdtv_stage( $video, $args = array() ) {
 		return;
 	}
 	$duration = bdtv_duration( $video['duration'] );
+	$GLOBALS['bdtv_stages'] = ( $GLOBALS['bdtv_stages'] ?? 0 ) + 1;
 	?>
 	<div class="stage<?php echo $args['live'] ? ' is-live' : ''; ?><?php echo $args['class'] ? ' ' . esc_attr( $args['class'] ) : ''; ?>" data-theme="<?php echo esc_attr( bdtv_dark_theme() ); ?>" data-bdtv-player data-video-id="<?php echo esc_attr( $video['id'] ); ?>"<?php echo $args['autoplay'] ? ' data-autoplay' : ''; ?>>
 		<div class="stage__screen" data-bdtv-screen>
+			<?php // Shown only while docked as the mini player (main.js). ?>
+			<div class="stage__mini-head">
+				<span class="stage__mini-text">
+					<span class="stage__mini-label"><span class="dot" aria-hidden="true"></span><span class="stage__mini-now"><?php esc_html_e( 'Now playing', 'bdtv' ); ?></span><span class="stage__mini-live"><?php esc_html_e( 'Live', 'bdtv' ); ?></span></span>
+					<span class="stage__mini-title" data-bdtv-mini-title><?php echo esc_html( $video['title'] ); ?></span>
+				</span>
+				<button class="stage__mini-btn" type="button" data-bdtv-float-back aria-label="<?php esc_attr_e( 'Back to the video', 'bdtv' ); ?>" title="<?php esc_attr_e( 'Back to the video', 'bdtv' ); ?>">
+					<?php echo bdtv_icon( 'expand' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</button>
+				<button class="stage__mini-btn" type="button" data-bdtv-float-close aria-label="<?php esc_attr_e( 'Close the mini player', 'bdtv' ); ?>" title="<?php esc_attr_e( 'Close', 'bdtv' ); ?>">
+					<?php echo bdtv_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</button>
+			</div>
 			<div class="stage__media" data-bdtv-media>
 				<img class="stage__poster" data-bdtv-poster src="<?php echo esc_url( $video['thumb_large'] ); ?>" alt="" width="1280" height="720">
 				<span class="stage__scrim" aria-hidden="true"></span>
@@ -237,12 +251,6 @@ function bdtv_stage( $video, $args = array() ) {
 						<span class="dot" aria-hidden="true"></span><span data-bdtv-live-label><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
 					</button>
 					<span class="controls__spacer"></span>
-					<button class="controls__float btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-float-back aria-label="<?php esc_attr_e( 'Back to the video', 'bdtv' ); ?>">
-						<?php echo bdtv_icon( 'back', 'controls__up' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					</button>
-					<button class="controls__float btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-float-close aria-label="<?php esc_attr_e( 'Close the mini player', 'bdtv' ); ?>">
-						<?php echo bdtv_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					</button>
 					<button class="btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-fullscreen aria-label="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-enter="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-exit="<?php esc_attr_e( 'Exit full screen', 'bdtv' ); ?>">
 						<?php echo bdtv_icon( 'expand', 'controls__expand' ) . bdtv_icon( 'collapse', 'controls__collapse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</button>

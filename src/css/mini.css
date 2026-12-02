@@ -1,0 +1,238 @@
+/*
+ * Mini player: a playing video that scrolls out of view (or carries on from
+ * another page) docks in a corner as a framed glass card. The header and
+ * controls sit outside the picture, as YouTube's terms require, and the
+ * picture stays above YouTube's 200px minimum.
+ *
+ * In the utilities layer, after mobile.css, so the docked look wins over each
+ * design's own stage styles.
+ */
+
+@layer utilities {
+	.stage__mini-head {
+		display: none;
+	}
+
+	html .stage .stage__screen.is-floating {
+		position: fixed;
+		bottom: 20px;
+		z-index: 80;
+		display: flex;
+		flex-direction: column;
+		width: 392px;
+		max-width: calc(100vw - 40px);
+		overflow: hidden;
+		padding: 0 0 2px;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		border-radius: 22px;
+		background:
+			radial-gradient(120% 70% at 100% 0%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent 60%),
+			linear-gradient(180deg, rgb(26 30 42 / 0.94), rgb(9 11 17 / 0.97));
+		box-shadow:
+			0 32px 80px -24px rgb(0 0 0 / 0.8),
+			0 12px 24px -12px rgb(0 0 0 / 0.45),
+			inset 0 1px 0 rgb(255 255 255 / 0.07);
+		color: #fff;
+		-webkit-backdrop-filter: blur(18px) saturate(1.3);
+		backdrop-filter: blur(18px) saturate(1.3);
+		animation: mini-in 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+	}
+
+	html .stage .stage__screen.is-float-right {
+		right: 20px;
+	}
+
+	html .stage .stage__screen.is-float-left {
+		left: 20px;
+	}
+
+	@keyframes mini-in {
+		from {
+			opacity: 0;
+			transform: translateY(24px) scale(0.94);
+		}
+	}
+
+	/* Header: Now playing / Live, the title, back and close. */
+
+	.is-floating .stage__mini-head {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 10px 8px 9px 16px;
+	}
+
+	.stage__mini-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 0;
+	}
+
+	.stage__mini-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: color-mix(in oklab, var(--color-primary) 70%, #fff);
+		font: 700 10px/12px var(--font-sans);
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.stage__mini-label .dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+
+	.stage__mini-live,
+	.stage.is-live .stage__mini-now {
+		display: none;
+	}
+
+	.stage.is-live .stage__mini-live {
+		display: inline;
+	}
+
+	.stage.is-live .stage__mini-label .dot {
+		animation: mini-pulse 1.6s ease-in-out infinite;
+	}
+
+	@keyframes mini-pulse {
+		50% {
+			box-shadow: 0 0 0 5px transparent;
+			opacity: 0.45;
+		}
+	}
+
+	.stage__mini-title {
+		overflow: hidden;
+		color: #fff;
+		font: 600 13.5px/1.3 var(--font-sans);
+		letter-spacing: -0.01em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.stage__mini-btn {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: rgb(255 255 255 / 0.75);
+		cursor: pointer;
+		transition: background 150ms, color 150ms;
+	}
+
+	.stage__mini-btn:hover {
+		background: rgb(255 255 255 / 0.1);
+		color: #fff;
+	}
+
+	.stage__mini-btn:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 1px;
+	}
+
+	.stage__mini-btn .icon {
+		width: 18px;
+		height: 18px;
+	}
+
+	/* Picture: inset with its own rounded corners. */
+
+	html .stage .is-floating .stage__media {
+		margin: 0 8px;
+		overflow: hidden;
+		border-radius: 15px;
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+	}
+
+	/* Controls: compact, on the card's glass. */
+
+	html .stage .is-floating .controls {
+		gap: 6px;
+		padding: 8px 12px 8px;
+		border-top: 0;
+		background: transparent;
+	}
+
+	.is-floating .controls__seek {
+		--range-thumb-size: 10px;
+	}
+
+	.is-floating .controls__volume,
+	.is-floating .controls__hint,
+	.is-floating [data-bdtv-fullscreen],
+	.is-floating .stage__badges,
+	.is-floating .stage__bar {
+		display: none;
+	}
+
+	.is-floating .controls__time {
+		font-size: 11px;
+		opacity: 0.75;
+	}
+
+	/* The spacer holding the docked player's place on the page. */
+
+	.stage__spacer {
+		border-radius: 18px;
+		background:
+			radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--color-primary) 18%, transparent), transparent 60%),
+			var(--inset);
+	}
+
+	/* The carried-over player has no page of its own to show. */
+
+	.stage--mini {
+		display: contents;
+	}
+
+	.stage--mini > .stage__body {
+		display: none;
+	}
+
+	/* Phones: across the bottom of the screen. */
+
+	@media (max-width: 767px) {
+		html .stage .stage__screen.is-floating {
+			right: 8px;
+			bottom: 8px;
+			left: 8px;
+			width: auto;
+			max-width: none;
+			border-radius: 20px;
+		}
+
+		.is-floating .stage__mini-head {
+			padding: 8px 6px 7px 14px;
+		}
+
+		html .stage .is-floating .stage__media {
+			margin: 0 6px;
+			border-radius: 13px;
+		}
+	}
+
+	/* Very narrow phones: the full width keeps the picture above 200px tall. */
+	@media (max-width: 380px) {
+		html .stage .is-floating .stage__media {
+			margin: 0;
+			border-radius: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html .stage .stage__screen.is-floating,
+		.stage.is-live .stage__mini-label .dot {
+			animation: none;
+		}
+	}
+}

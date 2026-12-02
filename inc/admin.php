@@ -328,6 +328,14 @@ function bdtv_settings_page() {
 							</label>
 						<?php endforeach; ?>
 					</div>
+					<label class="bx-card bx-switch-row">
+						<span>
+							<strong><?php esc_html_e( 'Keep playing on other pages', 'bdtv' ); ?></strong>
+							<small><?php esc_html_e( 'When a visitor opens another page while a video is playing, it carries on in the mini player from the same moment (live streams rejoin live). A page with its own player of the same video picks up where it left off.', 'bdtv' ); ?></small>
+						</span>
+						<input type="hidden" name="bdtv_mini_persist" value="off">
+						<input class="bx-switch" type="checkbox" role="switch" name="bdtv_mini_persist" value="on" <?php checked( bdtv_mini_persist() ); ?>>
+					</label>
 
 					<h3 class="bx-group-title"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span><?php esc_html_e( 'Phones', 'bdtv' ); ?></h3>
 					<p class="bx-group-text"><?php esc_html_e( 'Screens under 768px wide. The switch is hidden on phones, so everyone sees this layout.', 'bdtv' ); ?></p>

@@ -280,6 +280,7 @@
 					iv_load_policy: 3,
 					playsinline: 1,
 					cc_load_policy: 0,
+					start: self.startAt || 0,
 				},
 				events: {
 					onReady: function () {
@@ -322,6 +323,16 @@
 			this.unmute();
 		}
 		this.player.playVideo();
+		// Browsers may refuse sound after a page change: carry on muted instead.
+		if ( this.mini && this.wantSound ) {
+			setTimeout( function () {
+				var state = self.player ? self.player.getPlayerState() : 1;
+				if ( 1 !== state && 3 !== state ) {
+					self.player.mute();
+					self.player.playVideo();
+				}
+			}, 2500 );
+		}
 		this.sync();
 		this.timer = setInterval( function () {
 			self.sync();
@@ -338,6 +349,10 @@
 		var button = this.$( '[data-bdtv-toggle]' );
 		button.setAttribute( 'aria-label', button.getAttribute( playing ? 'data-label-pause' : 'data-label-play' ) );
 		// Back to the BDTV poster instead of YouTube's end screen.
+		if ( state === YTState.ENDED && this.mini ) {
+			this.closeMini();
+			return;
+		}
 		if ( state === YTState.ENDED ) {
 			var next = nextInPlaylist();
 			if ( next ) {
@@ -465,6 +480,7 @@
 		if ( poster ) {
 			poster.src = item.getAttribute( 'data-thumb' );
 		}
+		this.$( '[data-bdtv-mini-title]' ).textContent = item.getAttribute( 'data-title' );
 		this.time.textContent = '0:00 / ' + ( item.getAttribute( 'data-duration' ) || '0:00' );
 		this.seek.value = 0;
 
@@ -487,6 +503,9 @@
 	Stage.prototype.setupFloat = function () {
 		var self = this;
 		this.floatSide = l10n.floating;
+		if ( this.mini ) {
+			return;
+		}
 		if ( ! this.floatSide || 'off' === this.floatSide || ! ( 'IntersectionObserver' in window ) ) {
 			return;
 		}
@@ -553,6 +572,19 @@
 			}
 		}
 		this.floating = true;
+	};
+
+	/**
+	 * Close the carried-over player and forget the video.
+	 */
+	Stage.prototype.closeMini = function () {
+		clearInterval( this.timer );
+		if ( this.player ) {
+			this.player.destroy();
+			this.player = null;
+		}
+		this.el.remove();
+		forgetMini();
 	};
 
 	Stage.prototype.unfloat = function () {
@@ -661,6 +693,97 @@
 		return new Stage( el );
 	} );
 	var mainStage = stages[ 0 ];
+
+	/*
+	 * Keep playing on other pages (Settings → BDTV → Mini player): leaving a
+	 * page while a video plays remembers it and the moment it reached; the
+	 * next page resumes it in the mini player, or in its own player when it
+	 * shows the same video.
+	 */
+	var MINI_KEY = 'bdtv-mini';
+	var miniStage = null;
+
+	function forgetMini() {
+		try {
+			sessionStorage.removeItem( MINI_KEY );
+		} catch ( e ) {}
+	}
+
+	function rememberMini() {
+		var playing = ( miniStage ? [ miniStage ] : [] ).concat( stages ).filter( function ( stage ) {
+			var state = stage.player && stage.player.getPlayerState ? stage.player.getPlayerState() : -1;
+			return 1 === state || 3 === state;
+		} )[ 0 ];
+		if ( ! playing ) {
+			forgetMini();
+			return;
+		}
+		var title = playing.$( '[data-bdtv-mini-title]' );
+		try {
+			sessionStorage.setItem(
+				MINI_KEY,
+				JSON.stringify( {
+					id: playing.el.getAttribute( 'data-video-id' ),
+					title: title ? title.textContent : '',
+					time: Math.floor( playing.player.getCurrentTime() || 0 ),
+					live: playing.el.classList.contains( 'is-live' ),
+					muted: playing.player.isMuted(),
+					at: Date.now(),
+				} )
+			);
+		} catch ( e ) {}
+	}
+
+	function storedMini() {
+		try {
+			var saved = JSON.parse( sessionStorage.getItem( MINI_KEY ) || 'null' );
+			// Only a fresh hand-over: an old one would surprise the visitor.
+			return saved && saved.id && Date.now() - saved.at < 30 * 60 * 1000 ? saved : null;
+		} catch ( e ) {
+			return null;
+		}
+	}
+
+	if ( l10n.persist ) {
+		window.addEventListener( 'pagehide', rememberMini );
+
+		var saved = storedMini();
+		var template = document.getElementById( 'bdtv-mini' );
+		var same = saved && stages.filter( function ( stage ) {
+			return stage.el.getAttribute( 'data-video-id' ) === saved.id;
+		} )[ 0 ];
+
+		if ( same && ! saved.live ) {
+			// This page plays the same video: pick up where it left off.
+			same.startAt = saved.time;
+		} else if ( saved && template && ! stages.length ) {
+			var el = template.content.firstElementChild.cloneNode( true );
+			el.setAttribute( 'data-video-id', saved.id );
+			el.classList.toggle( 'is-live', !! saved.live );
+			el.querySelector( '[data-bdtv-mini-title]' ).textContent = saved.title;
+			el.querySelector( '[data-bdtv-title]' ).textContent = saved.title;
+			el.querySelector( '[data-bdtv-poster]' ).src = 'https://i.ytimg.com/vi/' + encodeURIComponent( saved.id ) + '/hqdefault.jpg';
+			document.body.appendChild( el );
+
+			miniStage = Object.create( Stage.prototype );
+			miniStage.mini = true;
+			Stage.call( miniStage, el );
+			miniStage.startAt = saved.live ? 0 : saved.time;
+			var side = l10n.floating && 'off' !== l10n.floating ? l10n.floating : 'right';
+			miniStage.screen.classList.add( 'is-floating', 'is-float-' + side );
+			miniStage.floating = true;
+
+			el.querySelector( '[data-bdtv-float-back]' ).addEventListener( 'click', function () {
+				rememberMini();
+				window.location.href = l10n.channel + ( l10n.channel.indexOf( '?' ) > -1 ? '&' : '?' ) + 'v=' + encodeURIComponent( saved.id );
+			} );
+			el.querySelector( '[data-bdtv-float-close]' ).addEventListener( 'click', function () {
+				miniStage.closeMini();
+				miniStage = null;
+			} );
+			miniStage.start( !! saved.muted );
+		}
+	}
 
 	// Every player starts muted on load (browsers block sound until a click),
 	// unless the visitor prefers reduced motion.

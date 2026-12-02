@@ -56,6 +56,8 @@ add_action(
 				/* translators: %d: minutes. */
 				'minLeft'    => __( '%d min left', 'bdtv' ),
 				'floating'   => bdtv_floating_player(),
+				'persist'    => bdtv_mini_persist(),
+				'channel'    => bdtv_channel_url(),
 			)
 		);
 	}
@@ -275,5 +277,36 @@ add_filter(
 	'excerpt_more',
 	function () {
 		return '…';
+	}
+);
+
+// Pages without their own player get a template for the mini player that
+// carries a video on from the previous page (main.js).
+add_action(
+	'wp_footer',
+	function () {
+		if ( ! bdtv_mini_persist() || ! empty( $GLOBALS['bdtv_stages'] ) || is_admin() ) {
+			return;
+		}
+		$placeholder = array(
+			'id'          => '',
+			'title'       => '',
+			'description' => '',
+			'duration'    => 0,
+			'published'   => '',
+			'thumb'       => '',
+			'thumb_large' => BDTV_URI . '/assets/img/bdtv-logo.png',
+			'live'        => '',
+		);
+		echo '<template id="bdtv-mini">';
+		bdtv_stage(
+			$placeholder,
+			array(
+				'heading'  => 'p',
+				'autoplay' => false,
+				'class'    => 'stage--mini',
+			)
+		);
+		echo '</template>';
 	}
 );

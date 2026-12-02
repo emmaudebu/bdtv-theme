@@ -166,6 +166,15 @@ function bdtv_floating_player() {
 }
 
 /**
+ * Whether the mini player carries on when a visitor opens another page.
+ *
+ * @return bool
+ */
+function bdtv_mini_persist() {
+	return 'off' !== get_option( 'bdtv_mini_persist', 'on' );
+}
+
+/**
  * The homepage player layout on phones (under 768px wide), where the
  * switch is hidden; set separately in Settings → BDTV.
  *

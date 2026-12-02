@@ -167,6 +167,15 @@ add_action(
 		);
 		register_setting(
 			'bdtv',
+			'bdtv_mini_persist',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return 'on' === $value ? 'on' : 'off';
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_hero_layout_mobile',
 			array(
 				'sanitize_callback' => function ( $value ) {
