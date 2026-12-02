@@ -292,6 +292,22 @@ function bdtv_settings_page() {
 							</label>
 						<?php endforeach; ?>
 					</div>
+
+					<div class="bx-card bx-festive">
+						<span class="bx-festive__art" aria-hidden="true">&#127877;</span>
+						<div class="bx-field">
+							<span class="bx-label" id="bx-festive-label"><?php esc_html_e( 'Christmas decorations', 'bdtv' ); ?></span>
+							<p class="bx-help"><?php esc_html_e( 'A Santa hat on the header logo, Santa peeking over it now and then, and a little snow. Auto shows them from 1 December to 6 January.', 'bdtv' ); ?></p>
+						</div>
+						<div class="bx-segment" role="radiogroup" aria-labelledby="bx-festive-label">
+							<?php foreach ( bdtv_festive_choices() as $key => $label ) : ?>
+								<label class="bx-segment__item">
+									<input type="radio" name="bdtv_festive" value="<?php echo esc_attr( $key ); ?>" <?php checked( bdtv_festive_setting(), $key ); ?>>
+									<span><?php echo esc_html( $label ); ?></span>
+								</label>
+							<?php endforeach; ?>
+						</div>
+					</div>
 				</section>
 
 				<section class="bx-panel" id="player" data-bx-panel aria-labelledby="bx-player-title">

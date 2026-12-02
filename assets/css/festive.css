@@ -1,0 +1,211 @@
+/*
+ * Christmas decorations (inc/festive.php), loaded only while they show.
+ *
+ * Every logo the theme prints (headers, footers, the Control Room) gets a
+ * Santa hat swaying on its top-left corner, Santa leaning out from behind
+ * its right edge every ten seconds to wave, and snow drifting over it.
+ * Logos drawn as backgrounds (the login page, the wp-admin menu, the image
+ * placeholder on cards) get the hat.
+ *
+ * Plain CSS, not part of the Tailwind build, so it can load on its own.
+ */
+
+:root {
+	--festive-hat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cpath d='M8 36Q12 10 38 5q14-1 16 12l-5 3q-2-8-8-7-9 3 4 23z' fill='%23d7192d'/%3E%3Cpath d='M38 5q14-1 16 12l-5 3q-2-8-8-7z' fill='%23a90f22'/%3E%3Ccircle cx='53' cy='19' r='6' fill='%23fff'/%3E%3Crect x='2' y='32' width='48' height='12' rx='6' fill='%23fff'/%3E%3Crect x='2' y='38' width='48' height='6' rx='3' fill='%23e3e9f2'/%3E%3C/svg%3E");
+}
+
+.festive-logo {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	flex: none;
+	align-self: flex-start;
+}
+
+/* The logo sits in front of Santa, who hides behind it. */
+.festive-logo > img {
+	position: relative;
+	z-index: 1;
+}
+
+.festive {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.festive__hat {
+	position: absolute;
+	top: -15px;
+	left: -11px;
+	z-index: 2;
+	width: 31px;
+	filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+	transform-origin: 30% 85%;
+	animation: festive-sway 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes festive-sway {
+	from {
+		transform: rotate(-24deg);
+	}
+
+	to {
+		transform: rotate(-10deg);
+	}
+}
+
+/* Santa leans out from behind the logo's right edge, waves and hides. */
+.festive__santa {
+	position: absolute;
+	top: 50%;
+	right: 3px;
+	z-index: 0;
+	width: 27px;
+	transform: translate(0, -50%);
+	transform-origin: 20% 90%;
+	animation: festive-peek 10s ease-in-out 1.5s infinite;
+}
+
+@keyframes festive-peek {
+	0%,
+	58% {
+		transform: translate(0, -50%) rotate(0);
+	}
+
+	64% {
+		transform: translate(78%, -50%) rotate(16deg);
+	}
+
+	70% {
+		transform: translate(78%, -50%) rotate(6deg);
+	}
+
+	76% {
+		transform: translate(78%, -50%) rotate(18deg);
+	}
+
+	82% {
+		transform: translate(78%, -50%) rotate(10deg);
+	}
+
+	90%,
+	100% {
+		transform: translate(0, -50%) rotate(0);
+	}
+}
+
+.festive__snow {
+	position: absolute;
+	inset: -8px -6px -14px;
+	z-index: 3;
+	overflow: hidden;
+}
+
+.festive__snow i {
+	position: absolute;
+	top: 0;
+	left: var(--x);
+	width: var(--size);
+	height: var(--size);
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 4px rgb(255 255 255 / 0.8);
+	opacity: 0;
+	animation: festive-snow var(--d) linear var(--delay) infinite;
+}
+
+/* On light and warm pages, a pale blue snow that still shows. */
+[data-theme$="light"] .festive__snow i,
+[data-theme$="warm"] .festive__snow i {
+	background: #9cc3ef;
+	box-shadow: none;
+}
+
+@keyframes festive-snow {
+	0% {
+		opacity: 0;
+		transform: translate(0, 0);
+	}
+
+	15% {
+		opacity: 0.95;
+	}
+
+	85% {
+		opacity: 0.8;
+	}
+
+	100% {
+		opacity: 0;
+		transform: translate(var(--drift), 48px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.festive__hat {
+		animation: none;
+		transform: rotate(-18deg);
+	}
+
+	.festive__santa,
+	.festive__snow {
+		display: none;
+	}
+}
+
+/* Background logos: the hat alone */
+
+.login h1 {
+	position: relative;
+}
+
+.login h1::after,
+body.wp-admin:not(.folded) #adminmenuwrap::after,
+.card__thumb:not(:has(img))::after,
+.feature--story .feature__media:not(:has(img))::after {
+	content: "";
+	position: absolute;
+	background: var(--festive-hat) center / contain no-repeat;
+	filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+	transform-origin: 30% 85%;
+	pointer-events: none;
+	animation: festive-sway 3.2s ease-in-out infinite alternate;
+}
+
+/* Login: the 250 x 50 logo is centred in the heading. */
+.login h1::after {
+	top: -17px;
+	left: calc(50% - 125px - 12px);
+	width: 40px;
+	height: 34px;
+}
+
+/* wp-admin menu: the logo starts 22px in, 20px down, 30px tall. */
+body.wp-admin:not(.folded) #adminmenuwrap::after {
+	top: 8px;
+	left: 12px;
+	width: 31px;
+	height: 26px;
+}
+
+/* Card placeholder: a 16:9 box with the logo centred at 42% of its width. */
+.card__thumb:not(:has(img))::after,
+.feature--story .feature__media:not(:has(img))::after {
+	top: 42.5%;
+	left: 29%;
+	width: 8%;
+	aspect-ratio: 60 / 50;
+	translate: -38% -62%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.login h1::after,
+	body.wp-admin:not(.folded) #adminmenuwrap::after,
+	.card__thumb:not(:has(img))::after,
+	.feature--story .feature__media:not(:has(img))::after {
+		animation: none;
+		transform: rotate(-18deg);
+	}
+}
+

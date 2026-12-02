@@ -210,6 +210,15 @@ add_action(
 		);
 		register_setting(
 			'bdtv',
+			'bdtv_festive',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return isset( bdtv_festive_choices()[ $value ] ) ? $value : 'auto';
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_shorts',
 			array(
 				'sanitize_callback' => function ( $value ) {

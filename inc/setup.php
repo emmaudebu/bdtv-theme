@@ -169,11 +169,20 @@ function bdtv_logo( $class = 'brand__logo' ) {
 	$logo_id = (int) get_theme_mod( 'custom_logo' );
 	$name    = get_bloginfo( 'name' );
 	$file    = $logo_id ? get_attached_file( $logo_id ) : '';
+	// At Christmas every logo wears the decorations (inc/festive.php).
+	$festive = bdtv_is_festive();
+	if ( $festive ) {
+		echo '<span class="festive-logo">';
+	}
 	if ( $file && file_exists( $file ) ) {
 		echo wp_get_attachment_image( $logo_id, 'full', false, array( 'class' => $class, 'alt' => $name ) );
-		return;
+	} else {
+		printf( '<img class="%s" src="%s" alt="%s" width="1026" height="206">', esc_attr( $class ), esc_url( BDTV_URI . '/assets/img/bdtv-logo.png' ), esc_attr( $name ) );
 	}
-	printf( '<img class="%s" src="%s" alt="%s" width="1026" height="206">', esc_attr( $class ), esc_url( BDTV_URI . '/assets/img/bdtv-logo.png' ), esc_attr( $name ) );
+	if ( $festive ) {
+		bdtv_festive_decor();
+		echo '</span>';
+	}
 }
 
 /**

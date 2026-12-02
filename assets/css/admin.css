@@ -1269,6 +1269,36 @@ body.bdtv-admin-screen #wpfooter {
 	order: 55;
 }
 
+/* Christmas decorations */
+
+.bx-festive {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 20px;
+	margin-top: 20px;
+}
+
+.bx-festive__art {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	border-radius: 14px;
+	background: linear-gradient(135deg, #fdecef, #fff4e0);
+	font-size: 28px;
+}
+
+.bx-festive .bx-field {
+	flex: 1;
+	min-width: 220px;
+}
+
+.bx-festive .bx-segment {
+	align-self: center;
+}
+
 /* Two fields side by side */
 
 .bx-grid-2 {
