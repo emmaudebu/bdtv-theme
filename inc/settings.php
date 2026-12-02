@@ -158,6 +158,15 @@ add_action(
 		);
 		register_setting(
 			'bdtv',
+			'bdtv_floating_player',
+			array(
+				'sanitize_callback' => function ( $value ) {
+					return isset( bdtv_floating_choices()[ $value ] ) ? $value : 'right';
+				},
+			)
+		);
+		register_setting(
+			'bdtv',
 			'bdtv_hero_layout_mobile',
 			array(
 				'sanitize_callback' => function ( $value ) {

@@ -1164,6 +1164,52 @@ body.bdtv-admin-screen #wpfooter {
 	border-color: var(--bx-red);
 }
 
+/* Mini player diagrams */
+
+.bx-screen {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+	height: 150px;
+	padding: 22px 26px;
+	border-bottom: 1px solid var(--bx-line);
+	background: linear-gradient(180deg, #f7f8fa, #eff1f5);
+}
+
+:where(.bx-screen) i {
+	display: block;
+	height: 7px;
+	border-radius: 3px;
+	background: #c9ced8;
+}
+
+.bx-screen .t.s {
+	width: 70%;
+}
+
+.bx-screen .m {
+	position: absolute;
+	bottom: 16px;
+	width: 34%;
+	aspect-ratio: 16 / 10;
+	border-radius: 6px;
+	background: linear-gradient(135deg, #1b2130, #0d1017);
+	box-shadow: 0 10px 22px -8px rgb(13 16 23 / 0.6);
+}
+
+.bx-screen--right .m {
+	right: 18px;
+}
+
+.bx-screen--left .m {
+	left: 18px;
+}
+
+.bx-screen--off .m {
+	display: none;
+}
+
 /* Market tickers */
 
 .bx-tickers {

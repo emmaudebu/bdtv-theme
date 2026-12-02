@@ -237,6 +237,12 @@ function bdtv_stage( $video, $args = array() ) {
 						<span class="dot" aria-hidden="true"></span><span data-bdtv-live-label><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
 					</button>
 					<span class="controls__spacer"></span>
+					<button class="controls__float btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-float-back aria-label="<?php esc_attr_e( 'Back to the video', 'bdtv' ); ?>">
+						<?php echo bdtv_icon( 'back', 'controls__up' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
+					<button class="controls__float btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-float-close aria-label="<?php esc_attr_e( 'Close the mini player', 'bdtv' ); ?>">
+						<?php echo bdtv_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
 					<button class="btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-fullscreen aria-label="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-enter="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-exit="<?php esc_attr_e( 'Exit full screen', 'bdtv' ); ?>">
 						<?php echo bdtv_icon( 'expand', 'controls__expand' ) . bdtv_icon( 'collapse', 'controls__collapse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</button>

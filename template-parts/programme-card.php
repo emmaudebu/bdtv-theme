@@ -52,15 +52,17 @@ if ( 'compact' === $variant ) :
 			<?php endif; ?>
 		</span>
 		<span class="vcard__body">
-			<span class="vcard__head">
-				<span class="vcard__title"><?php echo esc_html( $title ); ?></span>
-				<?php if ( $episodes ) : ?>
-					<?php /* translators: %s: number of episodes. */ ?>
-					<span class="vcard__pill"><?php echo esc_html( sprintf( _n( '%s ep', '%s eps', $episodes, 'bdtv' ), number_format_i18n( $episodes ) ) ); ?></span>
-				<?php endif; ?>
-			</span>
-			<?php if ( $airtime ) : ?>
-				<span class="vcard__chips"><span class="vcard__chip"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $airtime ); ?></span></span>
+			<span class="vcard__title"><?php echo esc_html( $title ); ?></span>
+			<?php if ( $airtime || $episodes ) : ?>
+				<span class="vcard__meta">
+					<?php if ( $airtime ) : ?>
+						<span class="vcard__chip vcard__chip--show"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $airtime ); ?></span></span>
+					<?php endif; ?>
+					<?php if ( $episodes ) : ?>
+						<?php /* translators: %s: number of episodes. */ ?>
+						<span class="vcard__chip vcard__chip--time"><?php echo bdtv_icon( 'tv' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( sprintf( _n( '%s ep', '%s eps', $episodes, 'bdtv' ), number_format_i18n( $episodes ) ) ); ?></span></span>
+					<?php endif; ?>
+				</span>
 			<?php endif; ?>
 		</span>
 	</a>

@@ -91,6 +91,10 @@ The homepage starts the live stream, or the newest upload, muted on page load, b
 
 The control bar sits below the video, not on it, because YouTube's API policies forbid overlays on the embedded player. For the same reason YouTube's own title and logo, shown on hover, are left visible.
 
+**Mini player.** When a playing video scrolls out of view, its screen (video and controls) docks in a corner (BDTV → Homepage player → Mini player: bottom right, bottom left or off). The same element moves, so the video never reloads; a spacer holds its place, and the back and close buttons appear only while docked. It is 400px wide (full width on phones), above YouTube's 200×200 minimum.
+
+**Missing images.** A featured image whose file is missing from uploads counts as none on the front end, so cards show a branded placeholder instead of a broken image. Copy the uploads folder to the server to bring the real images back.
+
 ## Admin look
 
 The whole backend carries the BusinessDay look while this theme is active:

@@ -163,17 +163,16 @@
 
 		.vcard__title,
 		.row__item > .vcard .vcard__title {
-			font-size: 14px;
+			font-size: 13.5px;
 			line-height: 1.3;
 		}
 
 		.design-newsroom .vcard__title {
-			font-size: 15px;
+			font-size: 14.5px;
 		}
 
-		.vcard__chip,
-		.vcard__pill {
-			font-size: 11px;
+		.vcard__chip {
+			font-size: 10.5px;
 		}
 
 		/* Up Next */

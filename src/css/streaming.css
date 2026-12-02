@@ -336,6 +336,29 @@
 		grid-auto-columns: clamp(270px, 30vw, 400px);
 	}
 
+	/* Soft edges: cards fade out where the row continues (main.js marks the ends). */
+	.row__track {
+		--fade: 72px;
+		--fade-l: 0px;
+		--fade-r: var(--fade);
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+		mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+	}
+
+	.row.is-scrolled .row__track {
+		--fade-l: var(--fade);
+	}
+
+	.row.is-end .row__track {
+		--fade-r: 0px;
+	}
+
+	@media (max-width: 767px) {
+		.row__track {
+			--fade: 32px;
+		}
+	}
+
 	/* Video tile */
 
 	.tile {

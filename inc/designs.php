@@ -143,6 +143,29 @@ function bdtv_hero_layout() {
 }
 
 /**
+ * Where the mini player docks when a playing video scrolls out of view.
+ *
+ * @return array<string,string> Choice => label.
+ */
+function bdtv_floating_choices() {
+	return array(
+		'right' => __( 'Bottom right', 'bdtv' ),
+		'left'  => __( 'Bottom left', 'bdtv' ),
+		'off'   => __( 'Off', 'bdtv' ),
+	);
+}
+
+/**
+ * The mini player setting (Settings → BDTV).
+ *
+ * @return string right|left|off
+ */
+function bdtv_floating_player() {
+	$choice = (string) get_option( 'bdtv_floating_player', 'right' );
+	return isset( bdtv_floating_choices()[ $choice ] ) ? $choice : 'right';
+}
+
+/**
  * The homepage player layout on phones (under 768px wide), where the
  * switch is hidden; set separately in Settings → BDTV.
  *

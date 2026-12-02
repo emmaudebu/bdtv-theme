@@ -46,21 +46,20 @@ $url      = empty( $args['programme'] ) ? bdtv_channel_url( $video['id'] ) : bdt
 		<?php elseif ( $fresh ) : ?>
 			<span class="vcard__flag"><?php esc_html_e( 'New', 'bdtv' ); ?></span>
 		<?php endif; ?>
+		<?php if ( $duration && ! $live ) : ?>
+			<span class="vcard__duration"><?php echo esc_html( $duration ); ?></span>
+		<?php endif; ?>
 	</span>
+	<?php // The title gets the full width; programme and time share a row beneath it. ?>
 	<span class="vcard__body">
-		<span class="vcard__head">
-			<span class="vcard__title"><?php echo esc_html( $video['title'] ); ?></span>
-			<?php if ( $duration && ! $live ) : ?>
-				<span class="vcard__pill"><?php echo esc_html( $duration ); ?></span>
-			<?php endif; ?>
-		</span>
+		<span class="vcard__title"><?php echo esc_html( $video['title'] ); ?></span>
 		<?php if ( $show || $when ) : ?>
-			<span class="vcard__chips">
+			<span class="vcard__meta">
 				<?php if ( $show ) : ?>
-					<span class="vcard__chip"><?php echo bdtv_icon( 'tv' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $show ); ?></span>
+					<span class="vcard__chip vcard__chip--show"><?php echo bdtv_icon( 'tv' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $show ); ?></span></span>
 				<?php endif; ?>
 				<?php if ( $when ) : ?>
-					<span class="vcard__chip"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( $when ); ?></span>
+					<span class="vcard__chip vcard__chip--time"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $when ); ?></span></span>
 				<?php endif; ?>
 			</span>
 		<?php endif; ?>

@@ -2151,3 +2151,91 @@
 		color: var(--color-base-100);
 	}
 }
+
+/* Mini player: a playing video that scrolls out of view docks in a corner
+   (main.js). 400px wide keeps the picture above YouTube's 200px minimum. */
+@layer components {
+	.stage__screen.is-floating {
+		position: fixed;
+		bottom: 16px;
+		z-index: 80;
+		width: 400px;
+		max-width: calc(100vw - 32px);
+		overflow: hidden;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		border-radius: 14px;
+		background: #000;
+		box-shadow: 0 28px 60px -16px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.3);
+		animation: stage-dock 260ms cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	.stage__screen.is-float-right {
+		right: 16px;
+	}
+
+	.stage__screen.is-float-left {
+		left: 16px;
+	}
+
+	@media (max-width: 767px) {
+		.stage__screen.is-floating {
+			right: 8px;
+			bottom: 8px;
+			left: 8px;
+			width: auto;
+			max-width: none;
+		}
+	}
+
+	@keyframes stage-dock {
+		from {
+			opacity: 0;
+			transform: translateY(16px) scale(0.96);
+		}
+	}
+
+	.stage__spacer {
+		border-radius: inherit;
+		background:
+			radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--color-primary) 18%, transparent), transparent 60%),
+			var(--inset);
+	}
+
+	.controls__up {
+		transform: rotate(90deg);
+	}
+}
+
+/* Display states that must beat daisyUI's .btn, which lives in utilities. */
+@layer utilities {
+	.controls__float {
+		display: none;
+	}
+
+	.is-floating .controls__float {
+		display: inline-flex;
+	}
+
+	.is-floating .controls__volume,
+	.is-floating .controls__hint,
+	.is-floating [data-bdtv-fullscreen] {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stage__screen.is-floating {
+		animation: none;
+	}
+}
+
+/* Posts without a usable featured image: a branded placeholder, not a blank box. */
+@layer components {
+	.card__thumb:not(:has(img)),
+	.feature--story .feature__media:not(:has(img)) {
+		background:
+			url("../img/bdtv-logo.png") center / 42% auto no-repeat,
+			radial-gradient(circle at 75% 20%, color-mix(in oklab, var(--color-primary) 40%, transparent), transparent 60%),
+			linear-gradient(135deg, #0b0e15, #1a1f2b);
+	}
+}

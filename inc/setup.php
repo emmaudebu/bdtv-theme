@@ -55,6 +55,7 @@ add_action(
 				'goLive'     => __( 'Go Live', 'bdtv' ),
 				/* translators: %d: minutes. */
 				'minLeft'    => __( '%d min left', 'bdtv' ),
+				'floating'   => bdtv_floating_player(),
 			)
 		);
 	}
@@ -136,6 +137,22 @@ function bdtv_colour_switch( $class = '' ) {
 	</div>
 	<?php
 }
+
+// A featured image whose file is missing from uploads (e.g. never copied to
+// the server) counts as none on the front end, so templates show their
+// no-image look instead of a broken image.
+add_filter(
+	'has_post_thumbnail',
+	function ( $has, $post, $thumbnail_id ) {
+		if ( ! $has || is_admin() ) {
+			return $has;
+		}
+		$file = get_attached_file( (int) $thumbnail_id );
+		return $file && file_exists( $file );
+	},
+	10,
+	3
+);
 
 /**
  * Logo markup: the Customizer logo, else the bundled BusinessDay TV logo.

@@ -312,6 +312,23 @@ function bdtv_settings_page() {
 						<?php endforeach; ?>
 					</div>
 
+					<h3 class="bx-group-title"><span class="dashicons dashicons-format-video" aria-hidden="true"></span><?php esc_html_e( 'Mini player', 'bdtv' ); ?></h3>
+					<p class="bx-group-text"><?php esc_html_e( 'When a playing video scrolls out of view, keep it playing in a small window in a corner, with buttons to go back to it or close it. Applies to every player on the site. On phones it spans the bottom of the screen.', 'bdtv' ); ?></p>
+					<div class="bx-choices bx-choices--3">
+						<?php foreach ( bdtv_floating_choices() as $key => $label ) : ?>
+							<label class="bx-choice">
+								<input class="bx-choice__input" type="radio" name="bdtv_floating_player" value="<?php echo esc_attr( $key ); ?>" <?php checked( bdtv_floating_player(), $key ); ?>>
+								<span class="bx-screen bx-screen--<?php echo esc_attr( $key ); ?>" aria-hidden="true">
+									<i class="t"></i><i class="t s"></i><i class="t"></i><i class="t s"></i><b class="m"></b>
+								</span>
+								<span class="bx-choice__body">
+									<span class="bx-choice__title"><?php echo esc_html( $label ); ?><span class="bx-choice__check dashicons dashicons-yes" aria-hidden="true"></span></span>
+									<span class="bx-choice__text"><?php echo 'off' === $key ? esc_html__( 'The player stays where it is on the page.', 'bdtv' ) : esc_html__( 'The video keeps playing in a corner while visitors read on.', 'bdtv' ); ?></span>
+								</span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+
 					<h3 class="bx-group-title"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span><?php esc_html_e( 'Phones', 'bdtv' ); ?></h3>
 					<p class="bx-group-text"><?php esc_html_e( 'Screens under 768px wide. The switch is hidden on phones, so everyone sees this layout.', 'bdtv' ); ?></p>
 					<div class="bx-choices bx-choices--3">

@@ -115,6 +115,9 @@
 		function update() {
 			prev.disabled = track.scrollLeft < 8;
 			next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+			// Edge fades follow the scroll position (streaming.css).
+			row.classList.toggle( 'is-scrolled', ! prev.disabled );
+			row.classList.toggle( 'is-end', next.disabled );
 		}
 		function go( direction ) {
 			track.scrollBy( { left: direction * track.clientWidth * 0.85, behavior: reduceMotion ? 'auto' : 'smooth' } );
@@ -234,6 +237,7 @@
 		this.starting = false;
 		this.seeking = false;
 		this.bind();
+		this.setupFloat();
 	}
 
 	Stage.prototype.$ = function ( selector ) {
@@ -286,6 +290,7 @@
 							self.tidy();
 						}
 						self.changed( event.data );
+						self.checkFloat();
 					},
 				},
 			} );
@@ -472,6 +477,95 @@
 		} else {
 			this.start( false );
 		}
+	};
+
+	/*
+	 * Mini player: while a video plays out of view, the screen (video and
+	 * controls) is pinned to a corner. The same element moves, so the video
+	 * never reloads; a spacer of the same height holds its place on the page.
+	 */
+	Stage.prototype.setupFloat = function () {
+		var self = this;
+		this.floatSide = l10n.floating;
+		if ( ! this.floatSide || 'off' === this.floatSide || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+		this.observer = new window.IntersectionObserver(
+			function ( entries ) {
+				entries.forEach( function ( entry ) {
+					self.offView = entry.intersectionRatio < 0.35;
+					if ( ! self.offView ) {
+						self.floatDismissed = false;
+					}
+				} );
+				self.checkFloat();
+			},
+			{ threshold: [ 0, 0.35, 1 ] }
+		);
+		this.observer.observe( this.screen );
+
+		this.$( '[data-bdtv-float-back]' ).addEventListener( 'click', function () {
+			( self.spacer || self.screen ).scrollIntoView( { behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' } );
+		} );
+		this.$( '[data-bdtv-float-close]' ).addEventListener( 'click', function () {
+			self.floatDismissed = true;
+			if ( self.player ) {
+				self.player.pauseVideo();
+			}
+			self.checkFloat();
+		} );
+	};
+
+	Stage.prototype.checkFloat = function () {
+		if ( ! this.observer ) {
+			return;
+		}
+		var state = this.player && this.player.getPlayerState ? this.player.getPlayerState() : -1;
+		var playing = 1 === state || 3 === state;
+		// Once floating, a pause keeps it docked so the visitor can resume.
+		var want = this.offView && ! this.floatDismissed && ! document.fullscreenElement && ( this.floating || playing );
+		if ( want && ! this.floating ) {
+			this.float();
+		} else if ( ! want && this.floating ) {
+			this.unfloat();
+		}
+	};
+
+	Stage.prototype.float = function () {
+		this.spacer = document.createElement( 'div' );
+		this.spacer.className = 'stage__spacer';
+		this.spacer.style.height = this.screen.offsetHeight + 'px';
+		this.screen.parentNode.insertBefore( this.spacer, this.screen );
+		this.observer.unobserve( this.screen );
+		this.observer.observe( this.spacer );
+		this.screen.classList.add( 'is-floating', 'is-float-' + this.floatSide );
+		// A fixed element cannot rise above a stacking context it sits in (e.g.
+		// the hero's isolation), so lift each such ancestor while docked.
+		this.hosts = [];
+		for ( var node = this.screen.parentElement; node && node !== document.body; node = node.parentElement ) {
+			var css = window.getComputedStyle( node );
+			if ( 'isolate' === css.isolation || ( 'static' !== css.position && 'auto' !== css.zIndex ) || 'none' !== css.transform || 'none' !== css.filter ) {
+				this.hosts.push( { node: node, zIndex: node.style.zIndex, position: node.style.position } );
+				node.style.zIndex = '80';
+				if ( 'static' === css.position ) {
+					node.style.position = 'relative';
+				}
+			}
+		}
+		this.floating = true;
+	};
+
+	Stage.prototype.unfloat = function () {
+		this.screen.classList.remove( 'is-floating', 'is-float-left', 'is-float-right' );
+		( this.hosts || [] ).forEach( function ( host ) {
+			host.node.style.zIndex = host.zIndex;
+			host.node.style.position = host.position;
+		} );
+		this.observer.unobserve( this.spacer );
+		this.spacer.remove();
+		this.spacer = null;
+		this.observer.observe( this.screen );
+		this.floating = false;
 	};
 
 	Stage.prototype.bind = function () {
