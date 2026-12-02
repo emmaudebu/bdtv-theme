@@ -1,6 +1,6 @@
 <?php
 /**
- * Financial Newsroom: black top bar with the date and markets, then a
+ * Financial Newsroom: black top bar with the market ticker tape, then a
  * white masthead with a ruled navigation bar.
  *
  * @package BDTV
@@ -11,10 +11,8 @@ defined( 'ABSPATH' ) || exit;
 $watch = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 ?>
 <div class="nx-topbar" data-theme="<?php echo esc_attr( bdtv_dark_theme() ); ?>">
-	<div class="shell nx-topbar__inner">
-		<span class="nx-topbar__date"><?php echo esc_html( bdtv_lagos_now()->format( 'l, j F Y' ) ); ?> · Lagos</span>
-		<?php get_template_part( 'template-parts/markets', null, array( 'class' => 'nx-topbar__markets' ) ); ?>
-		<?php bdtv_colour_switch( 'mode-switch--header' ); ?>
+	<div class="nx-topbar__inner">
+		<?php get_template_part( 'template-parts/markets' ); ?>
 	</div>
 </div>
 
@@ -27,6 +25,7 @@ $watch = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 		</nav>
 
 		<div class="nx-masthead__actions">
+			<?php bdtv_colour_switch( 'mode-switch--header' ); ?>
 			<a class="btn btn-primary btn-sm nx-live" href="<?php echo esc_url( $watch ); ?>"><span class="sx-live__dot" aria-hidden="true"></span><?php esc_html_e( 'Watch Live', 'bdtv' ); ?></a>
 			<button class="menu-toggle btn btn-square btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="mobile-nav" data-bdtv-menu>
 				<span class="sr-only"><?php esc_html_e( 'Toggle navigation menu', 'bdtv' ); ?></span>

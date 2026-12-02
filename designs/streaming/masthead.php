@@ -10,9 +10,8 @@ defined( 'ABSPATH' ) || exit;
 $watch = is_front_page() ? '#live-stage' : home_url( '/#live-stage' );
 ?>
 <div class="sx-strip" data-theme="<?php echo esc_attr( bdtv_dark_theme() ); ?>">
-	<div class="shell sx-strip__inner">
+	<div class="sx-strip__inner">
 		<?php get_template_part( 'template-parts/markets' ); ?>
-		<span class="sx-strip__date"><?php echo esc_html( 'Lagos · ' . bdtv_lagos_now()->format( 'D j M' ) ); ?></span>
 	</div>
 </div>
 

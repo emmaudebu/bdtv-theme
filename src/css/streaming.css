@@ -37,23 +37,10 @@
 		border-bottom: 1px solid var(--color-base-300);
 	}
 
+	/* The ticker tape runs the full width of the screen. */
 	.sx-strip__inner {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--s-md);
 		min-height: 32px;
-	}
-
-	.sx-strip__inner::-webkit-scrollbar {
-		display: none;
-	}
-
-	.sx-strip__date {
-		flex: none;
-		color: var(--on-surface-variant);
-		font: 500 12px/16px var(--font-mono);
-		white-space: nowrap;
 	}
 
 	/* Header */
