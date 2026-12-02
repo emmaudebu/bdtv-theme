@@ -1821,16 +1821,23 @@
 
 /* Shared by both designs: market figures, admin preview bar, sticky offsets. */
 @layer components {
-	/* Market strip: TradingView's ticker tape fills the strip. */
+	/*
+	 * Market strip: TradingView's ticker tape fills the strip. The widget is
+	 * 78px tall: its own 1px rules, a 56px tape and a credit line beneath.
+	 * The strip shows the tape alone, which also keeps the height fixed while
+	 * the widget loads.
+	 */
 	.tape {
 		flex: 1;
 		min-width: 0;
-		min-height: 32px;
+		height: 56px;
+		overflow: hidden;
 	}
 
 	.tape tv-ticker-tape {
 		display: block;
 		width: 100%;
+		margin-top: -1px;
 	}
 
 	.design-preview {

@@ -111,7 +111,7 @@ The whole backend carries the BusinessDay look while this theme is active:
 The theme's settings live under **BDTV** in the admin menu: a branded screen with a status header (on air, YouTube connection, active design), channel figures, and one tab per section. One Save button saves every tab, and it returns to the tab you were on. Other plugins' notices are hidden on this screen. Old links to Settings → BDTV redirect here.
 
 - **YouTube.** API key (or `define( 'BDTV_YOUTUBE_API_KEY', '…' );` in `wp-config.php`) and channel ID. With no key set, a key saved by the old YouTube gallery plugins is used.
-- **Market strip.** TradingView's ticker tape (`tv-ticker-tape` web component, loaded as a module from widgets.tradingview-widget.com) of NGX stocks, dark in both designs, with TradingView's required credit. Edit the symbols (EXCHANGE:SYMBOL, e.g. NSENG:MTNN) or switch it off in the Market strip section; an empty list restores the default NGX list.
+- **Market strip.** TradingView's ticker tape (`tv-ticker-tape` web component, loaded as a module from widgets.tradingview-widget.com) of NGX stocks, dark in both designs. The strip is cropped to the tape itself (56px), so the credit line beneath it is hidden; TradingView's free-widget terms ask for that credit, so restore it (remove the height on `.tape` in src/css/theme.css) if they require it. Edit the symbols (EXCHANGE:SYMBOL, e.g. NSENG:MTNN) or switch it off in the Market strip section; an empty list restores the default NGX list.
 - **Broadcast schedule.** One line per programme, times in WAT:
   `08:00-11:00 | BDTV Breakfast Show | Newspaper Review · Big Story | /programmes/business-morning/`
   The homepage uses it for "Today on BDTV" and the live bar, and programmes use it for their airtime.
