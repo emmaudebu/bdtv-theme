@@ -111,7 +111,7 @@ The whole backend carries the BusinessDay look while this theme is active:
 The theme's settings live under **BDTV** in the admin menu: a branded screen with a status header (on air, YouTube connection, active design), channel figures, and one tab per section. One Save button saves every tab, and it returns to the tab you were on. Other plugins' notices are hidden on this screen. Old links to Settings → BDTV redirect here.
 
 - **YouTube.** API key (or `define( 'BDTV_YOUTUBE_API_KEY', '…' );` in `wp-config.php`) and channel ID. With no key set, a key saved by the old YouTube gallery plugins is used.
-- **Market strip.** CBN MPR and NGX ASI are typed in; each shows only when it has a value. USD/NGN and Brent are live (Yahoo Finance, refreshed every 10 minutes) and can be switched off.
+- **Market strip.** A scrolling ticker (pauses on hover or focus; a still, swipeable row for visitors who prefer reduced motion). CBN MPR and NGX ASI are typed in; each shows only when it has a value. Live instruments come from Yahoo Finance in one request, refreshed every 15 minutes in the background: naira against USD, GBP and EUR; Brent, WTI, natural gas, gold, silver and cocoa; Bitcoin; S&P 500, Dow, Nasdaq, FTSE 100 and JSE Top 40. Choose which appear, or switch live quotes off, in the Market strip section.
 - **Broadcast schedule.** One line per programme, times in WAT:
   `08:00-11:00 | BDTV Breakfast Show | Newspaper Review · Big Story | /programmes/business-morning/`
   The homepage uses it for "Today on BDTV" and the live bar, and programmes use it for their airtime.

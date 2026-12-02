@@ -43,8 +43,6 @@
 		justify-content: space-between;
 		gap: var(--s-md);
 		min-height: 32px;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 
 	.sx-strip__inner::-webkit-scrollbar {

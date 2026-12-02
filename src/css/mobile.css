@@ -42,6 +42,17 @@
 			--edge: 10px;
 		}
 
+		/* Market ticker gets the strip to itself */
+
+		.sx-strip__date,
+		.nx-topbar__date {
+			display: none;
+		}
+
+		.nx-topbar__markets {
+			margin-left: 0;
+		}
+
 		/* Section labels and headings */
 
 		.eyebrow,

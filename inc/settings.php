@@ -75,7 +75,7 @@ function bdtv_contact_details() {
 /**
  * Market strip values typed in by editors.
  *
- * @return array{mpr_value:string,mpr_change:string,asi_value:string,asi_change:string,live:bool}
+ * @return array{mpr_value:string,mpr_change:string,asi_value:string,asi_change:string,live:bool,symbols:string[]}
  */
 function bdtv_market_settings() {
 	return wp_parse_args(
@@ -86,6 +86,7 @@ function bdtv_market_settings() {
 			'asi_value'  => '',
 			'asi_change' => '',
 			'live'       => true,
+			'symbols'    => array_keys( bdtv_market_instruments() ),
 		)
 	);
 }
@@ -198,7 +199,10 @@ add_action(
 			array(
 				'sanitize_callback' => function ( $value ) {
 					$value = (array) $value;
-					$clean = array( 'live' => ! empty( $value['live'] ) );
+					$clean = array(
+						'live'    => ! empty( $value['live'] ),
+						'symbols' => array_values( array_intersect( (array) ( $value['symbols'] ?? array() ), array_keys( bdtv_market_instruments() ) ) ),
+					);
 					foreach ( array( 'mpr_value', 'mpr_change', 'asi_value', 'asi_change' ) as $field ) {
 						$clean[ $field ] = sanitize_text_field( $value[ $field ] ?? '' );
 					}

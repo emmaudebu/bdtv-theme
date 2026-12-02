@@ -103,6 +103,19 @@
 		} catch ( e ) {}
 	} );
 
+	/* Market ticker: a steady reading speed, however many items there are */
+
+	document.querySelectorAll( '[data-bdtv-ticker]' ).forEach( function ( ticker ) {
+		var list = ticker.querySelector( '.ticker__list' );
+		function pace() {
+			ticker.style.setProperty( '--ticker-duration', Math.max( 20, list.offsetWidth / 45 ) + 's' );
+		}
+		pace();
+		if ( document.fonts && document.fonts.ready ) {
+			document.fonts.ready.then( pace );
+		}
+	} );
+
 	/* Streaming rows: arrow buttons scroll by most of a screen */
 
 	document.querySelectorAll( '[data-bdtv-row]' ).forEach( function ( row ) {

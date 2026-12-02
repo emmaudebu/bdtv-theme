@@ -442,10 +442,34 @@ function bdtv_settings_page() {
 					<label class="bx-card bx-switch-row">
 						<span>
 							<strong><?php esc_html_e( 'Live quotes', 'bdtv' ); ?></strong>
-							<small><?php esc_html_e( 'Show USD/NGN and Brent crude, updated every 10 minutes.', 'bdtv' ); ?></small>
+							<small><?php esc_html_e( 'Currencies, commodities and world indices from Yahoo Finance, refreshed every 15 minutes. The strip scrolls as a ticker and pauses when hovered.', 'bdtv' ); ?></small>
 						</span>
 						<input class="bx-switch" type="checkbox" role="switch" name="bdtv_market[live]" value="1" <?php checked( $market['live'] ); ?>>
 					</label>
+					<div class="bx-card">
+						<h3 class="bx-card__title"><?php esc_html_e( 'Instruments in the ticker', 'bdtv' ); ?></h3>
+						<div class="bx-checks">
+							<?php
+							$groups = array(
+								__( 'Naira', 'bdtv' )       => array( 'usdngn', 'gbpngn', 'eurngn' ),
+								__( 'Commodities', 'bdtv' ) => array( 'brent', 'wti', 'gas', 'gold', 'silver', 'cocoa' ),
+								__( 'Markets', 'bdtv' )     => array( 'sp500', 'dow', 'nasdaq', 'ftse', 'jse', 'btc' ),
+							);
+							$instruments = bdtv_market_instruments();
+							foreach ( $groups as $group => $keys ) :
+								?>
+								<div class="bx-checks__group">
+									<span class="bx-checks__title"><?php echo esc_html( $group ); ?></span>
+									<?php foreach ( $keys as $key ) : ?>
+										<label class="bx-check">
+											<input type="checkbox" name="bdtv_market[symbols][]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, (array) $market['symbols'], true ) ); ?>>
+											<span><?php echo esc_html( $instruments[ $key ][0] ); ?></span>
+										</label>
+									<?php endforeach; ?>
+								</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
 				</section>
 
 				<section class="bx-panel" id="schedule" data-bx-panel aria-labelledby="bx-schedule-title">

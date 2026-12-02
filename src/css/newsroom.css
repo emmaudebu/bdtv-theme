@@ -44,8 +44,6 @@
 		align-items: center;
 		gap: 24px;
 		min-height: 38px;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 
 	.nx-topbar__inner::-webkit-scrollbar {
@@ -59,7 +57,7 @@
 	}
 
 	.nx-topbar__markets {
-		margin-left: auto;
+		margin-left: 8px;
 	}
 
 	.nx-topbar .mode-switch {
