@@ -12,7 +12,7 @@
 
 	@media (min-width: 768px) {
 		.design-streaming {
-			--edge: max(32px, calc((100vw - 1280px) / 2));
+			--edge: max(32px, calc((100% - 1280px) / 2));
 		}
 	}
 
@@ -313,12 +313,13 @@
 		grid-auto-columns: clamp(230px, 23vw, 300px);
 		grid-auto-flow: column;
 		gap: 18px;
-		margin: 0;
-		padding: 6px var(--edge) 18px;
+		/* Inside the page's content width (--edge matches the .shell gutter),
+		   so a row never runs off the screen. */
+		margin: 0 var(--edge);
+		padding: 6px 0 18px;
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		list-style: none;
-		scroll-padding-inline: var(--edge);
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
 	}
@@ -338,7 +339,7 @@
 
 	/* Soft edges: cards fade out where the row continues (main.js marks the ends). */
 	.row__track {
-		--fade: 72px;
+		--fade: 56px;
 		--fade-l: 0px;
 		--fade-r: var(--fade);
 		-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
@@ -355,7 +356,7 @@
 
 	@media (max-width: 767px) {
 		.row__track {
-			--fade: 32px;
+			--fade: 24px;
 		}
 	}
 
