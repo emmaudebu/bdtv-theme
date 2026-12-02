@@ -55,7 +55,7 @@ function bdtv_admin_sections() {
 		),
 		'markets'  => array(
 			'label' => __( 'Market strip', 'bdtv' ),
-			'hint'  => __( 'Rates and quotes', 'bdtv' ),
+			'hint'  => __( 'Ticker tape', 'bdtv' ),
 			'icon'  => 'dashicons-chart-line',
 		),
 		'schedule' => array(
@@ -107,6 +107,7 @@ add_action(
 		wp_enqueue_style( 'bdtv-admin-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		wp_enqueue_style( 'bdtv-admin', BDTV_URI . '/assets/css/admin.css', array( 'dashicons' ), BDTV_VERSION );
 		wp_enqueue_script( 'bdtv-admin', BDTV_URI . '/assets/js/admin.js', array(), BDTV_VERSION, true );
+		wp_enqueue_script_module( 'bdtv-ticker-tape', BDTV_TICKER_TAPE_SRC, array(), null );
 		wp_localize_script(
 			'bdtv-admin',
 			'bdtvAdmin',
@@ -228,7 +229,7 @@ function bdtv_settings_page() {
 		<?php if ( isset( $_GET['settings-updated'] ) || isset( $_GET['cache-cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 			<div class="bx-toast" role="status" data-bx-toast>
 				<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
-				<?php echo isset( $_GET['cache-cleared'] ) ? esc_html__( 'Cache cleared. Fresh videos and quotes load on the next visit.', 'bdtv' ) : esc_html__( 'Settings saved. Your changes are live.', 'bdtv' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<?php echo isset( $_GET['cache-cleared'] ) ? esc_html__( 'Cache cleared. Fresh videos load on the next visit.', 'bdtv' ) : esc_html__( 'Settings saved. Your changes are live.', 'bdtv' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 			</div>
 		<?php endif; ?>
 
@@ -409,65 +410,26 @@ function bdtv_settings_page() {
 				<section class="bx-panel" id="markets" data-bx-panel aria-labelledby="bx-markets-title">
 					<header class="bx-panel__head">
 						<h2 id="bx-markets-title"><?php esc_html_e( 'Market strip', 'bdtv' ); ?></h2>
-						<p><?php esc_html_e( 'The ticker across the top of every page. Each figure shows only when it has a value. Start a change with + or - to colour it green or red; any other text, such as HOLD, shows in gold.', 'bdtv' ); ?></p>
+						<p><?php esc_html_e( 'The ticker tape across the top of every page: live prices from TradingView, which updates them itself. Hovering a symbol shows its chart.', 'bdtv' ); ?></p>
 					</header>
-					<div class="bx-tickers">
-						<?php
-						$tickers = array(
-							'mpr' => array( __( 'CBN MPR', 'bdtv' ), '27.50%', 'HOLD' ),
-							'asi' => array( __( 'NGX ASI', 'bdtv' ), '140,250.10', '-0.79%' ),
-						);
-						foreach ( $tickers as $key => $ticker ) :
-							?>
-							<div class="bx-card bx-ticker" data-bx-ticker>
-								<div class="bx-ticker__preview" aria-hidden="true">
-									<span class="bx-ticker__name"><?php echo esc_html( $ticker[0] ); ?></span>
-									<span class="bx-ticker__value" data-bx-ticker-value><?php echo esc_html( $market[ $key . '_value' ] ?: '—' ); ?></span>
-									<span class="bx-ticker__change" data-bx-ticker-change><?php echo esc_html( $market[ $key . '_change' ] ); ?></span>
-								</div>
-								<div class="bx-row">
-									<div class="bx-field">
-										<?php /* translators: %s: market name. */ ?>
-										<label class="bx-label" for="bdtv_market_<?php echo esc_attr( $key ); ?>_value"><?php echo esc_html( sprintf( __( '%s value', 'bdtv' ), $ticker[0] ) ); ?></label>
-										<input class="bx-input" id="bdtv_market_<?php echo esc_attr( $key ); ?>_value" name="bdtv_market[<?php echo esc_attr( $key ); ?>_value]" value="<?php echo esc_attr( $market[ $key . '_value' ] ); ?>" placeholder="<?php echo esc_attr( $ticker[1] ); ?>" data-bx-ticker-input="value">
-									</div>
-									<div class="bx-field">
-										<label class="bx-label" for="bdtv_market_<?php echo esc_attr( $key ); ?>_change"><?php esc_html_e( 'Change', 'bdtv' ); ?></label>
-										<input class="bx-input" id="bdtv_market_<?php echo esc_attr( $key ); ?>_change" name="bdtv_market[<?php echo esc_attr( $key ); ?>_change]" value="<?php echo esc_attr( $market[ $key . '_change' ] ); ?>" placeholder="<?php echo esc_attr( $ticker[2] ); ?>" data-bx-ticker-input="change">
-									</div>
-								</div>
-							</div>
-						<?php endforeach; ?>
-					</div>
 					<label class="bx-card bx-switch-row">
 						<span>
-							<strong><?php esc_html_e( 'Live quotes', 'bdtv' ); ?></strong>
-							<small><?php esc_html_e( 'Currencies, commodities and world indices from Yahoo Finance, refreshed every 15 minutes. The strip scrolls as a ticker and pauses when hovered.', 'bdtv' ); ?></small>
+							<strong><?php esc_html_e( 'Show the ticker tape', 'bdtv' ); ?></strong>
+							<small><?php esc_html_e( 'Loads TradingView\'s widget on every page.', 'bdtv' ); ?></small>
 						</span>
-						<input class="bx-switch" type="checkbox" role="switch" name="bdtv_market[live]" value="1" <?php checked( $market['live'] ); ?>>
+						<input class="bx-switch" type="checkbox" role="switch" name="bdtv_market[enabled]" value="1" <?php checked( $market['enabled'] ); ?>>
 					</label>
 					<div class="bx-card">
-						<h3 class="bx-card__title"><?php esc_html_e( 'Instruments in the ticker', 'bdtv' ); ?></h3>
-						<div class="bx-checks">
-							<?php
-							$groups = array(
-								__( 'Naira', 'bdtv' )       => array( 'usdngn', 'gbpngn', 'eurngn' ),
-								__( 'Commodities', 'bdtv' ) => array( 'brent', 'wti', 'gas', 'gold', 'silver', 'cocoa' ),
-								__( 'Markets', 'bdtv' )     => array( 'sp500', 'dow', 'nasdaq', 'ftse', 'jse', 'btc' ),
-							);
-							$instruments = bdtv_market_instruments();
-							foreach ( $groups as $group => $keys ) :
-								?>
-								<div class="bx-checks__group">
-									<span class="bx-checks__title"><?php echo esc_html( $group ); ?></span>
-									<?php foreach ( $keys as $key ) : ?>
-										<label class="bx-check">
-											<input type="checkbox" name="bdtv_market[symbols][]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, (array) $market['symbols'], true ) ); ?>>
-											<span><?php echo esc_html( $instruments[ $key ][0] ); ?></span>
-										</label>
-									<?php endforeach; ?>
-								</div>
-							<?php endforeach; ?>
+						<div class="bx-field">
+							<label class="bx-label" for="bdtv_market_symbols"><?php esc_html_e( 'Symbols', 'bdtv' ); ?></label>
+							<textarea class="bx-input bx-input--mono" rows="5" spellcheck="false" id="bdtv_market_symbols" name="bdtv_market[symbols]"><?php echo esc_textarea( str_replace( ',', ', ', $market['symbols'] ) ); ?></textarea>
+							<p class="bx-help">
+								<?php esc_html_e( 'EXCHANGE:SYMBOL, separated by commas, in the order they scroll. NGX stocks use NSENG, e.g. NSENG:MTNN. Find others on tradingview.com. Leave it empty to restore the default list.', 'bdtv' ); ?>
+							</p>
+						</div>
+						<div class="bx-tape" aria-label="<?php esc_attr_e( 'Preview', 'bdtv' ); ?>">
+							<span class="bx-checks__title"><?php esc_html_e( 'Preview', 'bdtv' ); ?></span>
+							<tv-ticker-tape symbols="<?php echo esc_attr( $market['symbols'] ); ?>" item-size="compact" show-hover transparent theme="dark"></tv-ticker-tape>
 						</div>
 					</div>
 				</section>

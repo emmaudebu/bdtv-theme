@@ -42,7 +42,7 @@
 			--edge: 10px;
 		}
 
-		/* Market ticker gets the strip to itself */
+		/* The ticker tape gets the strip to itself */
 
 		.sx-strip__date,
 		.nx-topbar__date {

@@ -123,23 +123,6 @@
 		} );
 	} );
 
-	/* Market strip: preview each figure as the ticker will show it */
-
-	root.querySelectorAll( '[data-bx-ticker]' ).forEach( function ( card ) {
-		var value = card.querySelector( '[data-bx-ticker-value]' );
-		var change = card.querySelector( '[data-bx-ticker-change]' );
-		function update() {
-			var v = card.querySelector( '[data-bx-ticker-input="value"]' ).value.trim();
-			var c = card.querySelector( '[data-bx-ticker-input="change"]' ).value.trim();
-			value.textContent = v || '—';
-			change.textContent = c;
-			change.classList.toggle( 'is-up', '+' === c.charAt( 0 ) );
-			change.classList.toggle( 'is-down', '-' === c.charAt( 0 ) );
-		}
-		card.addEventListener( 'input', update );
-		update();
-	} );
-
 	/* Unsaved changes */
 
 	var form = root.querySelector( '[data-bx-form]' );

@@ -73,22 +73,24 @@ function bdtv_contact_details() {
 }
 
 /**
- * Market strip values typed in by editors.
+ * Market strip settings: on or off, and TradingView symbols.
  *
- * @return array{mpr_value:string,mpr_change:string,asi_value:string,asi_change:string,live:bool,symbols:string[]}
+ * @return array{enabled:bool,symbols:string}
  */
 function bdtv_market_settings() {
-	return wp_parse_args(
+	$settings = wp_parse_args(
 		(array) get_option( 'bdtv_market', array() ),
 		array(
-			'mpr_value'  => '',
-			'mpr_change' => '',
-			'asi_value'  => '',
-			'asi_change' => '',
-			'live'       => true,
-			'symbols'    => array_keys( bdtv_market_instruments() ),
+			'enabled' => true,
+			'symbols' => bdtv_market_default_symbols(),
 		)
 	);
+	// Settings saved by the previous strip held a list of instruments.
+	if ( ! is_string( $settings['symbols'] ) || '' === $settings['symbols'] ) {
+		$settings['symbols'] = bdtv_market_default_symbols();
+	}
+	$settings['enabled'] = (bool) $settings['enabled'];
+	return $settings;
 }
 
 /**
@@ -199,14 +201,10 @@ add_action(
 			array(
 				'sanitize_callback' => function ( $value ) {
 					$value = (array) $value;
-					$clean = array(
-						'live'    => ! empty( $value['live'] ),
-						'symbols' => array_values( array_intersect( (array) ( $value['symbols'] ?? array() ), array_keys( bdtv_market_instruments() ) ) ),
+					return array(
+						'enabled' => ! empty( $value['enabled'] ),
+						'symbols' => bdtv_sanitize_market_symbols( $value['symbols'] ?? '' ),
 					);
-					foreach ( array( 'mpr_value', 'mpr_change', 'asi_value', 'asi_change' ) as $field ) {
-						$clean[ $field ] = sanitize_text_field( $value[ $field ] ?? '' );
-					}
-					return $clean;
 				},
 			)
 		);
@@ -239,12 +237,6 @@ add_action(
 
 add_action( 'update_option_bdtv_api', 'bdtv_youtube_flush' );
 add_action( 'update_option_bdtv_channel_id', 'bdtv_youtube_flush' );
-add_action(
-	'update_option_bdtv_market',
-	function () {
-		bdtv_cache_flush( BDTV_MARKET_CACHE_PREFIX );
-	}
-);
 
 add_action(
 	'admin_post_bdtv_flush_cache',
@@ -254,7 +246,6 @@ add_action(
 		}
 		check_admin_referer( 'bdtv_flush_cache' );
 		bdtv_youtube_flush();
-		bdtv_cache_flush( BDTV_MARKET_CACHE_PREFIX );
 		wp_safe_redirect( add_query_arg( 'cache-cleared', '1', bdtv_settings_url() ) );
 		exit;
 	}
