@@ -960,6 +960,48 @@
 		}
 	} );
 
+	/* Articles: reading progress, and Copy link in the share buttons */
+
+	var article = document.querySelector( '[data-bdtv-article]' );
+	var readBar = document.querySelector( '[data-bdtv-read-progress]' );
+	if ( article && readBar ) {
+		var reading = false;
+		var measureRead = function () {
+			reading = false;
+			var box = article.querySelector( '.prose' ) || article;
+			var rect = box.getBoundingClientRect();
+			var done = ( window.innerHeight - rect.top ) / ( rect.height + window.innerHeight * 0.4 );
+			readBar.style.width = Math.max( 0, Math.min( 1, done ) ) * 100 + '%';
+		};
+		window.addEventListener(
+			'scroll',
+			function () {
+				if ( ! reading ) {
+					reading = true;
+					requestAnimationFrame( measureRead );
+				}
+			},
+			{ passive: true }
+		);
+		measureRead();
+	}
+
+	document.addEventListener( 'click', function ( event ) {
+		var button = event.target.closest( '[data-bdtv-copy]' );
+		if ( ! button || ! navigator.clipboard ) {
+			return;
+		}
+		navigator.clipboard.writeText( button.getAttribute( 'data-bdtv-copy' ) ).then( function () {
+			var label = button.getAttribute( 'aria-label' );
+			button.classList.add( 'is-copied' );
+			button.setAttribute( 'aria-label', l10n.copied || 'Link copied' );
+			setTimeout( function () {
+				button.classList.remove( 'is-copied' );
+				button.setAttribute( 'aria-label', label );
+			}, 2000 );
+		} );
+	} );
+
 	/* Tabs (WAI-ARIA pattern with arrow keys) */
 
 	document.querySelectorAll( '[data-bdtv-tabs]' ).forEach( function ( group ) {
