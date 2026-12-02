@@ -157,50 +157,201 @@
 	}
 
 	/*
-	 * Shorts page hero: the most-watched Shorts fanned out, the middle one
-	 * lifted and ringed. main.js sets each card's place: --x (card widths
-	 * from the middle), --s (scale), --o (opacity), --b (brightness), --z.
+	 * Shorts page hero: a full-width cinematic band (always dark) with the
+	 * most-watched Shorts fanned out in 3D. main.js sets each card's place:
+	 * --x (card widths from the middle), --r (turn), --s (scale), --o
+	 * (opacity), --b (brightness), --z (stacking).
 	 */
 
+	.is-shorts .site-main {
+		overflow: clip;
+	}
+
 	.shorts-hero {
+		--dwell: 5s;
 		position: relative;
 		isolation: isolate;
-		/* The glow spreads past the content width but never adds a sideways scroll. */
-		overflow-x: clip;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 6px;
+		padding-bottom: 44px;
+		color: var(--color-base-content);
+	}
+
+	/* The band reaches the screen edges and up to the header. */
+	.shorts-hero__bg {
+		position: absolute;
+		inset: calc(-1 * var(--s-xl)) calc(50% - 50vw) 0;
+		z-index: -1;
+		overflow: hidden;
+		background:
+			radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--color-base-100) 70%, transparent), transparent 70%),
+			var(--color-base-200);
+	}
+
+	/* A dark vignette keeps the colours rich rather than muddy. */
+	.shorts-hero__bg::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background:
+			radial-gradient(75% 65% at 50% 55%, transparent 20%, rgb(6 6 10 / 0.7) 100%),
+			linear-gradient(180deg, rgb(6 6 10 / 0.35), transparent 30%, transparent 70%, rgb(6 6 10 / 0.6));
+		pointer-events: none;
+	}
+
+	.shorts-hero__bg::after {
+		content: "";
+		position: absolute;
+		inset: auto 0 0;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-primary) 60%, transparent), transparent);
 	}
 
 	.shorts-hero__glow {
 		position: absolute;
-		inset: -80px -12vw 8%;
-		z-index: -1;
-		background: var(--hero-img) center / cover;
-		opacity: 0.4;
-		filter: blur(90px) saturate(1.5);
-		-webkit-mask-image: radial-gradient(55% 55% at 50% 55%, #000 30%, transparent 75%);
-		mask-image: radial-gradient(55% 55% at 50% 55%, #000 30%, transparent 75%);
-		pointer-events: none;
-		transition: background-image 700ms ease;
+		inset: -10%;
+		background: center / cover no-repeat;
+		opacity: 0;
+		filter: blur(90px) saturate(1.6);
+		transform: scale(1.1);
+		transition: opacity 1100ms ease;
 	}
 
-	[data-theme$="light"] .shorts-hero__glow,
-	[data-theme$="warm"] .shorts-hero__glow {
-		opacity: 0.28;
+	.shorts-hero__glow.is-on {
+		opacity: 0.34;
 	}
+
+	.shorts-hero__aurora {
+		position: absolute;
+		width: 46vw;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		filter: blur(80px);
+		opacity: 0.5;
+		mix-blend-mode: screen;
+	}
+
+	.shorts-hero__aurora--a {
+		top: -18%;
+		left: -8%;
+		background: radial-gradient(circle, color-mix(in oklab, var(--color-primary) 85%, transparent), transparent 65%);
+		animation: aurora-a 18s ease-in-out infinite alternate;
+	}
+
+	.shorts-hero__aurora--b {
+		top: 10%;
+		right: -12%;
+		background: radial-gradient(circle, rgb(245 184 61 / 0.55), transparent 65%);
+		animation: aurora-b 22s ease-in-out infinite alternate;
+	}
+
+	.shorts-hero__aurora--c {
+		bottom: -30%;
+		left: 30%;
+		background: radial-gradient(circle, rgb(88 70 255 / 0.4), transparent 65%);
+		animation: aurora-c 26s ease-in-out infinite alternate;
+	}
+
+	@keyframes aurora-a {
+		to {
+			transform: translate(18vw, 12vh) scale(1.2);
+		}
+	}
+
+	@keyframes aurora-b {
+		to {
+			transform: translate(-16vw, 18vh) scale(0.85);
+		}
+	}
+
+	@keyframes aurora-c {
+		to {
+			transform: translate(-14vw, -16vh) scale(1.15);
+		}
+	}
+
+	.shorts-hero__dots-bg {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.4px);
+		background-size: 24px 24px;
+		-webkit-mask-image: radial-gradient(70% 60% at 50% 45%, #000, transparent);
+		mask-image: radial-gradient(70% 60% at 50% 45%, #000, transparent);
+	}
+
+	/* Head: title and figures on the left, the counter on the right. */
 
 	.shorts-hero__head {
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: 16px;
+		gap: 24px;
+	}
+
+	.shorts-hero__head > * > * {
+		animation: hero-rise 800ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+	}
+
+	.shorts-hero__intro > :nth-child(2) {
+		animation-delay: 80ms;
+	}
+
+	.shorts-hero__intro > :nth-child(3) {
+		animation-delay: 160ms;
+	}
+
+	.shorts-hero__intro > :nth-child(4),
+	.shorts-hero__counter > * {
+		animation-delay: 240ms;
+	}
+
+	@keyframes hero-rise {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
+	}
+
+	.shorts-hero__eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--color-accent);
+		font: 700 11px/16px var(--font-sans);
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.shorts-hero__pulse {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--color-primary);
+		box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 70%, transparent);
+		animation: hero-pulse 1.8s ease-out infinite;
+	}
+
+	@keyframes hero-pulse {
+		to {
+			box-shadow: 0 0 0 10px transparent;
+		}
 	}
 
 	.shorts-hero__title {
-		margin-top: 6px;
-		font: 800 clamp(34px, 4.6vw, 56px) / 1.04 var(--font-sans);
-		letter-spacing: -0.035em;
+		margin-top: 8px;
+		font: 800 clamp(38px, 5.4vw, 68px) / 1 var(--font-sans);
+		letter-spacing: -0.04em;
+	}
+
+	.shorts-hero__title em {
+		background: linear-gradient(100deg, var(--color-primary) 10%, #ff6a5c 45%, var(--color-accent) 90%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		font-style: normal;
 	}
 
 	.design-newsroom .shorts-hero__title {
@@ -209,60 +360,165 @@
 		letter-spacing: -0.02em;
 	}
 
-	.shorts-hero__aside {
+	.shorts-hero__lede {
+		max-width: 520px;
+		margin-top: 14px;
+		color: var(--on-surface-variant);
+		font: 400 16px/1.55 var(--font-sans);
+	}
+
+	.shorts-hero__stats {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 18px;
+		list-style: none;
+	}
+
+	.shorts-hero__stats li,
+	.shorts-hero__chip {
+		display: inline-flex;
 		align-items: center;
-		gap: 20px;
+		gap: 6px;
+		padding: 7px 12px;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.06);
+		font: 600 12.5px/1 var(--font-sans);
+		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
+	}
+
+	.shorts-hero__stats .icon,
+	.shorts-hero__chip .icon {
+		width: 15px;
+		height: 15px;
+		color: var(--color-accent);
+	}
+
+	.shorts-hero__counter {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 6px;
+		padding-bottom: 6px;
+	}
+
+	.shorts-hero__counter-label {
+		color: var(--on-surface-variant);
+		font: 600 11px/1 var(--font-sans);
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
 	}
 
 	.shorts-hero__count {
-		font: 700 clamp(26px, 3vw, 36px) / 1 var(--font-sans);
-		letter-spacing: -0.03em;
+		font: 800 clamp(34px, 4vw, 52px) / 1 var(--font-sans);
+		letter-spacing: -0.04em;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.shorts-hero__count span {
-		margin-left: 2px;
+		margin-left: 3px;
+		font-size: 0.55em;
 		opacity: 0.35;
 	}
 
-	.shorts-hero__nav {
-		display: flex;
-		gap: 8px;
+	/* Stage: the deck between its two arrows. */
+
+	.shorts-hero__stage {
+		--card-w: clamp(230px, 21vw, 290px);
+		position: relative;
 	}
 
 	.shorts-hero__deck {
-		--card-w: clamp(220px, 21vw, 290px);
 		position: relative;
-		height: calc(var(--card-w) * 16 / 9 + 56px);
+		/* Room above for the lift and below for the reflection. */
+		height: calc(var(--card-w) * 16 / 9 + 112px);
 		list-style: none;
+		perspective: 1600px;
 		touch-action: pan-y;
 		user-select: none;
 	}
 
 	.shorts-hero__item {
 		--x: 0;
+		--r: 0;
 		--s: 1;
 		--o: 1;
 		--b: 1;
 		position: absolute;
-		top: 28px;
+		top: 36px;
 		left: 50%;
 		z-index: var(--z, 1);
 		width: var(--card-w);
 		aspect-ratio: 9 / 16;
 		margin-left: calc(var(--card-w) / -2);
 		opacity: var(--o);
-		filter: brightness(var(--b));
-		transform: translateX(calc(var(--x) * var(--card-w))) scale(var(--s));
+		filter: brightness(var(--b)) saturate(calc(0.6 + var(--b) * 0.4));
+		transform: translateX(calc(var(--x) * var(--card-w))) rotateY(calc(var(--r) * 1deg)) scale(var(--s));
 		transition:
-			transform 650ms cubic-bezier(0.22, 0.9, 0.24, 1),
-			opacity 450ms ease,
-			filter 450ms ease;
+			transform 750ms cubic-bezier(0.22, 0.9, 0.24, 1),
+			opacity 500ms ease,
+			filter 500ms ease;
+	}
+
+	/* On arrival the cards fan out from the middle, nearest first. */
+	.shorts-hero:not(.is-ready) .shorts-hero__item {
+		opacity: 0;
+		transform: translateY(40px) scale(0.6);
+	}
+
+	.shorts-hero.is-intro .shorts-hero__item {
+		transition-duration: 1000ms, 700ms, 500ms;
+		transition-delay: calc(var(--away) * 110ms + 150ms);
 	}
 
 	.shorts-hero__item.is-hidden {
 		pointer-events: none;
+	}
+
+	/* The middle card: a turning ring of brand colour, and a reflection. */
+
+	@property --ring {
+		syntax: "<angle>";
+		inherits: false;
+		initial-value: 0deg;
+	}
+
+	.shorts-hero__item::before,
+	.shorts-hero__item::after {
+		content: "";
+		position: absolute;
+		inset: -3px;
+		z-index: -1;
+		border-radius: calc(max(4px, calc(var(--radius-box) * 1.7)) + 3px);
+		background: conic-gradient(from var(--ring), var(--color-primary), var(--color-accent), #ff6a5c, var(--color-primary) 55%, transparent 70%, var(--color-primary));
+		opacity: 0;
+		transition: opacity 500ms ease;
+		animation: hero-ring 4s linear infinite;
+	}
+
+	.shorts-hero__item::after {
+		inset: 6px;
+		filter: blur(26px);
+	}
+
+	.shorts-hero__item.is-active::before {
+		opacity: 1;
+	}
+
+	.shorts-hero__item.is-active::after {
+		opacity: 0.75;
+	}
+
+	@keyframes hero-ring {
+		to {
+			--ring: 360deg;
+		}
+	}
+
+	.shorts-hero__item.is-active {
+		-webkit-box-reflect: below 12px linear-gradient(transparent 87%, rgb(0 0 0 / 0.2));
 	}
 
 	.shorts-hero__card {
@@ -273,9 +529,8 @@
 		overflow: hidden;
 		border-radius: max(4px, calc(var(--radius-box) * 1.7));
 		background: var(--color-base-300);
-		box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.75);
+		box-shadow: 0 34px 70px -30px rgb(0 0 0 / 0.85);
 		-webkit-user-drag: none;
-		transition: box-shadow 450ms ease;
 	}
 
 	.shorts-hero__card img {
@@ -283,31 +538,69 @@
 		height: 100%;
 		object-fit: cover;
 		pointer-events: none;
+		transition: transform 900ms cubic-bezier(0.22, 0.9, 0.24, 1);
 	}
 
-	.is-active > .shorts-hero__card {
-		box-shadow:
-			0 0 0 3px var(--color-primary),
-			0 0 0 8px color-mix(in oklab, var(--color-primary) 22%, transparent),
-			0 44px 90px -30px color-mix(in oklab, var(--color-primary) 55%, #000);
+	.is-active .shorts-hero__card img {
+		transform: scale(1.04);
+	}
+
+	/* A soft light sweeps across the middle card when it arrives. */
+	.shorts-hero__shine {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+		opacity: 0;
+		transform: translateX(-100%);
+	}
+
+	.is-active .shorts-hero__shine {
+		animation: hero-shine 1100ms 250ms ease both;
+	}
+
+	@keyframes hero-shine {
+		from {
+			opacity: 1;
+			transform: translateX(-100%);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(100%);
+		}
+	}
+
+	.shorts-hero__card::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 35%);
+		opacity: 0;
+		transition: opacity 500ms ease;
+	}
+
+	.is-active .shorts-hero__card::after {
+		opacity: 1;
 	}
 
 	.shorts-hero__play {
 		position: absolute;
 		top: 50%;
 		left: 50%;
+		z-index: 1;
 		display: grid;
 		place-items: center;
-		width: 64px;
-		height: 64px;
+		width: 68px;
+		height: 68px;
+		border: 1px solid rgb(255 255 255 / 0.35);
 		border-radius: 50%;
-		background: rgb(255 255 255 / 0.2);
+		background: rgb(255 255 255 / 0.16);
 		color: #fff;
 		opacity: 0;
-		transform: translate(-50%, -50%) scale(0.8);
-		transition: opacity 300ms ease, transform 300ms ease;
-		-webkit-backdrop-filter: blur(10px);
-		backdrop-filter: blur(10px);
+		transform: translate(-50%, -50%) scale(0.7);
+		transition: opacity 400ms ease, transform 500ms cubic-bezier(0.22, 0.9, 0.24, 1), background 200ms;
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
 	}
 
 	.shorts-hero__play .icon {
@@ -320,62 +613,316 @@
 		transform: translate(-50%, -50%);
 	}
 
+	.shorts-hero__rank {
+		position: absolute;
+		bottom: 12px;
+		left: 14px;
+		z-index: 1;
+		color: #fff;
+		font: 800 28px/1 var(--font-sans);
+		letter-spacing: -0.04em;
+		text-shadow: 0 2px 14px rgb(0 0 0 / 0.6);
+		opacity: 0;
+		transform: translateY(8px);
+		transition: opacity 400ms ease 200ms, transform 500ms ease 200ms;
+	}
+
+	.is-active .shorts-hero__rank {
+		opacity: 1;
+		transform: none;
+	}
+
 	@media (hover: hover) {
 		.is-active > .shorts-hero__card:hover .shorts-hero__play {
 			background: var(--color-primary);
+			transform: translate(-50%, -50%) scale(1.08);
 		}
 
-		.shorts-hero__item:not(.is-active) > .shorts-hero__card:hover {
-			box-shadow: 0 0 0 2px rgb(255 255 255 / 0.5), 0 30px 60px -30px rgb(0 0 0 / 0.75);
+		.shorts-hero__item:not(.is-active) > .shorts-hero__card {
+			cursor: pointer;
+		}
+
+		.shorts-hero__item:not(.is-active):hover {
+			--b: 0.85 !important;
 		}
 	}
 
 	.shorts-hero__card:focus-visible {
-		outline: 3px solid var(--color-primary);
+		outline: 3px solid #fff;
 		outline-offset: 6px;
 	}
+
+	/* A pool of light under the deck. */
+	.shorts-hero__floor {
+		position: absolute;
+		bottom: 6px;
+		left: 50%;
+		width: min(900px, 90%);
+		height: 70px;
+		background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--color-primary) 38%, transparent), transparent 70%);
+		filter: blur(10px);
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+
+	/* Arrows: glass discs either side of the deck. */
+
+	.shorts-hero__arrow {
+		position: absolute;
+		top: calc(36px + var(--card-w) * 8 / 9);
+		z-index: 20;
+		display: grid;
+		place-items: center;
+		width: 60px;
+		height: 60px;
+		border: 1px solid rgb(255 255 255 / 0.16);
+		border-radius: 50%;
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04)),
+			rgb(15 15 22 / 0.5);
+		box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.18);
+		color: #fff;
+		cursor: pointer;
+		transform: translateY(-50%);
+		transition: background 250ms ease, border-color 250ms ease, box-shadow 250ms ease, transform 250ms cubic-bezier(0.22, 0.9, 0.24, 1);
+		-webkit-backdrop-filter: blur(14px) saturate(1.4);
+		backdrop-filter: blur(14px) saturate(1.4);
+		animation: hero-rise 800ms 400ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+	}
+
+	.shorts-hero__arrow--prev {
+		left: 0;
+	}
+
+	.shorts-hero__arrow--next {
+		right: 0;
+	}
+
+	.shorts-hero__arrow .icon {
+		width: 24px;
+		height: 24px;
+		transition: transform 250ms cubic-bezier(0.22, 0.9, 0.24, 1);
+	}
+
+	.shorts-hero__arrow:hover {
+		border-color: transparent;
+		background: var(--color-primary);
+		box-shadow: 0 18px 44px -12px color-mix(in oklab, var(--color-primary) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+		transform: translateY(-50%) scale(1.06);
+	}
+
+	.shorts-hero__arrow--prev:hover .icon {
+		transform: translateX(-3px);
+	}
+
+	.shorts-hero__arrow--next:hover .icon {
+		transform: translateX(3px);
+	}
+
+	.shorts-hero__arrow:active {
+		transform: translateY(-50%) scale(0.96);
+	}
+
+	.shorts-hero__arrow:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: 3px;
+	}
+
+	/* Caption under the middle card. */
 
 	.shorts-hero__caption {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 6px;
-		min-height: 76px;
-		padding-top: 4px;
+		gap: 12px;
+		min-height: 128px;
 		text-align: center;
 	}
 
-	.shorts-hero__caption.is-in {
-		animation: hero-caption 450ms cubic-bezier(0.22, 0.9, 0.24, 1);
+	.shorts-hero__caption.is-in > * {
+		animation: hero-rise 600ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
 	}
 
-	@keyframes hero-caption {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
+	.shorts-hero__caption.is-in > :nth-child(2) {
+		animation-delay: 70ms;
+	}
+
+	.shorts-hero__caption.is-in > :nth-child(3) {
+		animation-delay: 140ms;
 	}
 
 	.shorts-hero__name {
 		display: -webkit-box;
-		max-width: 560px;
+		max-width: 620px;
 		overflow: hidden;
-		font: 700 18px/1.35 var(--font-sans);
-		letter-spacing: -0.015em;
+		font: 700 clamp(18px, 1.8vw, 22px) / 1.3 var(--font-sans);
+		letter-spacing: -0.02em;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 	}
 
 	.shorts-hero__meta {
-		color: var(--on-surface-variant, color-mix(in oklab, currentColor 60%, transparent));
-		font: 500 14px/1.4 var(--font-sans);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.shorts-hero__watch {
+		gap: 8px;
+		padding-inline: 22px;
+		box-shadow: 0 14px 30px -12px color-mix(in oklab, var(--color-primary) 85%, transparent);
+	}
+
+	.shorts-hero__watch .icon {
+		width: 18px;
+		height: 18px;
+	}
+
+	/* Dots: one per card; the current one fills while the hero waits. */
+
+	.shorts-hero__dots {
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+		margin-top: 18px;
+	}
+
+	.shorts-hero__dot {
+		position: relative;
+		width: 8px;
+		height: 8px;
+		padding: 0;
+		overflow: hidden;
+		border: 0;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.22);
+		cursor: pointer;
+		transition: width 500ms cubic-bezier(0.22, 0.9, 0.24, 1), background 300ms;
+	}
+
+	.shorts-hero__dot::before {
+		content: "";
+		position: absolute;
+		inset: -8px -2px;
+	}
+
+	.shorts-hero__dot:hover {
+		background: rgb(255 255 255 / 0.45);
+	}
+
+	.shorts-hero__dot.is-active {
+		width: 40px;
+	}
+
+	.shorts-hero__dot span {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--color-primary);
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+
+	.shorts-hero__dot.is-active span {
+		animation: hero-dwell var(--dwell) linear forwards;
+	}
+
+	.shorts-hero.is-held .shorts-hero__dot.is-active span,
+	.shorts-hero.is-still .shorts-hero__dot.is-active span {
+		animation: none;
+		transform: none;
+	}
+
+	@keyframes hero-dwell {
+		to {
+			transform: none;
+		}
+	}
+
+	.shorts-hero__dot:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 3px;
+	}
+
+	/* Load more under the grid */
+
+	.shorts-grid > li.is-new {
+		animation: hero-rise 700ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+		animation-delay: calc(var(--i, 0) * 45ms);
+	}
+
+	.shorts-more {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14px;
+		margin-top: 40px;
+	}
+
+	.shorts-more__status {
+		color: var(--on-surface-variant);
+		font: 500 13.5px/1 var(--font-sans);
+	}
+
+	.shorts-more__status b {
+		color: var(--color-base-content);
+		font-weight: 700;
+	}
+
+	.shorts-more__bar {
+		width: min(260px, 70%);
+		height: 3px;
+		overflow: hidden;
+		border-radius: 3px;
+		background: var(--color-base-300);
+	}
+
+	.shorts-more__bar span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--color-primary);
+		transition: width 600ms cubic-bezier(0.22, 0.9, 0.24, 1);
+	}
+
+	.shorts-more__btn {
+		gap: 8px;
+		margin-top: 6px;
+		padding-inline: 26px;
+		border: 1px solid var(--color-base-300);
+		background: var(--color-base-100);
+		box-shadow: 0 10px 30px -16px rgb(0 0 0 / 0.5);
+		transition: transform 200ms, box-shadow 200ms, border-color 200ms;
+	}
+
+	.shorts-more__btn:hover {
+		border-color: var(--color-primary);
+		box-shadow: 0 14px 34px -14px color-mix(in oklab, var(--color-primary) 60%, transparent);
+		transform: translateY(-2px);
+	}
+
+	.shorts-more__btn .icon {
+		width: 18px;
+		height: 18px;
+		transition: transform 250ms;
+	}
+
+	.shorts-more__btn:hover .icon {
+		transform: translateY(2px);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.shorts-hero__item,
-		.shorts-hero__caption.is-in {
-			transition: none;
-			animation: none;
+		.shorts-hero *,
+		.shorts-hero *::before,
+		.shorts-hero *::after,
+		.shorts-grid > li.is-new {
+			animation: none !important;
+			transition-duration: 0ms !important;
+		}
+
+		.shorts-hero__item.is-active::before {
+			opacity: 1;
 		}
 	}
 
@@ -801,37 +1348,74 @@
 /* Phones: about two and a half cards across, so the row reads as swipeable. */
 @layer utilities {
 	@media (max-width: 767px) {
-		/* Hero: the deck runs edge to edge, side cards peeking in. */
+		/* Hero: stacked head, the deck edge to edge, arrows over the side cards. */
+		.shorts-hero {
+			padding-bottom: 32px;
+		}
+
+		.shorts-hero__bg {
+			top: calc(-1 * var(--s-lg));
+		}
+
 		.shorts-hero__head {
 			align-items: flex-start;
 		}
 
-		.shorts-hero__nav {
+		.shorts-hero__lede {
+			font-size: 14.5px;
+		}
+
+		.shorts-hero__counter-label {
 			display: none;
 		}
 
 		.shorts-hero__count {
-			padding-top: 18px;
-			font-size: 22px;
+			font-size: 28px;
+		}
+
+		.shorts-hero__stage {
+			--card-w: min(58vw, 250px);
+			margin-inline: -10px;
 		}
 
 		.shorts-hero__deck {
-			--card-w: min(56vw, 250px);
-			height: calc(var(--card-w) * 16 / 9 + 44px);
-			margin-inline: -10px;
+			height: calc(var(--card-w) * 16 / 9 + 92px);
 			overflow: hidden;
 		}
 
 		.shorts-hero__item {
-			top: 20px;
+			top: 28px;
 		}
 
-		.shorts-hero__name {
-			font-size: 16px;
+		.shorts-hero__arrow {
+			top: calc(28px + var(--card-w) * 8 / 9);
+			width: 44px;
+			height: 44px;
 		}
 
-		.shorts-hero__meta {
-			font-size: 13px;
+		.shorts-hero__arrow .icon {
+			width: 20px;
+			height: 20px;
+		}
+
+		.shorts-hero__arrow--prev {
+			left: 8px;
+		}
+
+		.shorts-hero__arrow--next {
+			right: 8px;
+		}
+
+		.shorts-hero__caption {
+			min-height: 120px;
+		}
+
+		.shorts-hero__dots {
+			gap: 6px;
+		}
+
+		.shorts-hero__dot.is-active {
+			width: 28px;
 		}
 
 		.row--shorts .row__track {

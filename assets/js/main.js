@@ -1352,13 +1352,17 @@
 	}
 
 	/*
-	 * Shorts page hero: fanned cards, the middle one lifted (shorts.css).
-	 * Moves on every five seconds until a visitor takes over; a side card
-	 * comes to the middle when picked, the middle one opens the viewer.
+	 * Shorts page hero: the most-watched Shorts fanned out in 3D
+	 * (shorts.css). They fan out from the middle on arrival, then move on
+	 * every five seconds (the current dot fills meanwhile) until a visitor
+	 * takes over. A side card comes to the middle when picked; the middle
+	 * one, or Watch now, opens the viewer.
 	 */
 	document.querySelectorAll( '[data-bdtv-coverflow]' ).forEach( function ( hero ) {
 		var deck = hero.querySelector( '[data-cf-deck]' );
 		var items = Array.prototype.slice.call( deck.querySelectorAll( '[data-cf-item]' ) );
+		var dots = Array.prototype.slice.call( hero.querySelectorAll( '[data-cf-dot]' ) );
+		var glows = Array.prototype.slice.call( hero.querySelectorAll( '[data-cf-glow]' ) );
 		var caption = hero.querySelector( '.shorts-hero__caption' );
 		var total = items.length;
 		var active = 0;
@@ -1366,10 +1370,15 @@
 		var held = false;
 		var start = null;
 		var swiped = false;
-		// Steps from the middle: offset in card widths, scale, opacity, brightness.
-		var spots = [ [ 0, 1, 1, 1 ], [ 0.62, 0.84, 1, 0.6 ], [ 1.08, 0.7, 1, 0.42 ], [ 1.42, 0.58, 0, 0.4 ] ];
+		// Steps from the middle: offset (card widths), scale, opacity, brightness, turn (degrees).
+		var spots = [
+			[ 0, 1, 1, 1, 0 ],
+			[ 0.66, 0.84, 1, 0.55, 16 ],
+			[ 1.12, 0.7, 1, 0.38, 26 ],
+			[ 1.46, 0.58, 0, 0.3, 32 ],
+		];
 
-		function place( announce ) {
+		function place( changed ) {
 			items.forEach( function ( item, i ) {
 				var d = i - active;
 				if ( d > total / 2 ) {
@@ -1378,58 +1387,95 @@
 					d += total;
 				}
 				var away = Math.abs( d );
+				var side = d < 0 ? -1 : 1;
 				var spot = spots[ Math.min( away, 3 ) ];
-				item.style.setProperty( '--x', ( d < 0 ? -1 : 1 ) * spot[ 0 ] );
+				item.style.setProperty( '--x', side * spot[ 0 ] );
 				item.style.setProperty( '--s', spot[ 1 ] );
 				item.style.setProperty( '--o', spot[ 2 ] );
 				item.style.setProperty( '--b', spot[ 3 ] );
+				// Side cards turn to face the middle.
+				item.style.setProperty( '--r', -side * spot[ 4 ] );
 				item.style.setProperty( '--z', 10 - away );
 				item.classList.toggle( 'is-active', 0 === d );
 				item.classList.toggle( 'is-hidden', away >= 3 );
 				item.querySelector( 'a' ).tabIndex = 0 === d ? 0 : -1;
 			} );
+			dots.forEach( function ( dot, i ) {
+				dot.classList.toggle( 'is-active', i === active );
+				dot.setAttribute( 'aria-current', String( i === active ) );
+			} );
 
 			var current = items[ active ];
 			var link = current.querySelector( 'a' );
+			var meta = current.getAttribute( 'data-meta' ).split( '|' );
 			hero.querySelector( '[data-cf-index]' ).textContent = String( active + 1 ).padStart( 2, '0' );
-			hero.querySelector( '[data-cf-title]' ).textContent = link.getAttribute( 'data-title' );
-			hero.querySelector( '[data-cf-meta]' ).textContent = current.getAttribute( 'data-meta' );
-			hero.style.setProperty( '--hero-img', 'url("' + current.querySelector( 'img' ).src + '")' );
-			if ( announce ) {
-				caption.classList.remove( 'is-in' );
-				void caption.offsetWidth;
-				caption.classList.add( 'is-in' );
+			if ( ! changed ) {
+				return;
 			}
+			hero.querySelector( '[data-cf-title]' ).textContent = link.getAttribute( 'data-title' );
+			hero.querySelector( '[data-cf-views]' ).textContent = meta[ 0 ];
+			hero.querySelector( '[data-cf-when]' ).textContent = meta[ 1 ];
+			caption.classList.remove( 'is-in' );
+			void caption.offsetWidth;
+			caption.classList.add( 'is-in' );
+
+			// Cross-fade the band's glow to the new card's colours.
+			var next = glows[ 0 ].classList.contains( 'is-on' ) ? glows[ 1 ] : glows[ 0 ];
+			next.style.backgroundImage = 'url("' + current.querySelector( 'img' ).src + '")';
+			glows.forEach( function ( glow ) {
+				glow.classList.toggle( 'is-on', glow === next );
+			} );
 		}
 
-		function go( step ) {
-			active = ( active + step + total ) % total;
+		function go( to ) {
+			active = ( to + total ) % total;
 			place( true );
+			restart();
 		}
 
 		function restart() {
 			clearInterval( timer );
+			hero.classList.toggle( 'is-held', held );
 			if ( held || reduceMotion ) {
 				return;
 			}
+			// Start the current dot filling again.
+			var dot = dots[ active ];
+			if ( dot ) {
+				dot.classList.remove( 'is-active' );
+				void dot.offsetWidth;
+				dot.classList.add( 'is-active' );
+			}
 			timer = setInterval( function () {
-				// Not behind the viewer.
+				// Not while the viewer is open over it.
 				if ( ! viewer ) {
-					go( 1 );
+					active = ( active + 1 ) % total;
+					place( true );
+					restart();
 				}
 			}, 5000 );
 		}
 
 		function hold( on ) {
-			held = on;
-			restart();
+			if ( held !== on ) {
+				held = on;
+				restart();
+			}
 		}
 
 		hero.querySelector( '[data-cf-prev]' ).addEventListener( 'click', function () {
-			go( -1 );
+			go( active - 1 );
 		} );
 		hero.querySelector( '[data-cf-next]' ).addEventListener( 'click', function () {
-			go( 1 );
+			go( active + 1 );
+		} );
+		dots.forEach( function ( dot, i ) {
+			dot.addEventListener( 'click', function () {
+				go( i );
+			} );
+		} );
+		hero.querySelector( '[data-cf-watch]' ).addEventListener( 'click', function () {
+			items[ active ].querySelector( 'a' ).click();
 		} );
 
 		// A side card comes to the middle instead of opening (capture runs
@@ -1441,13 +1487,13 @@
 				if ( ! item ) {
 					return;
 				}
-				if ( swiped || ! item.classList.contains( 'is-active' ) ) {
+				var side = ! item.classList.contains( 'is-active' );
+				if ( swiped || side ) {
 					event.preventDefault();
 					event.stopPropagation();
 				}
-				if ( ! swiped && ! item.classList.contains( 'is-active' ) ) {
-					active = items.indexOf( item );
-					place( true );
+				if ( side && ! swiped ) {
+					go( items.indexOf( item ) );
 				}
 				swiped = false;
 			},
@@ -1468,7 +1514,7 @@
 			start = null;
 			if ( Math.abs( dx ) > 40 && Math.abs( dx ) > Math.abs( dy ) ) {
 				swiped = true;
-				go( dx < 0 ? 1 : -1 );
+				go( active + ( dx < 0 ? 1 : -1 ) );
 			}
 		} );
 		deck.addEventListener( 'dragstart', function ( event ) {
@@ -1477,17 +1523,17 @@
 
 		hero.addEventListener( 'keydown', function ( event ) {
 			var step = { ArrowRight: 1, ArrowLeft: -1 }[ event.key ];
-			if ( step ) {
+			if ( step && ! event.target.closest( '[data-cf-dot]' ) ) {
 				event.preventDefault();
-				go( step );
+				go( active + step );
 				items[ active ].querySelector( 'a' ).focus( { preventScroll: true } );
 			}
 		} );
 
-		hero.addEventListener( 'mouseenter', function () {
+		deck.addEventListener( 'mouseenter', function () {
 			hold( true );
 		} );
-		hero.addEventListener( 'mouseleave', function () {
+		deck.addEventListener( 'mouseleave', function () {
 			hold( false );
 		} );
 		hero.addEventListener( 'focusin', function () {
@@ -1499,7 +1545,45 @@
 			}
 		} );
 
+		hero.classList.toggle( 'is-still', reduceMotion );
 		place( false );
+		// Fan out from the middle once the cards are in place.
+		requestAnimationFrame( function () {
+			requestAnimationFrame( function () {
+				hero.classList.add( 'is-ready', 'is-intro' );
+				setTimeout( function () {
+					hero.classList.remove( 'is-intro' );
+				}, 1800 );
+			} );
+		} );
 		restart();
+	} );
+
+	/* Shorts page: twelve more Shorts at a time */
+
+	document.querySelectorAll( '[data-bdtv-more]' ).forEach( function ( more ) {
+		var step = parseInt( more.getAttribute( 'data-bdtv-more' ), 10 ) || 12;
+		var grid = more.parentNode.querySelector( '.shorts-grid' );
+		var all = grid.children.length;
+		var button = more.querySelector( '[data-more-btn]' );
+
+		button.addEventListener( 'click', function ( event ) {
+			var next = Array.prototype.slice.call( grid.querySelectorAll( ':scope > li[hidden]' ), 0, step );
+			next.forEach( function ( li, i ) {
+				li.hidden = false;
+				li.style.setProperty( '--i', i );
+				li.classList.add( 'is-new' );
+			} );
+			var shown = all - grid.querySelectorAll( ':scope > li[hidden]' ).length;
+			more.querySelector( '[data-more-shown]' ).textContent = shown.toLocaleString();
+			more.querySelector( '[data-more-bar]' ).style.width = ( shown / all ) * 100 + '%';
+			if ( shown >= all ) {
+				button.hidden = true;
+			}
+			// From the keyboard, carry on from the first new Short.
+			if ( 0 === event.detail && next[ 0 ] ) {
+				next[ 0 ].querySelector( 'a' ).focus();
+			}
+		} );
 	} );
 }() );
