@@ -1545,6 +1545,13 @@
 			}
 		} );
 
+		// The hero fills the screen below the header (shorts.css).
+		function measure() {
+			hero.style.setProperty( '--hero-top', Math.round( hero.getBoundingClientRect().top + window.scrollY ) + 'px' );
+		}
+		measure();
+		window.addEventListener( 'resize', measure );
+
 		hero.classList.toggle( 'is-still', reduceMotion );
 		place( false );
 		// Fan out from the middle once the cards are in place.

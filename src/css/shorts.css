@@ -167,6 +167,12 @@
 		overflow: clip;
 	}
 
+	/* The hero sits close under the header and fills the rest of the screen:
+	   main.js measures --hero-top, and the cards take whatever height is left. */
+	.is-shorts .site-content {
+		padding-top: 20px;
+	}
+
 	.shorts-hero {
 		--dwell: 5s;
 		position: relative;
@@ -174,14 +180,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		padding-bottom: 44px;
+		height: calc(100svh - var(--hero-top, 142px));
+		min-height: 600px;
+		padding-bottom: 14px;
 		color: var(--color-base-content);
 	}
 
 	/* The band reaches the screen edges and up to the header. */
 	.shorts-hero__bg {
 		position: absolute;
-		inset: calc(-1 * var(--s-xl)) calc(50% - 50vw) 0;
+		inset: -20px calc(50% - 50vw) 0;
 		z-index: -1;
 		overflow: hidden;
 		background:
@@ -341,8 +349,8 @@
 	}
 
 	.shorts-hero__title {
-		margin-top: 8px;
-		font: 800 clamp(38px, 5.4vw, 68px) / 1 var(--font-sans);
+		margin-top: 6px;
+		font: 800 clamp(34px, 4.6vw, 60px) / 1 var(--font-sans);
 		letter-spacing: -0.04em;
 	}
 
@@ -362,16 +370,22 @@
 
 	.shorts-hero__lede {
 		max-width: 520px;
-		margin-top: 14px;
+		margin-top: 10px;
 		color: var(--on-surface-variant);
 		font: 400 16px/1.55 var(--font-sans);
+	}
+
+	.shorts-hero__aside {
+		display: flex;
+		align-items: flex-end;
+		gap: 24px;
 	}
 
 	.shorts-hero__stats {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin-top: 18px;
+		padding-bottom: 8px;
 		list-style: none;
 	}
 
@@ -401,7 +415,7 @@
 		flex-direction: column;
 		align-items: flex-end;
 		gap: 6px;
-		padding-bottom: 6px;
+		padding-bottom: 2px;
 	}
 
 	.shorts-hero__counter-label {
@@ -425,15 +439,24 @@
 
 	/* Stage: the deck between its two arrows. */
 
+	/*
+	 * The stage takes the hero's spare height. A card and its reflection
+	 * (8% of the card, 10px below) fill it, up to the card's usual size,
+	 * centred top to bottom.
+	 */
 	.shorts-hero__stage {
-		--card-w: clamp(230px, 21vw, 290px);
+		--card-h: min(calc(clamp(250px, 22vw, 310px) * 16 / 9), calc((100cqh - 26px) / 1.08));
+		--card-w: calc(var(--card-h) * 9 / 16);
+		--card-top: max(12px, calc((100cqh - var(--card-h) * 1.08 - 10px) / 2));
 		position: relative;
+		flex: 1;
+		min-height: 0;
+		container-type: size;
 	}
 
 	.shorts-hero__deck {
 		position: relative;
-		/* Room above for the lift and below for the reflection. */
-		height: calc(var(--card-w) * 16 / 9 + 112px);
+		height: 100%;
 		list-style: none;
 		perspective: 1600px;
 		touch-action: pan-y;
@@ -447,7 +470,7 @@
 		--o: 1;
 		--b: 1;
 		position: absolute;
-		top: 36px;
+		top: var(--card-top);
 		left: 50%;
 		z-index: var(--z, 1);
 		width: var(--card-w);
@@ -518,7 +541,7 @@
 	}
 
 	.shorts-hero__item.is-active {
-		-webkit-box-reflect: below 12px linear-gradient(transparent 87%, rgb(0 0 0 / 0.2));
+		-webkit-box-reflect: below 10px linear-gradient(transparent 92%, rgb(0 0 0 / 0.2));
 	}
 
 	.shorts-hero__card {
@@ -669,7 +692,7 @@
 
 	.shorts-hero__arrow {
 		position: absolute;
-		top: calc(36px + var(--card-w) * 8 / 9);
+		top: calc(var(--card-top) + var(--card-h) / 2);
 		z-index: 20;
 		display: grid;
 		place-items: center;
@@ -734,8 +757,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 12px;
-		min-height: 128px;
+		gap: 10px;
+		min-height: 76px;
 		text-align: center;
 	}
 
@@ -758,19 +781,23 @@
 		font: 700 clamp(18px, 1.8vw, 22px) / 1.3 var(--font-sans);
 		letter-spacing: -0.02em;
 		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
+		-webkit-line-clamp: 1;
 	}
 
 	.shorts-hero__meta {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		justify-content: center;
 		gap: 8px;
 	}
 
 	.shorts-hero__watch {
 		gap: 8px;
-		padding-inline: 22px;
+		height: 36px;
+		min-height: 36px;
+		margin-left: 4px;
+		padding-inline: 18px;
 		box-shadow: 0 14px 30px -12px color-mix(in oklab, var(--color-primary) 85%, transparent);
 	}
 
@@ -785,7 +812,7 @@
 		display: flex;
 		justify-content: center;
 		gap: 8px;
-		margin-top: 18px;
+		margin-top: 10px;
 	}
 
 	.shorts-hero__dot {
@@ -910,6 +937,13 @@
 
 	.shorts-more__btn:hover .icon {
 		transform: translateY(2px);
+	}
+
+	/* Shorter screens: the description gives its room to the cards. */
+	@media (max-height: 1000px), (max-width: 767px) {
+		.shorts-hero__lede {
+			display: none;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -1350,11 +1384,8 @@
 	@media (max-width: 767px) {
 		/* Hero: stacked head, the deck edge to edge, arrows over the side cards. */
 		.shorts-hero {
-			padding-bottom: 32px;
-		}
-
-		.shorts-hero__bg {
-			top: calc(-1 * var(--s-lg));
+			min-height: 520px;
+			padding-bottom: 12px;
 		}
 
 		.shorts-hero__head {
@@ -1374,21 +1405,15 @@
 		}
 
 		.shorts-hero__stage {
-			--card-w: min(58vw, 250px);
+			--card-h: min(calc(min(62vw, 270px) * 16 / 9), calc((100cqh - 22px) / 1.08));
 			margin-inline: -10px;
 		}
 
 		.shorts-hero__deck {
-			height: calc(var(--card-w) * 16 / 9 + 92px);
 			overflow: hidden;
 		}
 
-		.shorts-hero__item {
-			top: 28px;
-		}
-
 		.shorts-hero__arrow {
-			top: calc(28px + var(--card-w) * 8 / 9);
 			width: 44px;
 			height: 44px;
 		}
@@ -1407,7 +1432,13 @@
 		}
 
 		.shorts-hero__caption {
-			min-height: 120px;
+			min-height: 72px;
+			gap: 8px;
+		}
+
+		/* The counter alone beside the title. */
+		.shorts-hero__stats {
+			display: none;
 		}
 
 		.shorts-hero__dots {

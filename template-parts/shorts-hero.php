@@ -51,16 +51,18 @@ $meta_for = function ( $short ) {
 			<span class="shorts-hero__eyebrow"><span class="shorts-hero__pulse" aria-hidden="true"></span><?php esc_html_e( 'The news in a minute', 'bdtv' ); ?></span>
 			<h1 class="shorts-hero__title" id="shorts-hero-title"><?php esc_html_e( 'BDTV', 'bdtv' ); ?> <em><?php esc_html_e( 'Shorts', 'bdtv' ); ?></em></h1>
 			<p class="shorts-hero__lede"><?php esc_html_e( 'Markets, policy and business stories in under a minute. Tap one to watch, then swipe or scroll for the next.', 'bdtv' ); ?></p>
+		</div>
+		<div class="shorts-hero__aside">
 			<ul class="shorts-hero__stats">
 				<?php /* translators: %s: number of Shorts. */ ?>
 				<li><?php echo bdtv_icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( sprintf( _n( '%s Short', '%s Shorts', (int) $args['total'], 'bdtv' ), number_format_i18n( (int) $args['total'] ) ) ); ?></li>
 				<?php /* translators: %s: view count, e.g. 1.2M. */ ?>
 				<li><?php echo bdtv_icon( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo esc_html( sprintf( __( '%s views', 'bdtv' ), bdtv_compact_number( (int) $args['views'] ) ) ); ?></li>
 			</ul>
-		</div>
-		<div class="shorts-hero__counter" aria-hidden="true">
-			<span class="shorts-hero__counter-label"><?php esc_html_e( 'Most watched', 'bdtv' ); ?></span>
-			<span class="shorts-hero__count"><b data-cf-index>01</b><span>/<?php echo esc_html( str_pad( (string) $count, 2, '0', STR_PAD_LEFT ) ); ?></span></span>
+			<div class="shorts-hero__counter" aria-hidden="true">
+				<span class="shorts-hero__counter-label"><?php esc_html_e( 'Most watched', 'bdtv' ); ?></span>
+				<span class="shorts-hero__count"><b data-cf-index>01</b><span>/<?php echo esc_html( str_pad( (string) $count, 2, '0', STR_PAD_LEFT ) ); ?></span></span>
+			</div>
 		</div>
 	</header>
 
@@ -90,8 +92,8 @@ $meta_for = function ( $short ) {
 			<?php list( $views, $when ) = $meta_for( $first ); ?>
 			<span class="shorts-hero__chip"><?php echo bdtv_icon( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span data-cf-views><?php echo esc_html( $views ); ?></span></span>
 			<span class="shorts-hero__chip"><?php echo bdtv_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span data-cf-when><?php echo esc_html( $when ); ?></span></span>
+			<button class="btn btn-primary rounded-full shorts-hero__watch" type="button" data-cf-watch><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch now', 'bdtv' ); ?></button>
 		</div>
-		<button class="btn btn-primary rounded-full shorts-hero__watch" type="button" data-cf-watch><?php echo bdtv_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Watch now', 'bdtv' ); ?></button>
 	</div>
 
 	<div class="shorts-hero__dots" role="group" aria-label="<?php esc_attr_e( 'Choose a Short', 'bdtv' ); ?>">
