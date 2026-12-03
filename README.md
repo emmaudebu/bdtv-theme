@@ -139,7 +139,7 @@ Every programme has a watch page at `/programmes/{show}/watch/`: the player with
 
 ## YouTube quota
 
-Every request costs 1 unit. A playlist is one `playlistItems` call plus one `videos` call (durations and descriptions), cached together for 30 minutes. A background job refreshes the uploads and every programme playlist every 15 minutes, so visitors never wait on the API. Live status is checked on the five newest uploads every 2 minutes. That totals about 4,500 units a day, under the free 10,000. If the API fails, the last good response is served.
+Every request costs 1 unit. A playlist is one `playlistItems` call plus one `videos` call (durations and descriptions), cached together for 30 minutes. A background job refreshes the uploads and every programme playlist every 15 minutes, so visitors never wait on the API. Live status is checked on the 50 newest uploads every 2 minutes in one call (clips published during a show push the stream down the list), and the ten newest uploads are re-read every 5 minutes so a new stream is found quickly. With Shorts (about 8 units an hour) and live audience counts (1 unit a minute while a stream is on), that totals roughly 5,500 to 6,500 units a day, under the free 10,000. If the API fails, the last good response is served.
 
 ## Structure
 
