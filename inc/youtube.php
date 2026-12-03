@@ -245,7 +245,8 @@ function bdtv_uploads_playlist_id() {
 }
 
 /**
- * Latest uploads on the channel, without Shorts (they have a row of their own).
+ * Latest uploads on the channel: a running live stream first, then the
+ * newest uploads, without Shorts (they have a row of their own).
  *
  * @param int $max 1–24.
  * @return array[]|WP_Error
@@ -256,12 +257,18 @@ function bdtv_get_latest_videos( $max = 12 ) {
 		return $videos;
 	}
 	$shorts = bdtv_short_ids();
+	$live   = bdtv_get_live_video();
 	$videos = array_filter(
 		$videos,
-		function ( $video ) use ( $shorts ) {
-			return ! isset( $shorts[ $video['id'] ] );
+		function ( $video ) use ( $shorts, $live ) {
+			return ! isset( $shorts[ $video['id'] ] ) && ! ( $live && $live['id'] === $video['id'] );
 		}
 	);
+	// The stream leads every list, with its current details (the cached
+	// uploads may still have it as upcoming, or lower down).
+	if ( $live ) {
+		array_unshift( $videos, $live );
+	}
 	return array_slice( array_values( $videos ), 0, max( 1, (int) $max ) );
 }
 
