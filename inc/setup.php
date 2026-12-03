@@ -60,6 +60,10 @@ add_action(
 				// video carried from the page before waits for the next page.
 				'persist'    => bdtv_mini_persist() && ! bdtv_is_shorts_page(),
 				'channel'    => bdtv_channel_url(),
+				'audience'   => rest_url( 'bdtv/v1/audience/' ),
+				'watching'   => __( 'watching now', 'bdtv' ),
+				'views'      => __( 'views', 'bdtv' ),
+				'view'       => __( 'view', 'bdtv' ),
 			)
 		);
 	}

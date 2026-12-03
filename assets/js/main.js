@@ -337,6 +337,7 @@
 		this.timer = setInterval( function () {
 			self.sync();
 		}, 250 );
+		this.audience();
 	};
 
 	Stage.prototype.changed = function ( state ) {
@@ -490,9 +491,93 @@
 				this.unmute();
 			}
 			this.player.getIframe().title = item.getAttribute( 'data-title' );
+			this.audience();
 		} else {
 			this.start( false );
 		}
+	};
+
+	/*
+	 * Audience in the control bar (inc/viewers.php): people watching a live
+	 * stream now, refreshed every minute while the page is in view, or a
+	 * video's total views. The number counts up to each new figure. The
+	 * mini player leaves it out.
+	 */
+	Stage.prototype.audience = function () {
+		var self = this;
+		var box = this.$( '[data-bdtv-viewers]' );
+		var id = this.el.getAttribute( 'data-video-id' );
+		clearTimeout( this.audienceTimer );
+		if ( ! box || ! l10n.audience || this.mini || ! window.fetch ) {
+			return;
+		}
+		if ( document.hidden ) {
+			this.audienceTimer = setTimeout( function () {
+				self.audience();
+			}, 60000 );
+			return;
+		}
+		fetch( l10n.audience + encodeURIComponent( id ) )
+			.then( function ( response ) {
+				return response.ok ? response.json() : null;
+			} )
+			.then( function ( data ) {
+				// Another video may have been chosen meanwhile.
+				if ( id !== self.el.getAttribute( 'data-video-id' ) ) {
+					return;
+				}
+				var live = !! ( data && data.live && null !== data.watching );
+				var value = data ? ( live ? data.watching : data.views ) : 0;
+				if ( ! data || ( ! live && ! value ) ) {
+					box.hidden = true;
+					return;
+				}
+				box.classList.toggle( 'is-live', live );
+				box.querySelector( '[data-bdtv-viewers-label]' ).textContent = live ? l10n.watching : ( 1 === value ? l10n.view : l10n.views );
+				box.hidden = false;
+				self.countTo( box, value, live );
+				if ( live ) {
+					self.audienceTimer = setTimeout( function () {
+						self.audience();
+					}, 60000 );
+				}
+			} )
+			.catch( function () {} );
+	};
+
+	Stage.prototype.countTo = function ( box, value, live ) {
+		var count = box.querySelector( '[data-bdtv-viewers-count]' );
+		var from = parseInt( box.getAttribute( 'data-value' ), 10 ) || 0;
+		// Live: every viewer counts (1,245). Views: short form (12K).
+		var format = live || ! window.Intl ? function ( n ) {
+			return Math.round( n ).toLocaleString();
+		} : function ( n ) {
+			return new Intl.NumberFormat( undefined, { notation: 'compact', maximumFractionDigits: 1 } ).format( Math.round( n ) );
+		};
+		var started = null;
+		box.setAttribute( 'data-value', value );
+		box.title = format( value ) + ' ' + box.querySelector( '[data-bdtv-viewers-label]' ).textContent;
+		box.classList.remove( 'is-up', 'is-down' );
+		if ( from && from !== value ) {
+			box.classList.add( value > from ? 'is-up' : 'is-down' );
+			setTimeout( function () {
+				box.classList.remove( 'is-up', 'is-down' );
+			}, 1600 );
+		}
+		if ( reduceMotion || from === value ) {
+			count.textContent = format( value );
+			return;
+		}
+		cancelAnimationFrame( this.countFrame );
+		var step = function ( now ) {
+			started = started || now;
+			var t = Math.min( 1, ( now - started ) / 900 );
+			count.textContent = format( from + ( value - from ) * ( 1 - Math.pow( 1 - t, 3 ) ) );
+			if ( t < 1 ) {
+				this.countFrame = requestAnimationFrame( step );
+			}
+		}.bind( this );
+		this.countFrame = requestAnimationFrame( step );
 	};
 
 	/*

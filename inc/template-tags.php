@@ -250,6 +250,14 @@ function bdtv_stage( $video, $args = array() ) {
 					<button class="controls__live btn btn-xs btn-primary rounded-full" type="button" data-bdtv-golive>
 						<span class="dot" aria-hidden="true"></span><span data-bdtv-live-label><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
 					</button>
+					<?php // Live: how many are watching now; otherwise total views (main.js, inc/viewers.php). Not in the mini player. ?>
+					<span class="viewers" data-bdtv-viewers hidden>
+						<span class="viewers__crowd" aria-hidden="true"><i></i><i></i><i></i></span>
+						<span class="viewers__pulse" aria-hidden="true"></span>
+						<?php echo bdtv_icon( 'eye', 'viewers__eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<b class="viewers__count" data-bdtv-viewers-count>0</b>
+						<span class="viewers__label" data-bdtv-viewers-label></span>
+					</span>
 					<span class="controls__spacer"></span>
 					<button class="btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-fullscreen aria-label="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-enter="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-exit="<?php esc_attr_e( 'Exit full screen', 'bdtv' ); ?>">
 						<?php echo bdtv_icon( 'expand', 'controls__expand' ) . bdtv_icon( 'collapse', 'controls__collapse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

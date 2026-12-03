@@ -169,6 +169,7 @@
 
 	.is-floating .controls__volume,
 	.is-floating .controls__hint,
+	.is-floating .viewers,
 	.is-floating [data-bdtv-fullscreen],
 	.is-floating .stage__badges,
 	.is-floating .stage__bar {
