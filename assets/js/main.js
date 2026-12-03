@@ -960,6 +960,169 @@
 		}
 	} );
 
+	/*
+	 * Insights hero: the lead story as a large card, the next ones as
+	 * portraits either side (blog-hero.css). A side story comes to the
+	 * middle when picked; arrows, dots, swipes and the arrow keys move
+	 * along, and it moves on every six seconds until a visitor takes over.
+	 */
+	document.querySelectorAll( '[data-bdtv-storyflow]' ).forEach( function ( hero ) {
+		var deck = hero.querySelector( '[data-sf-deck]' );
+		var slides = Array.prototype.slice.call( deck.querySelectorAll( '[data-sf-item]' ) );
+		var dots = Array.prototype.slice.call( hero.querySelectorAll( '[data-sf-dot]' ) );
+		var total = slides.length;
+		var active = 0;
+		var timer = null;
+		var held = false;
+		var start = null;
+		var swiped = false;
+
+		function place() {
+			slides.forEach( function ( slide, i ) {
+				var d = i - active;
+				if ( d > total / 2 ) {
+					d -= total;
+				} else if ( d < -total / 2 ) {
+					d += total;
+				}
+				var away = Math.abs( d );
+				slide.setAttribute( 'data-slot', String( Math.min( away, 3 ) ) );
+				slide.style.setProperty( '--side', d < 0 ? -1 : 1 );
+				slide.style.setProperty( '--z', 10 - away );
+				slide.style.setProperty( '--away', away );
+				// Only the middle story's links are in the tab order.
+				slide.querySelectorAll( 'a' ).forEach( function ( link ) {
+					link.tabIndex = 0 === d ? 0 : -1;
+				} );
+				slide.setAttribute( 'aria-hidden', String( 0 !== d ) );
+			} );
+			dots.forEach( function ( dot, i ) {
+				dot.classList.toggle( 'is-active', i === active );
+				dot.setAttribute( 'aria-current', String( i === active ) );
+			} );
+		}
+
+		function restart() {
+			clearInterval( timer );
+			hero.classList.toggle( 'is-held', held );
+			if ( held || reduceMotion || total < 2 ) {
+				return;
+			}
+			var dot = dots[ active ];
+			if ( dot ) {
+				dot.classList.remove( 'is-active' );
+				void dot.offsetWidth;
+				dot.classList.add( 'is-active' );
+			}
+			timer = setInterval( function () {
+				active = ( active + 1 ) % total;
+				place();
+				restart();
+			}, 6000 );
+		}
+
+		function go( to ) {
+			active = ( to + total ) % total;
+			place();
+			restart();
+		}
+
+		function hold( on ) {
+			if ( held !== on ) {
+				held = on;
+				restart();
+			}
+		}
+
+		hero.querySelector( '[data-sf-prev]' ).addEventListener( 'click', function () {
+			go( active - 1 );
+		} );
+		hero.querySelector( '[data-sf-next]' ).addEventListener( 'click', function () {
+			go( active + 1 );
+		} );
+		dots.forEach( function ( dot, i ) {
+			dot.addEventListener( 'click', function () {
+				go( i );
+			} );
+		} );
+
+		// A side story comes to the middle instead of opening.
+		deck.addEventListener(
+			'click',
+			function ( event ) {
+				var slide = event.target.closest( '[data-sf-item]' );
+				if ( ! slide ) {
+					return;
+				}
+				var side = '0' !== slide.getAttribute( 'data-slot' );
+				if ( swiped || side ) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+				if ( side && ! swiped ) {
+					go( slides.indexOf( slide ) );
+				}
+				swiped = false;
+			},
+			true
+		);
+
+		deck.addEventListener( 'pointerdown', function ( event ) {
+			start = { x: event.clientX, y: event.clientY };
+			swiped = false;
+		} );
+		deck.addEventListener( 'pointerup', function ( event ) {
+			if ( ! start ) {
+				return;
+			}
+			var dx = event.clientX - start.x;
+			var dy = event.clientY - start.y;
+			start = null;
+			if ( Math.abs( dx ) > 40 && Math.abs( dx ) > Math.abs( dy ) ) {
+				swiped = true;
+				go( active + ( dx < 0 ? 1 : -1 ) );
+			}
+		} );
+		deck.addEventListener( 'dragstart', function ( event ) {
+			event.preventDefault();
+		} );
+
+		hero.addEventListener( 'keydown', function ( event ) {
+			var step = { ArrowRight: 1, ArrowLeft: -1 }[ event.key ];
+			if ( step && ! event.target.closest( '[data-sf-dot]' ) ) {
+				event.preventDefault();
+				go( active + step );
+			}
+		} );
+
+		deck.addEventListener( 'mouseenter', function () {
+			hold( true );
+		} );
+		deck.addEventListener( 'mouseleave', function () {
+			hold( false );
+		} );
+		hero.addEventListener( 'focusin', function () {
+			hold( true );
+		} );
+		hero.addEventListener( 'focusout', function ( event ) {
+			if ( ! hero.contains( event.relatedTarget ) ) {
+				hold( false );
+			}
+		} );
+
+		hero.classList.toggle( 'is-still', reduceMotion );
+		place();
+		requestAnimationFrame( function () {
+			requestAnimationFrame( function () {
+				hero.classList.add( 'is-ready', 'is-intro' );
+				setTimeout( function () {
+					hero.classList.remove( 'is-intro' );
+				}, 1600 );
+			} );
+		} );
+		restart();
+	} );
+
 	/* Articles: reading progress, and Copy link in the share buttons */
 
 	var article = document.querySelector( '[data-bdtv-article]' );

@@ -1,10 +1,11 @@
 <?php
 /**
- * Insights listing: header, lead story, category tabs and post grid.
+ * Insights listing: header, lead story, category tabs and post grid. The
+ * posts page opens with the story hero instead (template-parts/blog-hero).
  *
  * @package BDTV
  *
- * @var array $args { eyebrow, title, lede, lead: bool }
+ * @var array $args { eyebrow, title, lede, lead: bool, hero: bool }
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -24,8 +25,34 @@ $categories = get_categories(
 	)
 );
 $current_cat = is_category() ? get_queried_object_id() : 0;
+
+$has_hero = $lead_post && ! empty( $args['hero'] );
+if ( $has_hero ) {
+	// The lead story, then the next six: enough for the carousel to wrap out of sight.
+	get_template_part(
+		'template-parts/blog-hero',
+		null,
+		array_merge(
+			$args,
+			array(
+				'stories' => array_merge(
+					array( $lead_post ),
+					get_posts(
+						array(
+							'post__not_in'        => array( $lead_post->ID ),
+							'posts_per_page'      => 6,
+							'ignore_sticky_posts' => true,
+						)
+					)
+				),
+			)
+		)
+	);
+	$lead_post = null;
+}
 ?>
 
+<?php if ( ! $has_hero ) : ?>
 <header class="page-head">
 	<span class="eyebrow"><?php echo esc_html( $args['eyebrow'] ); ?></span>
 	<h1 class="t-headline-lg"><?php echo esc_html( $args['title'] ); ?></h1>
@@ -33,6 +60,7 @@ $current_cat = is_category() ? get_queried_object_id() : 0;
 		<p class="page-head__lede"><?php echo esc_html( $args['lede'] ); ?></p>
 	<?php endif; ?>
 </header>
+<?php endif; ?>
 
 <?php if ( $lead_post ) : ?>
 	<?php $category = get_the_category( $lead_post ); ?>
