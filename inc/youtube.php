@@ -276,18 +276,47 @@ function bdtv_get_upload_count() {
 }
 
 /**
+ * IDs of the ten newest uploads, checked every five minutes (1 unit), so a
+ * stream that has just started is found before the uploads list refreshes.
+ *
+ * @return string[]
+ */
+function bdtv_newest_upload_ids() {
+	$playlist_id = bdtv_uploads_playlist_id();
+	$ids         = bdtv_youtube_cached(
+		"newest:$playlist_id",
+		5 * MINUTE_IN_SECONDS,
+		function () use ( $playlist_id ) {
+			$body = bdtv_youtube_request(
+				'playlistItems',
+				array(
+					'part'       => 'contentDetails',
+					'playlistId' => $playlist_id,
+					'maxResults' => 10,
+				)
+			);
+			return is_wp_error( $body ) ? $body : wp_list_pluck( wp_list_pluck( (array) ( $body['items'] ?? array() ), 'contentDetails' ), 'videoId' );
+		}
+	);
+	return is_array( $ids ) ? $ids : array();
+}
+
+/**
  * The broadcast that is live right now, if any.
  *
- * Checks the five newest uploads every two minutes.
+ * Checks the 50 newest uploads every two minutes in one call (1 unit, the
+ * same as for five): clips published during a show push the stream down
+ * the list, so the top few are not enough.
  *
  * @return array|null Video or null.
  */
 function bdtv_get_live_video() {
 	$playlist = bdtv_get_playlist( bdtv_uploads_playlist_id(), 15 * MINUTE_IN_SECONDS );
-	if ( is_wp_error( $playlist ) || ! $playlist['videos'] ) {
+	$cached   = is_wp_error( $playlist ) ? array() : wp_list_pluck( $playlist['videos'], 'id' );
+	$ids      = array_slice( array_values( array_unique( array_merge( bdtv_newest_upload_ids(), $cached ) ) ), 0, 50 );
+	if ( ! $ids ) {
 		return null;
 	}
-	$ids = wp_list_pluck( array_slice( $playlist['videos'], 0, 5 ), 'id' );
 
 	$live = bdtv_youtube_cached(
 		'live:' . implode( ',', $ids ),
