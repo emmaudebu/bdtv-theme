@@ -175,6 +175,16 @@ function bdtv_mini_persist() {
 }
 
 /**
+ * Whether the player's control bar shows how many are watching a live
+ * stream, or a video's views (inc/viewers.php).
+ *
+ * @return bool
+ */
+function bdtv_show_viewers() {
+	return 'off' !== get_option( 'bdtv_show_viewers', 'on' );
+}
+
+/**
  * The homepage player layout on phones (under 768px wide), where the
  * switch is hidden; set separately in Settings → BDTV.
  *

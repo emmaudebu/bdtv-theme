@@ -403,7 +403,7 @@
 			this.$( '[data-bdtv-golive]' ).classList.toggle( 'btn-ghost', !! this.behind );
 		} else if ( duration && ! this.seeking ) {
 			this.seek.value = Math.round( ( current / duration ) * 1000 );
-			this.time.textContent = clock( current ) + ' / ' + clock( duration );
+			this.showTime( clock( current ), clock( duration ) );
 		}
 
 		var muted = p.isMuted();
@@ -416,6 +416,18 @@
 		if ( document.activeElement !== this.volume ) {
 			this.volume.value = muted ? 0 : p.getVolume();
 		}
+	};
+
+	/**
+	 * The time beside the controls; phones drop the length when the row is
+	 * tight (src/css/theme.css).
+	 *
+	 * @param {string} now    Time played.
+	 * @param {string} length Video length.
+	 */
+	Stage.prototype.showTime = function ( now, length ) {
+		this.time.firstChild.textContent = now;
+		this.time.lastChild.textContent = ' / ' + length;
 	};
 
 	Stage.prototype.unmute = function () {
@@ -482,7 +494,7 @@
 			poster.src = item.getAttribute( 'data-thumb' );
 		}
 		this.$( '[data-bdtv-mini-title]' ).textContent = item.getAttribute( 'data-title' );
-		this.time.textContent = '0:00 / ' + ( item.getAttribute( 'data-duration' ) || '0:00' );
+		this.showTime( '0:00', item.getAttribute( 'data-duration' ) || '0:00' );
 		this.seek.value = 0;
 
 		if ( this.player ) {

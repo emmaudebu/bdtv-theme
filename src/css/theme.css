@@ -747,12 +747,50 @@
 		display: inline;
 		font: 700 12px/16px var(--font-sans);
 		letter-spacing: 0.4px;
+		white-space: nowrap;
+	}
+
+	.is-muted .controls__hint--short {
+		display: none;
+	}
+
+	/* Phones: "Unmute" leaves room for the time beside it. */
+	@media (max-width: 479px) {
+		.is-muted .controls__hint {
+			display: none;
+		}
+
+		.is-muted .controls__hint--short {
+			display: inline;
+		}
+	}
+
+	/* Every control keeps its width; only the time gives way when a row is tight. */
+	.controls__row > * {
+		flex: none;
+	}
+
+	.controls__row > .controls__spacer {
+		flex: 1;
 	}
 
 	.controls__sound {
 		display: flex;
 		align-items: center;
 		gap: var(--s-sm);
+	}
+
+	.controls__row > .controls__time {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	@media (max-width: 479px) {
+		.is-muted .controls__length {
+			display: none;
+		}
 	}
 
 	.controls__time {

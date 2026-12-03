@@ -4,7 +4,8 @@
  * watching a live stream right now, or a video's total views. They come
  * from YouTube (concurrentViewers and viewCount), cached for a minute and
  * fetched by main.js from /wp-json/bdtv/v1/audience/{id}; live streams
- * refresh every minute while the page is open.
+ * refresh every minute while the page is open. Settings → BDTV → Homepage
+ * player layout → Show views switches them off (bdtv_show_viewers()).
  *
  * Only this channel's videos are looked up, so the endpoint cannot be used
  * to spend the API quota on other videos.
@@ -88,7 +89,7 @@ add_action(
 				'permission_callback' => '__return_true',
 				'callback'            => function ( WP_REST_Request $request ) {
 					$video_id = (string) $request['id'];
-					if ( ! bdtv_audience_allowed( $video_id ) ) {
+					if ( ! bdtv_show_viewers() || ! bdtv_audience_allowed( $video_id ) ) {
 						return new WP_Error( 'bdtv_unknown_video', __( 'Unknown video.', 'bdtv' ), array( 'status' => 404 ) );
 					}
 					$audience = bdtv_video_audience( $video_id );

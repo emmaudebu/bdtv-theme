@@ -335,6 +335,16 @@ function bdtv_settings_page() {
 						<?php endforeach; ?>
 					</div>
 
+					<h3 class="bx-group-title"><span class="dashicons dashicons-visibility" aria-hidden="true"></span><?php esc_html_e( 'In the player', 'bdtv' ); ?></h3>
+					<label class="bx-card bx-switch-row">
+						<span>
+							<strong><?php esc_html_e( 'Show views', 'bdtv' ); ?></strong>
+							<small><?php esc_html_e( 'How many people are watching a live stream right now, or a video\'s total views, in the bar under the picture. Never shown in the mini player.', 'bdtv' ); ?></small>
+						</span>
+						<input type="hidden" name="bdtv_show_viewers" value="off">
+						<input class="bx-switch" type="checkbox" role="switch" name="bdtv_show_viewers" value="on" <?php checked( bdtv_show_viewers() ); ?>>
+					</label>
+
 					<h3 class="bx-group-title"><span class="dashicons dashicons-format-video" aria-hidden="true"></span><?php esc_html_e( 'Mini player', 'bdtv' ); ?></h3>
 					<p class="bx-group-text"><?php esc_html_e( 'When a playing video scrolls out of view, keep it playing in a small window in a corner, with buttons to go back to it or close it. Applies to every player on the site. On phones it spans the bottom of the screen.', 'bdtv' ); ?></p>
 					<div class="bx-choices bx-choices--3">

@@ -243,21 +243,24 @@ function bdtv_stage( $video, $args = array() ) {
 						<button class="controls__mute btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-mute aria-label="<?php esc_attr_e( 'Unmute', 'bdtv' ); ?>" data-label-mute="<?php esc_attr_e( 'Mute', 'bdtv' ); ?>" data-label-unmute="<?php esc_attr_e( 'Unmute', 'bdtv' ); ?>">
 							<?php echo bdtv_icon( 'volume', 'controls__on' ) . bdtv_icon( 'muted', 'controls__off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<span class="controls__hint"><?php esc_html_e( 'Tap to unmute', 'bdtv' ); ?></span>
+							<span class="controls__hint controls__hint--short"><?php esc_html_e( 'Unmute', 'bdtv' ); ?></span>
 						</button>
 						<input class="controls__volume range range-xs" type="range" min="0" max="100" step="1" value="100" data-bdtv-volume aria-label="<?php esc_attr_e( 'Volume', 'bdtv' ); ?>">
 					</div>
-					<span class="controls__time" data-bdtv-time>0:00 / <?php echo esc_html( $duration ?: '0:00' ); ?></span>
+					<span class="controls__time" data-bdtv-time><span>0:00</span><span class="controls__length"> / <?php echo esc_html( $duration ?: '0:00' ); ?></span></span>
 					<button class="controls__live btn btn-xs btn-primary rounded-full" type="button" data-bdtv-golive>
 						<span class="dot" aria-hidden="true"></span><span data-bdtv-live-label><?php esc_html_e( 'Live', 'bdtv' ); ?></span>
 					</button>
 					<?php // Live: how many are watching now; otherwise total views (main.js, inc/viewers.php). Not in the mini player. ?>
-					<span class="viewers" data-bdtv-viewers hidden>
-						<span class="viewers__crowd" aria-hidden="true"><i></i><i></i><i></i></span>
-						<span class="viewers__pulse" aria-hidden="true"></span>
-						<?php echo bdtv_icon( 'eye', 'viewers__eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<b class="viewers__count" data-bdtv-viewers-count>0</b>
-						<span class="viewers__label" data-bdtv-viewers-label></span>
-					</span>
+					<?php if ( bdtv_show_viewers() ) : ?>
+						<span class="viewers" data-bdtv-viewers hidden>
+							<span class="viewers__crowd" aria-hidden="true"><i></i><i></i><i></i></span>
+							<span class="viewers__pulse" aria-hidden="true"></span>
+							<?php echo bdtv_icon( 'eye', 'viewers__eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<b class="viewers__count" data-bdtv-viewers-count>0</b>
+							<span class="viewers__label" data-bdtv-viewers-label></span>
+						</span>
+					<?php endif; ?>
 					<span class="controls__spacer"></span>
 					<button class="btn btn-sm btn-circle btn-ghost" type="button" data-bdtv-fullscreen aria-label="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-enter="<?php esc_attr_e( 'Full screen', 'bdtv' ); ?>" data-label-exit="<?php esc_attr_e( 'Exit full screen', 'bdtv' ); ?>">
 						<?php echo bdtv_icon( 'expand', 'controls__expand' ) . bdtv_icon( 'collapse', 'controls__collapse' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
